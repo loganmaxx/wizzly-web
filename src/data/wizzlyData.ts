@@ -2,20 +2,20 @@ export type Lang = "id" | "en";
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.3",
-  releaseDate: "2026-11-27",
-  installerFile: "Wizzly_0.1.3_x64-setup.exe",
-  installerSize: "3.9 MB",
+  version: "0.1.4",
+  releaseDate: "2026-12-01",
+  installerFile: "Wizzly_0.1.4_x64-setup.exe",
+  installerSize: "4.0 MB",
   binarySize: "7.4 MB",
-  sha256: "dfdfdc39925b9f452b22dd3e4677c973a666cff6711e3bbfc38f808f5e534eef",
+  sha256: "601eebbeea41876696a28ec3dbeaf5c254142551f31c8ebf9b8a2c49fc45a6d8",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.3/Wizzly_0.1.3_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.4/Wizzly_0.1.4_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.3",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.4",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -23,7 +23,7 @@ export const WIZZLY_META = {
     binancePayId: "977044132",
     qrisImage: "/images/qris.png",
     codeSigningGoal: {
-      raisedUsd: 11,
+      raisedUsd: 12,
       targetUsd: 200,
     },
     contact: {
@@ -34,33 +34,6 @@ export const WIZZLY_META = {
       formSubmitEndpoint: "https://formsubmit.co/ajax/support@wizzly.web.id",
       formSubmitStandardEndpoint: "https://formsubmit.co/support@wizzly.web.id",
     },
-  },
-};
-
-export const V012_SECURITY_ANNOUNCEMENT = {
-  badge: {
-    id: "Pengumuman Penting • Pengguna v0.1.2",
-    en: "Important Notice • v0.1.2 Users",
-  },
-  title: {
-    id: "Wajib Update ke v0.1.3 via Web — Auto-Update Dihapus (False Positive Defender)",
-    en: "Please Update to v0.1.3 via Web — Auto-Updater Removed (Defender False Positive)",
-  },
-  body: {
-    id: "Pada Wizzly v0.1.2, fitur auto-update dianggap malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Di v0.1.3, auto-update telah dihapus agar berjalan lancar. Sangat disarankan download langsung lewat web (.exe) — versi Microsoft Store saat ini kurang stabil dan Dock tidak langsung muncul saat PC pertama kali dinyalakan.",
-    en: "In Wizzly v0.1.2, the auto-updater was falsely flagged as malware by Microsoft Defender, causing the app to stop running. In v0.1.3, auto-update has been removed for smooth operation. Downloading directly via the web (.exe) is strongly recommended — the Microsoft Store build is currently less stable and the Dock may not appear immediately on first PC startup.",
-  },
-  ctaDownload: {
-    id: "Unduh via Web (Disarankan)",
-    en: "Download via Web (Recommended)",
-  },
-  ctaMsStore: {
-    id: "Microsoft Store",
-    en: "Microsoft Store",
-  },
-  ctaChangelog: {
-    id: "Changelog",
-    en: "Changelog",
   },
 };
 
@@ -100,7 +73,44 @@ export interface SupporterWallItem {
  * Add verified donor messages, feature requests, and your developer replies here
  * after receiving confirmation via Email, Telegram (@ntpsbl), or Discord (funblue).
  */
-export const SUPPORTER_WALL_ITEMS: SupporterWallItem[] = [];
+export const SUPPORTER_WALL_ITEMS: SupporterWallItem[] = [
+  {
+    id: "seed-jamal",
+    name: "Jamal",
+    tierLabel: { id: "2 Kopi", en: "2 Coffees" },
+    amountText: "$5",
+    channel: "paypal",
+    date: "2026-12-01",
+    message: "Supported via PayPal",
+  },
+  {
+    id: "seed-raka",
+    name: "Raka",
+    tierLabel: { id: "2 Kopi", en: "2 Coffees" },
+    amountText: "$5",
+    channel: "paypal",
+    date: "2026-12-01",
+    message: "Supported via PayPal",
+  },
+  {
+    id: "seed-anon-1",
+    name: "Anonymous",
+    tierLabel: { id: "1 Kopi", en: "1 Coffee" },
+    amountText: "Rp 15rb",
+    channel: "qris",
+    date: "2026-12-01",
+    message: "Supported via QRIS",
+  },
+  {
+    id: "seed-anon-2",
+    name: "Anonymous",
+    tierLabel: { id: "1 Kopi", en: "1 Coffee" },
+    amountText: "Rp 15rb",
+    channel: "qris",
+    date: "2026-12-01",
+    message: "Supported via QRIS",
+  },
+];
 
 export const COFFEE_TIERS: CoffeeTier[] = [
   {
@@ -121,12 +131,12 @@ export const COFFEE_TIERS: CoffeeTier[] = [
     recommended: true,
   },
   {
-    id: "code-signing",
+    id: "big-support",
     cups: 5,
-    label: { id: "Code Sign", en: "Code Sign" },
+    label: { id: "Dukungan Penuh", en: "Big Support" },
     idrText: "Rp 100rb",
     usdText: "$15",
-    tagline: { id: "Patungan hilangkan SmartScreen", en: "Fund SmartScreen removal" },
+    tagline: { id: "Dukung penuh solo dev", en: "Keep Wizzly free & updated" },
   },
 ];
 
@@ -149,6 +159,221 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V014: ReleaseNotes = {
+  version: "0.1.4",
+  date: "2026-12-01",
+  summary: {
+    id: "Pengaturan format jam 24-Jam / 12-Jam (AM/PM), dukungan 4 bahasa baru (Turki, Mandarin Tradisional & Sederhana, Melayu), optimasi RAM idle WebView2 untuk 1440p/4K, animasi slide halus Auto-Hide Dock & Notch, pemisahan multi-profile browser, klik kanan Start (Win+X) & Spaces (Win+D), serta perbaikan hitbox HiDPI & cover art Amazon Music.",
+    en: "Adds 24-Hour / 12-Hour (AM/PM) clock format, 4 new built-in languages (Turkish, Traditional & Simplified Chinese, Malay), WebView2 idle RAM optimizations for 1440p/4K displays, smoother Dock & Notch animations, multi-profile browser separation, Start (Win+X) & Spaces (Win+D) quick actions, plus HiDPI hitbox & Amazon Music artwork fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Pengaturan Format Jam 24-Jam / 12-Jam (AM/PM)",
+        en: "24-Hour / 12-Hour (AM/PM) Clock Format Setting",
+      },
+      detail: {
+        id: "Menambahkan opsi Format Jam (24-Jam / 12-Jam) di Settings → System dan Settings → Widget → Desktop Clock di 6 bahasa — tersinkronisasi langsung di jam Dock, jam compact/expanded Notch, waktu selesai timer, jadwal sholat (dengan penyesuaian lebar pill & hitbox AM/PM), Desktop Clock Widget, dan agenda Desktop Calendar.",
+        en: "Added a global Clock Format option (24-Hour / 12-Hour) in Settings → System and Settings → Widget → Desktop Clock across all 6 languages — synced live across Dock clock, compact/expanded Notch clock, timer finish times, Prayer Times (with automatic AM/PM pill width & hitbox spacing), Desktop Clock widgets, and Desktop Calendar agenda times.",
+      },
+    },
+    {
+      title: {
+        id: "Dukungan Bahasa Turki, Mandarin (繁體/简体), & Melayu + Kredit Penerjemah",
+        en: "Turkish, Traditional & Simplified Chinese, & Malay Support + Translator Credits",
+      },
+      detail: {
+        id: "Terjemahan lengkap Türkçe (oleh FOXYorj & SlayerVoxy), 繁體中文 (HK/TW), 简体中文, dan Bahasa Melayu di seluruh UI frontend, widget native Win32, installer NSIS, deteksi otomatis bahasa Windows (Auto), serta bagian Terjemahan & Kredit di tab About.",
+        en: "Full built-in localizations for Turkish (translated by FOXYorj & SlayerVoxy), Traditional Chinese (HK/TW), Simplified Chinese, and Malay across frontend UI, native Win32 widgets, NSIS installer, automatic Windows UI language detection (Auto), plus a dynamic Translations & Credits section in Settings → About.",
+      },
+    },
+    {
+      title: {
+        id: "Pengaturan Durasi Animasi & Jeda Auto-Hide Dock",
+        en: "Dock Auto-Hide Animation Duration & Hide Delay Controls",
+      },
+      detail: {
+        id: "Menambahkan slider Durasi Animasi Slide Auto-Hide (150–700 ms, default 400 ms) dan Jeda Sebelum Sembunyi (200–1500 ms, default 700 ms) di Settings → Dock saat mode Smart atau Always aktif.",
+        en: "Added Auto-Hide Slide Duration (150–700 ms, default 400 ms) and Hide Delay (200–1500 ms, default 700 ms) sliders in Settings → Dock when Smart or Always mode is active.",
+      },
+    },
+    {
+      title: {
+        id: "Klik Kanan Tombol Start untuk Windows Quick Link (Win + X)",
+        en: "Right-Click Start Button for Windows Quick Link (Win + X)",
+      },
+      detail: {
+        id: "Klik kanan pada tombol Start di Dock kini langsung membuka menu bawaan Windows Quick Link (Device Manager, Terminal, Task Manager, Settings, dll.).",
+        en: "Right-clicking the Start button on the Dock now opens the native Windows Quick Link menu (Device Manager, Terminal, Task Manager, Settings, etc.).",
+      },
+    },
+    {
+      title: {
+        id: "Aksi Cepat Show Desktop (Win + D) pada Tombol Spaces / Virtual Desktops",
+        en: "Quick Show Desktop (Win + D) on Spaces / Virtual Desktops",
+      },
+      detail: {
+        id: "Klik kanan tombol monitor Spaces di Dock atau tekan Show Desktop (Win + D) di popover Spaces untuk langsung menampilkan/mengembalikan desktop.",
+        en: "Right-click the Spaces monitor button on the Dock or click Show Desktop (Win + D) inside the Spaces popover to toggle the desktop immediately.",
+      },
+    },
+    {
+      title: {
+        id: "Kesiapan Paket Microsoft Store / MSIX",
+        en: "Microsoft Store / MSIX Readiness",
+      },
+      detail: {
+        id: "Menambahkan windows.startupTask, windows.appExecutionAlias, deklarasi kapabilitas, serta dukungan auto-start resmi WinRT StartupTask untuk build MSIX.",
+        en: "Added windows.startupTask, windows.appExecutionAlias, capability declarations, and native WinRT StartupTask auto-start support for MSIX builds.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Optimasi RAM Idle WebView2 untuk Monitor 1440p/4K & Uptime Panjang",
+        en: "WebView2 Idle RAM Optimizations for 1440p/4K & Long Uptime",
+      },
+      detail: {
+        id: "Mengaktifkan ICoreWebView2_19::SetMemoryUsageTargetLevel(LOW) + purge memori berkala saat idle, memperkecil tekstur backdrop wallpaper Dock dari full-screen menjadi seukuran pill Dock, membatasi cache LRU ikon & lirik, membersihkan indeks Spotlight saat idle, serta trim lembut proses anak WebView2.",
+        en: "Enabled ICoreWebView2_19::SetMemoryUsageTargetLevel(LOW) with periodic idle memory purging, shrank the Dock wallpaper backdrop texture from full-screen to Dock pill size, added LRU bounds to icon/lyrics caches, auto-cleared idle Spotlight indexes, and gently trimmed idle WebView2 child working sets.",
+      },
+    },
+    {
+      title: {
+        id: "Animasi Slide Halus pada Dock Auto-Hide (Mode Smart & Always)",
+        en: "Smoother Dock Auto-Hide Slide Animation (Smart & Always)",
+      },
+      detail: {
+        id: "Mode Smart kini meluncur naik-turun dengan halus di atas jendela maximized, mendukung pembatalan animasi turun saat kursor kembali ke tepi bawah, dan menjaga akurasi hitbox selama transisi.",
+        en: "Smart mode now slides smoothly up and down over maximized windows, supports mid-slide cancellation when the cursor returns to the bottom edge, and maintains accurate hitboxes throughout the transition.",
+      },
+    },
+    {
+      title: {
+        id: "Optimasi Kehalusan Animasi & Pengurangan Reflow pada Wizzly Notch",
+        en: "Smoother Wizzly Notch Animations & Reduced Reflows",
+      },
+      detail: {
+        id: "Menjaga ukuran swapchain permukaan Notch tetap stabil (760×260), mengoptimalkan ResizeObserver dengan throttle, menghapus transisi properti layout, dan menghaluskan kurva animasi buka/tutup.",
+        en: "Kept the Notch window swapchain surface stable (760×260), moved observers to mount-once with throttling, removed layout-property transitions, and refined the opening/closing easing curves.",
+      },
+    },
+    {
+      title: {
+        id: "Prioritas Metode Donasi Berdasarkan Bahasa di Tab Donate",
+        en: "Language-Aware Donation Priority in Settings → Donate",
+      },
+      detail: {
+        id: "Memprioritaskan PayPal dan Binance Pay untuk pengguna internasional serta melipat QRIS (Indonesia) secara default di luar bahasa Indonesia.",
+        en: "Prioritizes PayPal and Binance Pay for international users while collapsing QRIS (Indonesia) by default for non-Indonesian locales.",
+      },
+    },
+    {
+      title: {
+        id: "Cold Boot Lebih Cepat, Penonaktifan EcoQoS Throttling & Menu Klik Kanan WebView2",
+        en: "Faster Cold Boot, EcoQoS Throttling Disabled & WebView2 Context Menu Disabled",
+      },
+      detail: {
+        id: "Menunda inisialisasi watcher latar belakang berat saat startup, mematikan EcoQoS throttling Windows pada proses overlay Wizzly, serta menonaktifkan menu klik kanan bawaan browser WebView2 (Back / Refresh / Print / Inspect) tanpa mengganggu Cut/Copy/Paste pada kolom teks.",
+        en: "Staggered heavy background startup tasks, disabled Windows EcoQoS power throttling on Wizzly overlay processes, and suppressed the default WebView2 right-click menu (Back / Refresh / Print / Inspect) while keeping Cut/Copy/Paste in text inputs.",
+      },
+    },
+    {
+      title: {
+        id: "Pelokalan Penuh Opsi Auto-Hide (Smart / Always / Never) & Tooltip Tray",
+        en: "Complete Localization for Auto-Hide Options (Smart / Always / Never) & Tray Tooltip",
+      },
+      detail: {
+        id: "Melokalkan tombol opsi Smart / Always / Never untuk Auto-Hide Dock & Notch di seluruh bahasa, serta melokalkan tooltip tombol tray (^) di Dock.",
+        en: "Localized the Smart / Always / Never option buttons for Dock and Notch Auto-Hide across all languages and localized the Dock tray (^) button tooltip.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Prompt UAC (consent.exe) & Aplikasi Berkedip Tetap Muncul di Dock",
+        en: "UAC Prompts (consent.exe) & Flashing Windows Stay Visible",
+      },
+      detail: {
+        id: "Prompt UAC dan jendela berkedip tetap tampil di Dock meskipun opsi Tampilkan Aplikasi Aktif yang Tidak Di-pin dimatikan, lengkap dengan alert perhatian terlokalisasi di 6 bahasa.",
+        en: "UAC prompts and flashing windows stay visible on the Dock even when Show Unpinned Running Apps is turned off, with localized attention alerts in all 6 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Pergeseran Hitbox Hover & Klik pada Kalender Dock dan Notch Expanded",
+        en: "Shifted Hover/Click Hitboxes on Dock Calendar & Expanded Notch",
+      },
+      detail: {
+        id: "Diperbaiki untuk Windows Display Scaling 125%–200%, multi-monitor beda DPI, serta perubahan ukuran viewport/DPI.",
+        en: "Fixed across 125%–200% Windows Display Scaling, mixed-DPI multi-monitor setups, and viewport/DPI changes.",
+      },
+    },
+    {
+      title: {
+        id: "Sinkronisasi Status Jangan Ganggu (DND) Real-Time & Anti False-Positive Startup",
+        en: "Real-Time Do Not Disturb (DND) Sync & Startup False-Positive Fix",
+      },
+      detail: {
+        id: "Melalui listener WinRT NotificationModeChanged dan sinkronisasi ulang silent pasca-logon agar DND tidak salah aktif setelah Windows menyala atau membuka kunci layar.",
+        en: "Fixed via WinRT NotificationModeChanged listener and post-logon silent resync so DND no longer falsely appears active right after sign-in or unlock.",
+      },
+    },
+    {
+      title: {
+        id: "Fokus Keyboard Input pada Kalender, Pencarian Lirik & Clipboard",
+        en: "Keyboard Input Focus in Calendar Notes, Lyrics Search & Clipboard",
+      },
+      detail: {
+        id: "Fokus ketik pada catatan kalender, pencarian lirik Notch & Karaoke, serta pencarian Clipboard telah diperbaiki.",
+        en: "Fixed keyboard input focus for Calendar notes, Notch & Karaoke lyrics search, and Clipboard search.",
+      },
+    },
+    {
+      title: {
+        id: "Dock Smart Auto-Hide Tidak Lagi Sembunyi Saat Kursor Masih di Atas Dock",
+        en: "Smart Auto-Hide Dock Premature Hiding Fix",
+      },
+      detail: {
+        id: "Dock mode Smart tidak lagi langsung tersembunyi ketika kursor masih berada di atas Dock setelah jendela maximized muncul kembali (mis. setelah Win + D).",
+        en: "Smart Auto-Hide Dock no longer hides prematurely while the cursor is hovering over it after maximized windows reappear (e.g., after Win + D).",
+      },
+    },
+    {
+      title: {
+        id: "Pemisahan Ikon & Hover Preview Multi-Profile Browser (Chrome, Brave, Edge, Vivaldi)",
+        en: "Multi-Profile Browser Separation (Chrome, Brave, Edge, Vivaldi, etc.)",
+      },
+      detail: {
+        id: "Profil browser yang terbuka bersamaan (2 profil atau lebih) kini tampil terpisah dengan badge profil, preview, fokus, dan pin masing-masing.",
+        en: "Separate Dock icons, profile badges, hover previews, focus, and pinning when 2 or more browser profiles are open simultaneously.",
+      },
+    },
+    {
+      title: {
+        id: "Cover Art Album Amazon Music & SMTC Lain",
+        en: "Amazon Music & SMTC Album Cover Art",
+      },
+      detail: {
+        id: "Kini termuat andal dengan pembacaan stream progresif, dukungan BMP/AVIF/ICO, serta penyempurnaan fallback iTunes Search.",
+        en: "Now loads reliably with progressive stream reading, BMP/AVIF/ICO support, and improved iTunes artwork fallback.",
+      },
+    },
+    {
+      title: {
+        id: "Tumpang Tindih Jam & Chip Waktu Sholat pada Mode Compact Notch",
+        en: "Compact Notch Clock & Prayer Chip Overlap",
+      },
+      detail: {
+        id: "Diperbaiki dengan alur flex rapi dan penyesuaian lebar pill untuk seluruh kombinasi indikator aktif.",
+        en: "Resolved with clean flex flow and adjusted compact pill widths across all active badge combinations.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V013: ReleaseNotes = {
   version: "0.1.3",
@@ -383,17 +608,17 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.3",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.3",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.4",
+      en: "v0.1.2 Withdrawn — Please Update to v0.1.4",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.3 yang telah menghapus auto-update dan menyertakan semua fitur v0.1.2.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use v0.1.3, which removes auto-update while keeping every v0.1.2 feature.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.4 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.4 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
-    id: "(Ditarik — digantikan oleh v0.1.3) Jadwal Sholat & Adzan di Notch, indikator privasi Mic/Kamera, Spaces Switcher, Winamp, dan sistem lokalisasi komunitas.",
-    en: "(Withdrawn — superseded by v0.1.3) Prayer Times & Adhan reminders in Notch, live Mic/Camera privacy indicators, Spaces Switcher, Winamp, and community locales.",
+    id: "(Ditarik — digantikan oleh v0.1.3+) Jadwal Sholat & Adzan di Notch, indikator privasi Mic/Kamera, Spaces Switcher, Winamp, dan sistem lokalisasi komunitas.",
+    en: "(Withdrawn — superseded by v0.1.3+) Prayer Times & Adhan reminders in Notch, live Mic/Camera privacy indicators, Spaces Switcher, Winamp, and community locales.",
   },
   added: [
     {
@@ -699,6 +924,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V014,
   RELEASE_NOTES_V013,
   RELEASE_NOTES_V012,
   RELEASE_NOTES_V011,
@@ -850,11 +1076,11 @@ export const SYSTEM_REQUIREMENTS = [
     },
   },
   {
-    label: { id: "Memori (RAM)", en: "Memory (RAM)" },
-    value: "~35 MB Core • ~185 MB Total (dengan WebView2 saat Notch aktif)",
+    label: { id: "Memori & Performa", en: "Memory & Performance" },
+    value: "Rust + Tauri 2 • WebView2 Low-Memory Mode",
     detail: {
-      id: "Proses inti Rust hanya ~35 MB (+ ~150 MB WebView2 saat Notch aktif); Widget Direct2D ~0% CPU & Genie 0 MB saat idle",
-      en: "Rust core process uses ~35 MB (+ ~150 MB WebView2 while Notch is active); Direct2D widgets ~0% idle CPU & 0 MB idle Genie",
+      id: "Mengaktifkan WebView2 SetMemoryUsageTargetLevel(LOW), purge idle berkala & layer kaca seukuran pill Dock; Widget dirender native lewat Win32 Direct2D",
+      en: "Enables WebView2 SetMemoryUsageTargetLevel(LOW), periodic idle purges & pill-sized Dock backdrop; Widgets render natively via Win32 Direct2D",
     },
   },
   {
@@ -867,10 +1093,10 @@ export const SYSTEM_REQUIREMENTS = [
   },
   {
     label: { id: "Bahasa & Display", en: "Language & Display" },
-    value: "Bahasa Indonesia & English • HiDPI / Multi-Monitor",
+    value: "6 Bahasa Bawaan (EN, ID, MS, TR, 简体中文, 繁體中文) • HiDPI / Multi-Monitor",
     detail: {
-      id: "Mendukung layar 1080p hingga 4K serta setup multi-monitor",
-      en: "Supports 1080p up to 4K displays and multi-monitor setups",
+      id: "Mendukung 6 bahasa bawaan + lokalisasi komunitas (locales/*.json), layar 1080p hingga 4K, dan multi-monitor beda DPI",
+      en: "Supports 6 built-in languages + community locales (locales/*.json), 1080p up to 4K displays, and mixed-DPI multi-monitor setups",
     },
   },
 ];
@@ -973,8 +1199,8 @@ export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string>
       en: "Is Wizzly completely free?",
     },
     a: {
-      id: `Ya, Wizzly v${WIZZLY_META.version} gratis untuk diunduh dan digunakan dengan seluruh fitur Notch (termasuk Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, dan Spotlight. Jika dukungan donasi komunitas mencukupi biaya pengembangan dan sertifikat code-signing, Wizzly direncanakan tetap gratis tanpa paywall Pro.`,
-      en: `Yes! Wizzly v${WIZZLY_META.version} is free to download and use with full Notch (including Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, and Spotlight features. If community donations cover development and code-signing costs, Wizzly aims to stay free without a Pro paywall.`,
+      id: `Ya, Wizzly v${WIZZLY_META.version} gratis untuk diunduh dan digunakan dengan seluruh fitur Notch (termasuk Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, dan Spotlight. Dengan dukungan donasi komunitas yang membantu biaya pengembangan, Wizzly direncanakan tetap gratis dan terus diperbarui tanpa paywall Pro.`,
+      en: `Yes! Wizzly v${WIZZLY_META.version} is free to download and use with full Notch (including Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, and Spotlight features. With ongoing community donations supporting independent development, Wizzly aims to stay free and actively maintained without a Pro paywall.`,
     },
   },
   {
@@ -983,8 +1209,8 @@ export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string>
       en: "Do the new Desktop Widgets and Genie Effect use a lot of RAM or CPU?",
     },
     a: {
-      id: "Tidak. Keempat Desktop Widget (Clock, Vinyl, Calendar, Memo) dirender native menggunakan Win32 + Direct2D/DirectWrite tanpa membuka proses WebView2 baru (~0% CPU saat idle). Animasi Genie Effect juga berjalan di GPU Direct3D11 + DirectComposition dengan 0 MB overhead saat idle.",
-      en: "No. All four Desktop Widgets (Clock, Vinyl, Calendar, Memo) are rendered natively via Win32 + Direct2D/DirectWrite without spawning extra WebView2 processes (~0% idle CPU). The Genie Effect runs on Direct3D11 + DirectComposition with 0 MB idle overhead.",
+      id: "Keempat Desktop Widget (Clock, Vinyl, Calendar, Memo) dirender native menggunakan Win32 + Direct2D/DirectWrite tanpa membuka proses WebView2 tambahan. Animasi Genie Effect juga berjalan dengan akselerasi GPU Direct3D11 + DirectComposition dan hanya aktif saat jendela di-minimize atau di-restore.",
+      en: "All four Desktop Widgets (Clock, Vinyl, Calendar, Memo) are rendered natively via Win32 + Direct2D/DirectWrite without spawning extra WebView2 processes. The Genie Effect runs with Direct3D11 + DirectComposition GPU acceleration and only activates during minimize/restore.",
     },
   },
   {
@@ -1003,8 +1229,8 @@ export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string>
       en: "Does Wizzly use a lot of RAM or lag games?",
     },
     a: {
-      id: `Tidak. Wizzly dibangun memakai Rust + Tauri 2 (bukan Electron) dengan installer hanya ${WIZZLY_META.installerSize}. Di Windows, proses inti Wizzly hanya memakai sekitar ~35 MB RAM (atau total ~185 MB termasuk WebView2 saat Notch aktif, yang otomatis dibebaskan jika Notch dimatikan), dan langsung bersembunyi saat game borderless fullscreen.`,
-      en: `No. Wizzly is built with Rust + Tauri 2 (not Electron) with a ${WIZZLY_META.installerSize} installer. On Windows, Wizzly's core process uses around ~35 MB RAM (~185 MB total including WebView2 while Notch is active, freed immediately when Notch is toggled off), and auto-hides during borderless fullscreen games.`,
+      id: `Wizzly dibangun memakai Rust + Tauri 2 (bukan Electron) dengan installer ${WIZZLY_META.installerSize}, WebView2 Low-Memory Mode + purge idle berkala, dan otomatis bersembunyi saat game borderless fullscreen. Jika Notch dimatikan di Settings, proses WebView2 Notch langsung ditutup untuk menghemat RAM.`,
+      en: `Wizzly is built with Rust + Tauri 2 (not Electron) with a ${WIZZLY_META.installerSize} installer, WebView2 Low-Memory Mode with periodic idle purges, and automatic hiding during borderless fullscreen games. Turning off Notch in Settings immediately frees its WebView2 process.`,
     },
   },
   {
@@ -1013,8 +1239,8 @@ export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string>
       en: "Should I download via the Web (.exe) or Microsoft Store?",
     },
     a: {
-      id: "Sangat disarankan download langsung lewat Web (Wizzly_0.1.3_x64-setup.exe) karena jauh lebih stabil dan Dock langsung muncul otomatis saat PC pertama kali dihidupkan. Versi Microsoft Store saat ini masih kurang stabil (Dock sering tidak langsung muncul saat boot pertama) sehingga hanya disediakan sebagai alternatif.",
-      en: "Downloading directly via the Web (Wizzly_0.1.3_x64-setup.exe) is strongly recommended for the best stability and reliable Dock auto-start when your PC boots. The Microsoft Store version is currently less stable and the Dock does not appear immediately on first PC startup, so it is only offered as an alternative.",
+      id: `Sangat disarankan download langsung lewat Web (${WIZZLY_META.installerFile}) karena paling stabil, langsung mendapat rilis terbaru, dan Dock muncul otomatis saat PC dinyalakan. Versi Microsoft Store mungkin kurang stabil dan update-nya lebih lambat karena harus menunggu proses review dari Microsoft.`,
+      en: `Downloading directly via the Web (${WIZZLY_META.installerFile}) is strongly recommended for the best stability, immediate access to the latest release, and reliable Dock auto-start on boot. The Microsoft Store build may be less stable and receives updates slower while awaiting Microsoft's review process.`,
     },
   },
   {
@@ -1023,8 +1249,8 @@ export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string>
       en: "Why did Wizzly v0.1.2 stop running or get flagged by Microsoft Defender?",
     },
     a: {
-      id: "Pada v0.1.2 sebelumnya, modul In-App Auto-Updater (tauri-plugin-updater) pada installer unsigned memicu false positive dari Microsoft Defender sehingga aplikasi dihentikan secara otomatis. Di v0.1.3, fitur auto-update telah dihapus sepenuhnya agar Wizzly bisa berjalan lancar dan aman. Silakan unduh dan perbarui lewat installer web v0.1.3.",
-      en: "In v0.1.2, the built-in In-App Auto-Updater (tauri-plugin-updater) inside an unsigned installer triggered a Microsoft Defender false positive, causing Windows to block or stop the app. In v0.1.3, auto-update has been completely removed so Wizzly runs smoothly. Please download and update using the v0.1.3 web installer.",
+      id: `Pada v0.1.2 sebelumnya, modul In-App Auto-Updater (tauri-plugin-updater) pada installer unsigned memicu false positive dari Microsoft Defender sehingga aplikasi dihentikan secara otomatis. Sejak v0.1.3 (dan di v${WIZZLY_META.version} terbaru), fitur auto-update telah dihapus sepenuhnya agar Wizzly bisa berjalan lancar dan aman. Silakan unduh dan perbarui lewat installer web v${WIZZLY_META.version}.`,
+      en: `In v0.1.2, the built-in In-App Auto-Updater (tauri-plugin-updater) inside an unsigned installer triggered a Microsoft Defender false positive, causing Windows to block or stop the app. Since v0.1.3 (and in the latest v${WIZZLY_META.version}), auto-update has been completely removed so Wizzly runs smoothly. Please download and update using the v${WIZZLY_META.version} web installer.`,
     },
   },
   {

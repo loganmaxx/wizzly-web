@@ -25,11 +25,11 @@ export function JsonLd() {
       priceCurrency: "USD",
     },
     featureList: [
-      "macOS-style Auto-Adaptive Dock with Direct3D11 VSync Genie Effect, Spaces Virtual Desktops Switcher, Click-to-Minimize, 4 glass styles & 4 icon styles",
+      "macOS-style Auto-Adaptive Dock with Direct3D11 VSync Genie Effect, Multi-Profile Browser Separation, Spaces Virtual Desktops Switcher (Win+D), Start Quick Link (Win+X), Smooth Slide Auto-Hide & Click-to-Minimize",
       "4 Native Win32 Direct2D Desktop Widgets: Depth Clock, Vinyl Turntable, Calendar with iCal (.ics) sync & Sticky Memo To-Do with Magnetic Snap",
-      "Dynamic Island Notch with Media Player (incl. Winamp), Manual Lyrics Picker, Floating Karaoke Lyrics Window, Prayer Times & Adhan Reminders, Live Mic/Camera Privacy Indicators, File Shelf, Clipboard History & Pomodoro Timer",
-      "Alt + Space Spotlight Launcher, optional Win-Key Launchpad trigger, Per-App Volume Mixer & Do Not Disturb",
-      "Community Localization (locales/*.json), Multi-Monitor support & Borderless Fullscreen Game Detection",
+      "Dynamic Island Notch with Media Player (incl. Winamp & Amazon Music), Manual Lyrics Picker, Floating Karaoke Lyrics Window, Prayer Times & Adhan Reminders, Live Mic/Camera Privacy Indicators, File Shelf, Clipboard History & Pomodoro Timer",
+      "Alt + Space Spotlight Launcher, optional Win-Key Launchpad trigger, Per-App Volume Mixer & Real-Time Do Not Disturb Sync",
+      "6 Built-in Languages (EN, ID, MS, TR, 简体中文, 繁體中文) + Community Locales (locales/*.json), WebView2 Low-Memory Optimization for 1440p/4K, Multi-Monitor HiDPI & Borderless Fullscreen Game Detection",
     ],
   };
 

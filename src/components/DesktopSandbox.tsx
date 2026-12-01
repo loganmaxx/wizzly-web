@@ -80,7 +80,7 @@ const INITIAL_CLIP_ITEMS = [
 ];
 
 const INITIAL_SHELF_FILES = [
-  { id: "s1", name: "Wizzly_0.1.3_Setup.exe", size: "3.9 MB", kind: "app" },
+  { id: "s1", name: "Wizzly_0.1.4_Setup.exe", size: "4.0 MB", kind: "app" },
   { id: "s2", name: "Wallpaper_4K.png", size: "2.1 MB", kind: "img" },
   { id: "s3", name: "Notes.md", size: "14 KB", kind: "doc" },
 ];
@@ -208,7 +208,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
       setLiveToast({
         kind,
         title: "WhatsApp • Raka",
-        subtitle: lang === "id" ? "Update v0.1.3-nya mantap!" : "v0.1.3 update feels super smooth!",
+        subtitle: lang === "id" ? "Update v0.1.4-nya mantap!" : "v0.1.4 update feels super smooth!",
       });
     } else {
       setLiveToast({
@@ -312,11 +312,11 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
 
   return (
     <div className="w-full">
-      {/* Minimalist Studio Control Console */}
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/[0.08] bg-[#0e0e11]/90 px-3 py-2">
+      {/* Minimalist Studio Control Console (Dual-Mode) */}
+      <div className="surface-card mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2">
         <div className="flex flex-wrap items-center gap-1.5">
           {/* Notch vs Island */}
-          <div className="flex items-center rounded-lg border border-white/[0.06] bg-black/50 p-0.5">
+          <div className="flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 dark:bg-black/40">
             {(["notch", "island"] as const).map((style) => (
               <button
                 key={style}
@@ -325,10 +325,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                   stopAutoDemo();
                   setNotchStyle(style);
                 }}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition ${
+                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
                   notchStyle === style
-                    ? "bg-white text-zinc-950"
-                    : "text-zinc-400 hover:text-white"
+                    ? "bg-[#18173a] text-white shadow-sm dark:bg-[#f4f6ff] dark:text-[#141330]"
+                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {style}
@@ -337,7 +337,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
           </div>
 
           {/* Dock Material */}
-          <div className="flex items-center rounded-lg border border-white/[0.06] bg-black/50 p-0.5">
+          <div className="flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 dark:bg-black/40">
             {(["frosted", "liquid", "matte", "classic"] as const).map((g) => (
               <button
                 key={g}
@@ -346,10 +346,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                   stopAutoDemo();
                   setGlassStyle(g);
                 }}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition ${
+                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
                   glassStyle === g
-                    ? "bg-white/[0.14] text-white"
-                    : "text-zinc-500 hover:text-zinc-200"
+                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm dark:bg-white/[0.14] dark:text-white"
+                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                 }`}
               >
                 {g}
@@ -363,10 +363,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
               stopAutoDemo();
               setWidgetsVisible((v) => !v);
             }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
               widgetsVisible
-                ? "border-white/20 bg-white/[0.1] text-white"
-                : "border-white/[0.06] bg-transparent text-zinc-500 hover:text-zinc-200"
+                ? "border-[#1e96fc]/35 bg-[#1e96fc]/12 text-[#1272c8] dark:border-[#38bdf8]/35 dark:bg-[#38bdf8]/15 dark:text-[#7dd3fc]"
+                : "border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Layers className="h-3 w-3" />
@@ -378,15 +378,15 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
           <button
             type="button"
             onClick={() => setAutoDemo((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
               autoDemo
-                ? "border-white/18 bg-white/[0.08] text-white"
-                : "border-white/[0.06] text-zinc-500 hover:text-zinc-200"
+                ? "border-[#22c55e]/35 bg-[#22c55e]/10 text-[#15803d] dark:border-[#4ade80]/35 dark:bg-[#4ade80]/12 dark:text-[#86efac]"
+                : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                autoDemo ? "bg-emerald-400" : "bg-zinc-600"
+                autoDemo ? "bg-[#22c55e]" : "bg-[var(--text-muted)]"
               }`}
             />
             Auto
@@ -395,10 +395,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
           <button
             type="button"
             onClick={triggerGenieDemo}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
               genieWindowState === "open"
-                ? "border-white/25 bg-white text-zinc-950"
-                : "border-white/[0.07] bg-white/[0.03] text-zinc-300 hover:border-white/15 hover:text-white"
+                ? "border-[#9b5cff] bg-[#9b5cff] text-white"
+                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Minimize2 className="h-3 w-3" /> Genie
@@ -410,10 +410,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
               stopAutoDemo();
               setKaraokeOpen((v) => !v);
             }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
               karaokeOpen
-                ? "border-white/25 bg-white text-zinc-950"
-                : "border-white/[0.07] bg-white/[0.03] text-zinc-300 hover:border-white/15 hover:text-white"
+                ? "border-[#18173a] bg-[#18173a] text-white dark:border-white dark:bg-white dark:text-[#141330]"
+                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
             }`}
           >
             <Sparkles className="h-3 w-3" /> Karaoke
@@ -422,7 +422,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
           <button
             type="button"
             onClick={() => triggerToast("bluetooth")}
-            className="inline-flex items-center gap-1 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-white/15 hover:text-white"
+            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
           >
             <Bluetooth className="h-3 w-3" /> TWS
           </button>
@@ -430,7 +430,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
           <button
             type="button"
             onClick={() => triggerToast("whatsapp")}
-            className="hidden items-center gap-1 rounded-lg border border-white/[0.07] bg-white/[0.03] px-2.5 py-1 text-[11px] font-medium text-zinc-300 transition hover:border-white/15 hover:text-white sm:inline-flex"
+            className="hidden items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:inline-flex"
           >
             <MessageCircle className="h-3 w-3" /> Chat
           </button>
@@ -442,10 +442,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
               setMixerOpen(false);
               setSpotlightOpen((v) => !v);
             }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-medium transition ${
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
               spotlightOpen
-                ? "border-white/25 bg-white text-zinc-950"
-                : "border-white/15 bg-white/[0.06] text-white hover:bg-white/[0.12]"
+                ? "border-[#18173a] bg-[#18173a] text-white dark:border-white dark:bg-white dark:text-[#141330]"
+                : "border-[#18173a]/20 bg-[#18173a]/10 text-[#18173a] hover:bg-[#18173a]/16 dark:border-white/15 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.14]"
             }`}
           >
             <Search className="h-3 w-3" /> Alt+Space
@@ -453,14 +453,14 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
         </div>
       </div>
 
-      {/* Minimalist Anodized Display Frame */}
-      <div className="relative rounded-[24px] border border-white/[0.1] bg-[#111114] p-2 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:rounded-[28px] sm:p-2.5">
+      {/* Minimalist Midnight-Indigo Display Bezel */}
+      <div className="relative rounded-[24px] border border-[#28275c]/25 bg-[#151433] p-2 shadow-[0_28px_72px_-24px_rgba(22,21,51,0.34)] dark:border-indigo-300/15 dark:bg-[#12122b] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:rounded-[28px] sm:p-2.5">
         {/* Simulated Windows Desktop Canvas */}
         <div
-          className="relative h-[480px] w-full overflow-hidden rounded-[18px] border border-white/[0.06] bg-[#08090d] sm:h-[530px] sm:rounded-[20px]"
+          className="relative h-[470px] w-full overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0b0b1d] text-white sm:h-[520px] sm:rounded-[20px]"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 65% 55% at 20% 18%, rgba(56, 86, 138, 0.24), transparent 55%), radial-gradient(ellipse 55% 48% at 82% 78%, rgba(92, 98, 128, 0.16), transparent 55%), linear-gradient(165deg, #0b0e16 0%, #07080b 58%, #0c0d12 100%)",
+              "radial-gradient(ellipse 62% 52% at 18% 18%, rgba(56, 189, 248, 0.24), transparent 56%), radial-gradient(ellipse 54% 48% at 84% 78%, rgba(168, 85, 247, 0.22), transparent 56%), radial-gradient(ellipse 40% 35% at 52% 45%, rgba(99, 102, 241, 0.14), transparent 60%), linear-gradient(165deg, #10112b 0%, #0a0a1b 58%, #111028 100%)",
           }}
         >
           {/* Native Desktop Widgets Layer */}
@@ -477,7 +477,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                 <div className="mb-3 flex items-start justify-between">
                   <div className="pointer-events-auto select-none">
                     <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-400">
-                      Friday, Nov 27
+                      Tuesday, Dec 1
                     </p>
                     <p className="bg-gradient-to-b from-white via-white/95 to-white/55 bg-clip-text text-5xl font-bold tracking-tight text-transparent tabular-nums sm:text-6xl">
                       09:41
@@ -602,7 +602,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                   >
                     <div className="mb-1.5 flex items-center justify-between">
                       <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-85">
-                        <CalendarIcon className="h-3 w-3 text-rose-400" /> Nov 2026
+                        <CalendarIcon className="h-3 w-3 text-rose-400" /> Dec 2026
                       </span>
                       <span className="rounded bg-current/10 px-1.5 py-0.5 font-mono text-[9px] opacity-70">
                         .ics Sync
@@ -615,13 +615,13 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                             {d}
                           </span>
                         ))}
-                        {[18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 1].map((day, idx) => (
+                        {[30, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((day, idx) => (
                           <span
                             key={idx}
                             className={`rounded-full py-0.5 ${
-                              day === 27
+                              idx === 1
                                 ? "bg-white font-bold text-zinc-950"
-                                : idx > 12
+                                : idx === 0
                                   ? "opacity-30"
                                   : ""
                             }`}
@@ -635,8 +635,8 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                           Today
                         </p>
                         <div className="rounded-lg bg-current/[0.08] px-1.5 py-1 text-[10px]">
-                          <p className="font-semibold leading-tight">Wizzly v0.1.3</p>
-                          <p className="text-[9px] opacity-65">15:00 • Release</p>
+                          <p className="font-semibold leading-tight">Wizzly v0.1.4</p>
+                          <p className="text-[9px] opacity-65">09:00 • Release</p>
                         </div>
                         <div className="rounded-lg bg-current/[0.06] px-1.5 py-1 text-[10px]">
                           <p className="font-semibold leading-tight">Design Review</p>

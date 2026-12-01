@@ -13,7 +13,7 @@ const QUICK_ADD_PRESETS = [
   { label: "+$3 (1 Kopi)", delta: 3 },
   { label: "+$5 (2 Kopi)", delta: 5 },
   { label: "+$10", delta: 10 },
-  { label: "+$15 (Code Sign)", delta: 15 },
+  { label: "+$15 (Big Support)", delta: 15 },
 ];
 
 export function MilestoneEditor({ settings, onUpdated }: MilestoneEditorProps) {
@@ -123,7 +123,7 @@ export function MilestoneEditor({ settings, onUpdated }: MilestoneEditorProps) {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-wider text-amber-300">
-              Code Signing Milestone
+              Community Support Milestone
             </p>
             <h2 className="mt-1 text-lg font-semibold text-white">
               Update Dana Terkumpul & Target
@@ -313,7 +313,7 @@ export function MilestoneEditor({ settings, onUpdated }: MilestoneEditorProps) {
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-amber-400" />
               <span className="text-xs font-semibold text-white">
-                Target Sertifikat Code Signing Windows
+                Dukung Wizzly Tetap Gratis &amp; Aktif Dikembangkan
               </span>
             </div>
             <span className="font-mono text-xs font-semibold tabular-nums text-amber-300">
@@ -348,7 +348,7 @@ export function MilestoneEditor({ settings, onUpdated }: MilestoneEditorProps) {
             Hero Callout Preview
           </p>
           <p className="mt-1.5 text-zinc-200">
-            Bantu target Code Signing ($
+            Dukung Wizzly tetap gratis &amp; aktif ($
             {valid ? formatUsdAmount(parsedRaised) : "0"}/$
             {valid ? formatUsdAmount(parsedTarget) : "200"})
           </p>

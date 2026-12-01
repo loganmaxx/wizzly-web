@@ -1,10 +1,12 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertCircle,
   Check,
   CheckCircle2,
+  ChevronDown,
   Copy,
   ExternalLink,
   ImagePlus,
@@ -27,7 +29,7 @@ import {
 } from "@/data/wizzlyData";
 
 const LOCAL_SUBMISSIONS_KEY = "wizzly_donor_submissions_v1";
-const MAX_PROOF_BYTES = 4 * 1024 * 1024; // 4 MB limit for FormSubmit multipart AJAX
+const MAX_PROOF_BYTES = 4 * 1024 * 1024;
 
 interface LocalPendingSubmission extends SupporterWallItem {
   pendingLocal: true;
@@ -48,19 +50,23 @@ const STATUS_BADGE_MAP: Record<
 > = {
   reviewing: {
     label: { id: "Ditinjau", en: "Reviewing" },
-    className: "border-zinc-500/30 bg-zinc-500/15 text-zinc-300",
+    className:
+      "border-zinc-400/40 bg-zinc-500/10 text-zinc-700 dark:border-zinc-500/30 dark:bg-zinc-500/15 dark:text-zinc-300",
   },
   planned: {
     label: { id: "Direncanakan", en: "Planned" },
-    className: "border-sky-400/30 bg-sky-400/12 text-sky-300",
+    className:
+      "border-[#1e96fc]/35 bg-[#1e96fc]/10 text-[#1272c8] dark:border-[#38bdf8]/30 dark:bg-[#38bdf8]/12 dark:text-[#7dd3fc]",
   },
   "in-progress": {
     label: { id: "Dikerjakan", en: "In Progress" },
-    className: "border-amber-400/35 bg-amber-400/15 text-amber-300",
+    className:
+      "border-amber-500/35 bg-amber-400/15 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300",
   },
   shipped: {
     label: { id: "Rilis", en: "Shipped" },
-    className: "border-emerald-400/35 bg-emerald-400/15 text-emerald-300",
+    className:
+      "border-[#22c55e]/35 bg-[#22c55e]/12 text-[#15803d] dark:border-[#4ade80]/35 dark:bg-[#4ade80]/15 dark:text-[#86efac]",
   },
 };
 
@@ -176,20 +182,18 @@ export function DirectContactStrip({
         href={telegramHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center justify-between gap-2 rounded-xl border border-sky-400/25 bg-sky-400/[0.08] px-3 py-2.5 text-left transition hover:border-sky-400/50 hover:bg-sky-400/[0.14]"
+        className="group flex items-center justify-between gap-2 rounded-xl border border-[#1e96fc]/25 bg-[#1e96fc]/10 px-3 py-2 text-left transition hover:border-[#1e96fc]/50 dark:border-[#38bdf8]/25 dark:bg-[#38bdf8]/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-            <TelegramIcon className="h-3.5 w-3.5 shrink-0 text-sky-400" />
+          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+            <TelegramIcon className="h-3.5 w-3.5 shrink-0 text-[#1e96fc] dark:text-[#38bdf8]" />
             Telegram
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-sky-300">
+          <span className="mt-0.5 block truncate font-mono text-[10px] text-[#1272c8] dark:text-[#7dd3fc]">
             {telegramHandle}
           </span>
         </div>
-        {!compact && (
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-sky-300/70 transition group-hover:text-sky-200" />
-        )}
+        {!compact && <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />}
       </a>
 
       <button
@@ -197,19 +201,17 @@ export function DirectContactStrip({
         onClick={() =>
           copy(
             "discord",
-            prefillText
-              ? `Discord: ${discordUsername}\n\n${prefillText}`
-              : discordUsername
+            prefillText ? `Discord: ${discordUsername}\n\n${prefillText}` : discordUsername
           )
         }
-        className="group flex items-center justify-between gap-2 rounded-xl border border-indigo-400/25 bg-indigo-400/[0.08] px-3 py-2.5 text-left transition hover:border-indigo-400/50 hover:bg-indigo-400/[0.14]"
+        className="group flex items-center justify-between gap-2 rounded-xl border border-[#9b5cff]/25 bg-[#9b5cff]/10 px-3 py-2 text-left transition hover:border-[#9b5cff]/50 dark:border-[#c084fc]/25 dark:bg-[#c084fc]/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-            <DiscordIcon className="h-3.5 w-3.5 shrink-0 text-indigo-400" />
+          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+            <DiscordIcon className="h-3.5 w-3.5 shrink-0 text-[#8b5cf6] dark:text-[#c084fc]" />
             Discord
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-indigo-300">
+          <span className="mt-0.5 block truncate font-mono text-[10px] text-[#6d28d9] dark:text-[#e9d5ff]">
             {copiedKey === "discord"
               ? lang === "id"
                 ? "Disalin!"
@@ -219,28 +221,26 @@ export function DirectContactStrip({
         </div>
         {!compact &&
           (copiedKey === "discord" ? (
-            <Check className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
+            <Check className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" />
           ) : (
-            <Copy className="h-3.5 w-3.5 shrink-0 text-indigo-300/70 transition group-hover:text-indigo-200" />
+            <Copy className="h-3.5 w-3.5 shrink-0 opacity-60" />
           ))}
       </button>
 
       <a
         href={emailHref}
-        className="group flex items-center justify-between gap-2 rounded-xl border border-amber-400/25 bg-amber-400/[0.07] px-3 py-2.5 text-left transition hover:border-amber-400/50 hover:bg-amber-400/[0.13]"
+        className="group flex items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-400/12 px-3 py-2 text-left transition hover:border-amber-500/50 dark:border-amber-400/25 dark:bg-amber-400/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-semibold text-white">
-            <Mail className="h-3.5 w-3.5 shrink-0 text-amber-400" />
+          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+            <Mail className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             Email
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-amber-200">
+          <span className="mt-0.5 block truncate font-mono text-[10px] text-amber-800 dark:text-amber-200">
             {email}
           </span>
         </div>
-        {!compact && (
-          <ExternalLink className="h-3.5 w-3.5 shrink-0 text-amber-300/70 transition group-hover:text-amber-200" />
-        )}
+        {!compact && <ExternalLink className="h-3.5 w-3.5 shrink-0 opacity-60" />}
       </a>
     </div>
   );
@@ -250,15 +250,19 @@ interface DonorConnectPanelProps {
   lang: Lang;
   selectedTier: CoffeeTier;
   supporters?: SupporterWallItem[];
+  formOpen?: boolean;
+  onToggleForm?: () => void;
 }
 
 export function DonorConnectPanel({
   lang,
   selectedTier,
   supporters,
+  formOpen = false,
+  onToggleForm,
 }: DonorConnectPanelProps) {
   const [name, setName] = useState("");
-  const [channel, setChannel] = useState<DonationChannel>("qris");
+  const [channel, setChannel] = useState<DonationChannel>("paypal");
   const [customAmount, setCustomAmount] = useState("");
   const [message, setMessage] = useState("");
   const [featureArea, setFeatureArea] = useState<string>("Notch");
@@ -376,7 +380,6 @@ export function DonorConnectPanel({
       CHANNEL_LABELS[channel].en
     }${effectiveAmount ? ` (${effectiveAmount})` : ""}`;
 
-    // Build FormData cleanly so an unselected <input type="file"> never sends an empty 0-byte file
     const formData = new FormData();
     formData.set("name", name.trim() || (lang === "id" ? "Anonim" : "Anonymous"));
     formData.set("channel", CHANNEL_LABELS[channel][lang]);
@@ -461,15 +464,15 @@ export function DonorConnectPanel({
       if (lower.includes("activat")) {
         setErrorMsg(
           lang === "id"
-            ? `FormSubmit butuh aktivasi email pertama kali (${rawReason}). Klik tombol "Aktivasi / Kirim via FormSubmit" di bawah atau cek inbox support@wizzly.web.id.`
-            : `FormSubmit requires one-time email activation (${rawReason}). Click "Activate / Send via FormSubmit" below or check support@wizzly.web.id.`
+            ? `FormSubmit butuh aktivasi email pertama kali (${rawReason}). Klik tombol "Kirim via FormSubmit" di bawah atau cek inbox support@wizzly.web.id.`
+            : `FormSubmit requires one-time email activation (${rawReason}). Click "Send via FormSubmit" below or check support@wizzly.web.id.`
         );
       } else {
         const detail = rawReason ? ` (${rawReason})` : "";
         setErrorMsg(
           lang === "id"
-            ? `Pengiriman AJAX gagal${detail}. Klik "Kirim via FormSubmit" di bawah untuk mengirim lewat halaman standar (sekaligus aktivasi), atau kirim via Telegram (@ntpsbl), Discord (funblue), atau Email.`
-            : `AJAX delivery failed${detail}. Click "Send via FormSubmit" below to submit via standard POST (also triggers activation), or reach out via Telegram (@ntpsbl), Discord (funblue), or Email.`
+            ? `Pengiriman AJAX gagal${detail}. Klik "Kirim via FormSubmit" di bawah, atau hubungi Telegram (@ntpsbl), Discord (funblue), atau Email.`
+            : `AJAX delivery failed${detail}. Click "Send via FormSubmit" below, or reach out via Telegram (@ntpsbl), Discord (funblue), or Email.`
         );
       }
     } finally {
@@ -486,533 +489,428 @@ export function DonorConnectPanel({
     ...(supporters ?? SUPPORTER_WALL_ITEMS),
   ];
 
+  const inputClass =
+    "w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-amber-500/60 focus:outline-none dark:bg-black/40";
+
   return (
     <div
       id="donor-connect"
-      className="relative z-10 mt-8 scroll-mt-24 border-t border-amber-400/20 pt-8"
+      className="relative z-10 mt-8 scroll-mt-24 border-t border-amber-500/20 pt-7"
     >
-      <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <span className="inline-flex items-center gap-1.5 font-mono text-[11px] font-semibold uppercase tracking-wider text-amber-300">
-            <MessageSquareHeart className="h-3.5 w-3.5" />
-            {lang === "id"
-              ? "Komunikasi Donatur & Request Fitur"
-              : "Donor Notes & Feature Requests"}
-          </span>
-          <h3 className="mt-1.5 text-xl font-semibold tracking-tight text-white sm:text-2xl">
-            {lang === "id"
-              ? "Kirim bukti, ucapan, atau ide fitur ke developer."
-              : "Send proof, a note, or a feature request directly."}
+      {/* Compact Header + Live Supporter Wall */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2">
+          <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
+          <h3 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+            {lang === "id" ? "Supporter Wall & Balasan Dev" : "Supporter Wall & Dev Replies"}
           </h3>
+          <span className="rounded-full border border-amber-500/25 bg-amber-400/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+            {combinedWallItems.length}
+          </span>
         </div>
-        <p className="max-w-md text-xs leading-relaxed text-zinc-400">
-          {lang === "id"
-            ? "Pesan & bukti masuk langsung ke developer. Tinggalkan kontak kalau ingin dibalas atau diskusi langsung."
-            : "Messages and proofs go straight to the developer. Leave a contact handle if you'd like a reply."}
-        </p>
+
+        <button
+          type="button"
+          onClick={onToggleForm}
+          className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500/60 dark:bg-white/[0.04]"
+        >
+          <MessageSquareHeart className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+          {formOpen
+            ? lang === "id"
+              ? "Tutup Form"
+              : "Hide Form"
+            : lang === "id"
+              ? "Kirim Bukti / Request Fitur"
+              : "Send Proof / Feature Request"}
+          <ChevronDown
+            className={`h-3.5 w-3.5 transition-transform duration-200 ${formOpen ? "rotate-180" : ""}`}
+          />
+        </button>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-12">
-        {/* Left: Interactive Proof + Note + Feature Request Form */}
-        <form
-          ref={formRef}
-          action={WIZZLY_META.donation.contact.formSubmitStandardEndpoint}
-          method="POST"
-          target="_blank"
-          onSubmit={handleSubmit}
-          encType="multipart/form-data"
-          className="rounded-2xl border border-white/[0.08] bg-[#090807]/85 p-5 sm:p-6 lg:col-span-7"
-        >
-          {/* Standard FormSubmit hidden fields (used by native POST fallback / activation) */}
-          <input
-            type="hidden"
-            name="_subject"
-            value={`[Wizzly Support] ${name.trim() || "Supporter"} • ${CHANNEL_LABELS[channel].en}${
-              effectiveAmount ? ` (${effectiveAmount})` : ""
-            }`}
-          />
-          <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" name="channel" value={CHANNEL_LABELS[channel][lang]} />
-          <input type="hidden" name="feature_area" value={featureRequest.trim() ? featureArea : "-"} />
-          {/* Honeypot anti-spam field for FormSubmit */}
-          <input
-            type="text"
-            name="_honey"
-            tabIndex={-1}
-            autoComplete="off"
-            className="hidden"
-          />
-
-          <div className="grid gap-3.5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="donor-name"
-                className="mb-1.5 block text-[11px] font-medium text-zinc-300"
+      {/* Supporter Wall Cards (Compact 2-4 col grid) */}
+      {combinedWallItems.length === 0 ? (
+        <div className="mt-4 rounded-2xl border border-dashed border-amber-500/30 bg-[var(--bg-surface)]/70 p-4 text-center dark:bg-white/[0.02]">
+          <p className="text-xs font-semibold text-[var(--text-primary)]">
+            {lang === "id"
+              ? "Jadilah supporter pertama yang tampil di sini"
+              : "Be the first supporter featured here"}
+          </p>
+        </div>
+      ) : (
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {combinedWallItems.map((item) => {
+            const statusCfg = item.featureStatus ? STATUS_BADGE_MAP[item.featureStatus] : null;
+            return (
+              <article
+                key={item.id}
+                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/90 p-3.5 dark:bg-white/[0.03]"
               >
-                {lang === "id" ? "Nama / Panggilan" : "Name / Nickname"}
-              </label>
-              <input
-                id="donor-name"
-                name="name"
-                type="text"
-                maxLength={60}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder={lang === "id" ? "Anonim / Nama kamu" : "Anonymous / Your name"}
-                className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
-              />
-            </div>
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="truncate text-xs font-bold text-[var(--text-primary)]">
+                      {item.name}
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+                      {item.date}
+                    </span>
+                  </div>
+                  <span className="mt-1.5 inline-block rounded-full border border-amber-500/30 bg-amber-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/12 dark:text-amber-300">
+                    {item.tierLabel[lang]}
+                    {item.amountText ? ` • ${item.amountText}` : ""}
+                  </span>
 
-            <div>
-              <label
-                htmlFor="donor-contact"
-                className="mb-1.5 block text-[11px] font-medium text-zinc-300"
-              >
-                {lang === "id"
-                  ? "Kontak Balasan (opsional)"
-                  : "Reply Contact (optional)"}
-              </label>
-              <input
-                id="donor-contact"
-                name="reply_contact"
-                type="text"
-                maxLength={80}
-                value={replyContact}
-                onChange={(e) => setReplyContact(e.target.value)}
-                placeholder={
-                  lang === "id"
-                    ? "@telegram / discord / email"
-                    : "@telegram / discord / email"
-                }
-                className="w-full rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
-              />
-            </div>
-          </div>
+                  {item.pendingLocal && (
+                    <span className="mt-1.5 block rounded-md border border-amber-500/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[9.5px] text-amber-800 dark:text-amber-200">
+                      {lang === "id" ? "Menunggu verifikasi dev" : "Pending review"}
+                    </span>
+                  )}
 
-          {/* Payment Channel + Amount */}
-          <div className="mt-4">
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[11px] font-medium text-zinc-300">
-                {lang === "id" ? "Metode & Nominal" : "Method & Amount"}
-              </span>
-              <span className="font-mono text-[10px] text-zinc-500">
-                {lang === "id" ? "Opsional jika hanya request" : "Optional for feedback only"}
-              </span>
-            </div>
-            <div className="grid gap-2.5 sm:grid-cols-12">
-              <div className="flex flex-wrap gap-1.5 sm:col-span-8">
-                {(["qris", "paypal", "binance", "feedback"] as DonationChannel[]).map((ch) => {
-                  const active = channel === ch;
-                  return (
-                    <button
-                      key={ch}
-                      type="button"
-                      onClick={() => setChannel(ch)}
-                      className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition ${
-                        active
-                          ? "border-amber-400/65 bg-amber-400/15 text-amber-200"
-                          : "border-white/10 bg-white/[0.03] text-zinc-400 hover:border-white/20 hover:text-white"
-                      }`}
-                    >
-                      {CHANNEL_LABELS[ch][lang]}
-                    </button>
-                  );
-                })}
-              </div>
-              <div className="sm:col-span-4">
-                <input
-                  name="amount"
-                  type="text"
-                  maxLength={32}
-                  value={customAmount}
-                  onChange={(e) => setCustomAmount(e.target.value)}
-                  placeholder={defaultAmountText || (lang === "id" ? "Nominal" : "Amount")}
-                  disabled={channel === "feedback"}
-                  aria-label={lang === "id" ? "Nominal donasi" : "Donation amount"}
-                  className="w-full rounded-lg border border-white/10 bg-black/50 px-3 py-1.5 font-mono text-xs text-amber-200 placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none disabled:opacity-40"
-                />
-              </div>
-            </div>
-          </div>
+                  {item.message && (
+                    <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                      {item.message}
+                    </p>
+                  )}
 
-          {/* Message / Wish */}
-          <div className="mt-4">
-            <label
-              htmlFor="donor-message"
-              className="mb-1.5 block text-[11px] font-medium text-zinc-300"
+                  {item.featureRequest && (
+                    <div className="mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] dark:bg-black/30">
+                      <span className="font-mono text-[9.5px] font-semibold uppercase text-amber-700 dark:text-amber-300">
+                        {item.featureArea ? `${item.featureArea} • ` : ""}
+                      </span>
+                      {item.featureRequest}
+                      {statusCfg && (
+                        <span
+                          className={`ml-1.5 inline-block rounded-full border px-1.5 py-0.2 font-mono text-[9px] font-semibold uppercase ${statusCfg.className}`}
+                        >
+                          {statusCfg.label[lang]}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {item.devReply && (
+                  <div className="mt-2.5 rounded-lg border-l-2 border-amber-400 bg-amber-400/10 px-2.5 py-1.5">
+                    <p className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                      {item.devReply.author} (Dev)
+                    </p>
+                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                      {item.devReply.message}
+                    </p>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Expandable Donor Proof, Note & Feature Request Drawer */}
+      <AnimatePresence initial={false}>
+        {formOpen && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.24 }}
+            className="overflow-hidden"
+          >
+            <form
+              ref={formRef}
+              action={WIZZLY_META.donation.contact.formSubmitStandardEndpoint}
+              method="POST"
+              encType="multipart/form-data"
+              target="_blank"
+              onSubmit={handleSubmit}
+              className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/95 p-5 dark:bg-[#0d0d1f]/90 sm:p-6"
             >
-              {lang === "id" ? "Ucapan / Pesan" : "Note / Message"}
-            </label>
-            <textarea
-              id="donor-message"
-              name="message"
-              rows={2}
-              maxLength={500}
-              value={message}
-              onChange={(e) => setMessage(e.target.value)}
-              placeholder={
-                lang === "id"
-                  ? "Semangat ngodingnya! Semoga target Code Signing cepat tercapai..."
-                  : "Keep up the great work! Hope the Code Signing goal gets funded soon..."
-              }
-              className="w-full resize-none rounded-xl border border-white/10 bg-black/50 px-3.5 py-2.5 text-xs leading-relaxed text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
-            />
-          </div>
+              <input
+                type="hidden"
+                name="_subject"
+                value={`[Wizzly Support] ${name.trim() || "Supporter"}`}
+              />
+              <input type="hidden" name="_template" value="table" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="text" name="_honey" className="hidden" tabIndex={-1} autoComplete="off" />
 
-          {/* Feature Request + Area */}
-          <div className="mt-4 rounded-xl border border-white/[0.07] bg-white/[0.02] p-3.5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <label
-                htmlFor="donor-feature"
-                className="inline-flex items-center gap-1.5 text-[11px] font-medium text-zinc-200"
-              >
-                <Wrench className="h-3.5 w-3.5 text-amber-400" />
-                {lang === "id"
-                  ? "Request Fitur / Saran (opsional)"
-                  : "Feature Request / Idea (optional)"}
-              </label>
-              <div className="flex flex-wrap gap-1">
-                {FEATURE_AREAS.map((area) => (
+              <div className="grid gap-4 lg:grid-cols-12">
+                <div className="space-y-3.5 lg:col-span-7">
+                  <div className="grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="donor-name"
+                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                      >
+                        {lang === "id" ? "Nama / Panggilan" : "Name / Handle"}
+                      </label>
+                      <input
+                        id="donor-name"
+                        name="name"
+                        type="text"
+                        maxLength={60}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={lang === "id" ? "mis. Raka / Anonim" : "e.g. Alex / Anonymous"}
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="donor-contact"
+                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                      >
+                        {lang === "id" ? "Kontak Balasan (Opsional)" : "Reply Contact (Optional)"}
+                      </label>
+                      <input
+                        id="donor-contact"
+                        name="reply_contact"
+                        type="text"
+                        maxLength={80}
+                        value={replyContact}
+                        onChange={(e) => setReplyContact(e.target.value)}
+                        placeholder="@telegram / email / discord"
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  {/* Channel Pills + Amount */}
+                  <div className="grid gap-3 sm:grid-cols-12">
+                    <div className="sm:col-span-8">
+                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                        {lang === "id" ? "Metode" : "Channel"}
+                      </span>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(["paypal", "qris", "binance", "feedback"] as const).map((ch) => (
+                          <button
+                            key={ch}
+                            type="button"
+                            onClick={() => setChannel(ch)}
+                            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
+                              channel === ch
+                                ? "border-amber-500/70 bg-amber-400/20 text-amber-900 dark:border-amber-400/70 dark:bg-amber-400/18 dark:text-amber-200"
+                                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                            }`}
+                          >
+                            {CHANNEL_LABELS[ch][lang]}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                    <div className="sm:col-span-4">
+                      <label
+                        htmlFor="donor-amount"
+                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                      >
+                        {lang === "id" ? "Nominal" : "Amount"}
+                      </label>
+                      <input
+                        id="donor-amount"
+                        name="amount"
+                        type="text"
+                        maxLength={30}
+                        value={customAmount}
+                        onChange={(e) => setCustomAmount(e.target.value)}
+                        placeholder={defaultAmountText || "-"}
+                        className={inputClass}
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="donor-message"
+                      className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                    >
+                      {lang === "id" ? "Ucapan / Pesan" : "Note / Message"}
+                    </label>
+                    <textarea
+                      id="donor-message"
+                      name="message"
+                      rows={2}
+                      maxLength={500}
+                      value={message}
+                      onChange={(e) => setMessage(e.target.value)}
+                      placeholder={
+                        lang === "id"
+                          ? "Semangat ngodingnya! Semoga Wizzly terus berkembang dan tetap gratis..."
+                          : "Keep up the great work! Happy to support keeping Wizzly free & updated..."
+                      }
+                      className={`${inputClass} resize-none`}
+                    />
+                  </div>
+                </div>
+
+                {/* Right side of form: Feature Request + Proof Upload + Submit */}
+                <div className="flex flex-col justify-between space-y-3.5 lg:col-span-5">
+                  <div className="space-y-3">
+                    <div>
+                      <div className="mb-1 flex items-center justify-between gap-2">
+                        <label
+                          htmlFor="donor-feature"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]"
+                        >
+                          <Wrench className="h-3 w-3 text-amber-600 dark:text-amber-400" />
+                          {lang === "id" ? "Request Fitur (Opsional)" : "Feature Request (Optional)"}
+                        </label>
+                        <select
+                          aria-label="Feature area"
+                          name="feature_area"
+                          value={featureArea}
+                          onChange={(e) => setFeatureArea(e.target.value)}
+                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-primary)]"
+                        >
+                          {FEATURE_AREAS.map((area) => (
+                            <option key={area} value={area}>
+                              {area}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                      <input
+                        id="donor-feature"
+                        name="feature_request"
+                        type="text"
+                        maxLength={240}
+                        value={featureRequest}
+                        onChange={(e) => setFeatureRequest(e.target.value)}
+                        placeholder={
+                          lang === "id"
+                            ? "mis. Tambah widget cuaca di Desktop"
+                            : "e.g. Add weather widget on Desktop"
+                        }
+                        className={inputClass}
+                      />
+                    </div>
+
+                    {/* Proof Upload */}
+                    <div>
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        name="attachment"
+                        accept="image/*"
+                        onChange={handleFileChange}
+                        className="hidden"
+                      />
+                      {proofPreviewUrl && proofFile ? (
+                        <div className="flex items-center gap-2.5 rounded-xl border border-amber-500/30 bg-amber-400/10 p-2">
+                          <img
+                            src={proofPreviewUrl}
+                            alt="Proof preview"
+                            className="h-10 w-10 rounded-lg object-cover"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate text-[11px] font-semibold text-[var(--text-primary)]">
+                              {proofFile.name}
+                            </p>
+                            <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                              {(proofFile.size / 1024).toFixed(0)} KB
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={clearProofFile}
+                            className="rounded-lg p-1.5 text-rose-500 hover:bg-rose-500/10"
+                            aria-label="Remove proof"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => fileInputRef.current?.click()}
+                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 px-3 py-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-amber-500/50 hover:text-[var(--text-primary)]"
+                        >
+                          <ImagePlus className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
+                          {lang === "id"
+                            ? "Lampirkan screenshot bukti (opsional)"
+                            : "Attach proof screenshot (optional)"}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {errorMsg && (
+                    <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-2.5 text-[11px] text-rose-700 dark:text-rose-200">
+                      <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                      <div>
+                        <p>{errorMsg}</p>
+                        {showStandardFallback && (
+                          <button
+                            type="button"
+                            onClick={handleStandardFormSubmit}
+                            className="mt-1.5 rounded-lg bg-rose-500/20 px-2.5 py-1 font-semibold underline"
+                          >
+                            {lang === "id" ? "Kirim via FormSubmit" : "Send via FormSubmit"}
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {submitState === "success" && (
+                    <div className="flex items-center gap-2 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/12 p-2.5 text-[11px] font-semibold text-[#15803d] dark:text-[#86efac]">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      {lang === "id"
+                        ? "Terkirim! Terima kasih banyak atas dukungannya."
+                        : "Sent! Thank you so much for your support."}
+                    </div>
+                  )}
+
                   <button
-                    key={area}
-                    type="button"
-                    onClick={() => setFeatureArea(area)}
-                    className={`rounded-md px-2 py-0.5 font-mono text-[10px] transition ${
-                      featureArea === area
-                        ? "bg-amber-400/20 text-amber-300 ring-1 ring-amber-400/40"
-                        : "bg-white/[0.04] text-zinc-400 hover:text-zinc-200"
-                    }`}
+                    type="submit"
+                    disabled={submitting}
+                    className="donate-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition disabled:opacity-60"
                   >
-                    {area}
+                    {submitting ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                        {lang === "id" ? "Mengirim..." : "Sending..."}
+                      </>
+                    ) : (
+                      <>
+                        <Send className="h-3.5 w-3.5" />
+                        {lang === "id" ? "Kirim ke Developer" : "Send to Developer"}
+                      </>
+                    )}
                   </button>
-                ))}
-              </div>
-            </div>
-            <input
-              id="donor-feature"
-              name="feature_request"
-              type="text"
-              maxLength={240}
-              value={featureRequest}
-              onChange={(e) => setFeatureRequest(e.target.value)}
-              placeholder={
-                lang === "id"
-                  ? "Misal: Tambah widget cuaca / integrasi YouTube Music di Notch..."
-                  : "e.g. Add a Weather widget / YouTube Music integration in Notch..."
-              }
-              className="mt-2.5 w-full rounded-lg border border-white/10 bg-black/50 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
-            />
-          </div>
-
-          {/* Proof Image Upload */}
-          <div className="mt-4">
-            <div className="mb-1.5 flex items-center justify-between">
-              <span className="text-[11px] font-medium text-zinc-300">
-                {lang === "id"
-                  ? "Upload Bukti Transfer (opsional, maks 4 MB)"
-                  : "Upload Transfer Proof (optional, max 4 MB)"}
-              </span>
-              {proofFile && (
-                <button
-                  type="button"
-                  onClick={clearProofFile}
-                  className="inline-flex items-center gap-1 text-[11px] text-rose-300 hover:underline"
-                >
-                  <Trash2 className="h-3 w-3" />
-                  {lang === "id" ? "Hapus" : "Remove"}
-                </button>
-              )}
-            </div>
-
-            <input
-              ref={fileInputRef}
-              type="file"
-              name="attachment"
-              accept="image/png,image/jpeg,image/webp"
-              onChange={handleFileChange}
-              className="hidden"
-              id="donor-proof-file"
-            />
-
-            {proofPreviewUrl && proofFile ? (
-              <div className="flex items-center gap-3 rounded-xl border border-amber-400/30 bg-amber-400/[0.06] p-2.5">
-                <img
-                  src={proofPreviewUrl}
-                  alt={lang === "id" ? "Pratinjau bukti transfer" : "Transfer proof preview"}
-                  className="h-14 w-14 shrink-0 rounded-lg border border-white/10 object-cover"
-                />
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-xs font-medium text-white">{proofFile.name}</p>
-                  <p className="mt-0.5 font-mono text-[10px] text-zinc-400">
-                    {(proofFile.size / 1024).toFixed(0)} KB •{" "}
-                    {lang === "id"
-                      ? "Siap dikirim ke email developer"
-                      : "Ready to send to developer"}
-                  </p>
                 </div>
               </div>
-            ) : (
-              <label
-                htmlFor="donor-proof-file"
-                className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-white/15 bg-black/35 px-4 py-3 text-xs text-zinc-400 transition hover:border-amber-400/45 hover:bg-amber-400/[0.04] hover:text-zinc-200"
-              >
-                <ImagePlus className="h-4 w-4 text-amber-400" />
-                <span>
-                  {lang === "id"
-                    ? "Pilih screenshot bukti QRIS / PayPal / Binance"
-                    : "Choose QRIS / PayPal / Binance screenshot"}
-                </span>
-              </label>
-            )}
-          </div>
 
-          {/* Feedback banners */}
-          {errorMsg && (
-            <div className="mt-4 space-y-2.5 rounded-xl border border-rose-400/30 bg-rose-500/10 px-3.5 py-3 text-xs text-rose-200">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" />
-                <span className="leading-relaxed">{errorMsg}</span>
-              </div>
-              {showStandardFallback && (
-                <button
-                  type="button"
-                  onClick={handleStandardFormSubmit}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-rose-300/35 bg-rose-400/15 px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-rose-400/25"
-                >
-                  <ExternalLink className="h-3.5 w-3.5" />
-                  {lang === "id"
-                    ? "Aktivasi / Kirim via Halaman FormSubmit"
-                    : "Activate / Send via FormSubmit Page"}
-                </button>
-              )}
-            </div>
-          )}
-
-          {submitState === "success" && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3.5 py-2.5 text-xs text-emerald-200">
-              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-400" />
-              <span>
-                {lang === "id"
-                  ? "Terkirim ke support@wizzly.web.id! Pratinjau ucapanmu sudah muncul di Supporter Wall."
-                  : "Sent to support@wizzly.web.id! A local preview of your note is now shown on the Supporter Wall."}
-              </span>
-            </div>
-          )}
-
-          {/* Submit & Direct Chat Actions */}
-          <div className="mt-5 space-y-3">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="donate-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition disabled:opacity-60"
-            >
-              {submitting ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {lang === "id" ? "Mengirim..." : "Sending..."}
-                </>
-              ) : (
-                <>
-                  <Send className="h-4 w-4" />
-                  {lang === "id"
-                    ? "Kirim Bukti & Pesan ke Developer"
-                    : "Send Proof & Note to Developer"}
-                </>
-              )}
-            </button>
-
-            <div className="pt-1">
-              <div className="mb-2 flex items-center justify-between text-[11px] text-zinc-400">
-                <span>
-                  {lang === "id"
-                    ? "Atau chat langsung (isi form otomatis ikut tersalin):"
-                    : "Or chat directly (pre-filled with your note above):"}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => copy("template", formattedMessage)}
-                  className="inline-flex items-center gap-1 font-mono text-[10px] text-amber-300 hover:underline"
-                >
-                  {copiedKey === "template" ? (
-                    <>
-                      <Check className="h-3 w-3 text-emerald-400" />
-                      {lang === "id" ? "Pesan disalin" : "Message copied"}
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="h-3 w-3" />
-                      {lang === "id" ? "Salin teks" : "Copy text"}
-                    </>
-                  )}
-                </button>
-              </div>
-              <DirectContactStrip lang={lang} prefillText={formattedMessage} />
-            </div>
-          </div>
-        </form>
-
-        {/* Right: Supporter Wall & Developer Replies */}
-        <div className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#090807]/85 p-5 sm:p-6 lg:col-span-5">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-4 w-4 text-amber-400" />
-                <h4 className="text-sm font-semibold text-white">
-                  {lang === "id"
-                    ? "Supporter Wall & Balasan Dev"
-                    : "Supporter Wall & Dev Replies"}
-                </h4>
-              </div>
-              <span className="rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-0.5 font-mono text-[10px] text-zinc-400">
-                {combinedWallItems.length}{" "}
-                {lang === "id" ? "catatan" : combinedWallItems.length === 1 ? "note" : "notes"}
-              </span>
-            </div>
-
-            <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
-              {lang === "id"
-                ? "Ucapan donatur, request fitur terpilih, dan balasan langsung dari Adrian ditampilkan di sini."
-                : "Donor notes, selected feature requests, and direct replies from Adrian appear here."}
-            </p>
-
-            {combinedWallItems.length === 0 ? (
-              <div className="mt-5 rounded-2xl border border-dashed border-amber-400/25 bg-amber-400/[0.03] p-5 text-center">
-                <MessageSquareHeart className="mx-auto h-6 w-6 text-amber-400/80" />
-                <p className="mt-3 text-xs font-semibold text-white">
-                  {lang === "id"
-                    ? "Jadilah supporter pertama yang tampil di sini"
-                    : "Be the first supporter featured here"}
-                </p>
-                <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-                  {lang === "id"
-                    ? "Kirim bukti donasi, ucapan, atau request fitur lewat form di samping — atau chat langsung via Telegram @ntpsbl & Discord funblue."
-                    : "Send a proof, note, or feature request using the form — or reach out directly on Telegram @ntpsbl or Discord funblue."}
-                </p>
-              </div>
-            ) : (
-              <div className="mt-4 max-h-[420px] space-y-3 overflow-y-auto pr-1">
-                {combinedWallItems.map((item) => {
-                  const statusCfg = item.featureStatus
-                    ? STATUS_BADGE_MAP[item.featureStatus]
-                    : null;
-
-                  return (
-                    <article
-                      key={item.id}
-                      className="rounded-xl border border-white/[0.08] bg-white/[0.025] p-3.5"
-                    >
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-white">
-                            {item.name}
-                          </span>
-                          <span className="rounded-full border border-amber-400/30 bg-amber-400/12 px-2 py-0.5 font-mono text-[10px] text-amber-300">
-                            {item.tierLabel[lang]}
-                            {item.amountText ? ` • ${item.amountText}` : ""}
-                          </span>
-                        </div>
-                        <span className="font-mono text-[10px] text-zinc-500">
-                          {item.date}
-                        </span>
-                      </div>
-
-                      {item.pendingLocal && (
-                        <span className="mt-1.5 inline-block rounded-md border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[10px] text-amber-200">
-                          {lang === "id"
-                            ? "Pratinjau lokal • Menunggu verifikasi dev"
-                            : "Local preview • Pending developer review"}
-                        </span>
-                      )}
-
-                      <p className="mt-2 text-xs leading-relaxed text-zinc-300">
-                        {item.message}
-                      </p>
-
-                      {item.featureRequest && (
-                        <div className="mt-2.5 flex flex-wrap items-start justify-between gap-2 rounded-lg border border-white/[0.07] bg-black/40 px-2.5 py-2">
-                          <div className="min-w-0 flex-1 text-[11px] text-zinc-300">
-                            <span className="font-mono text-[10px] uppercase tracking-wider text-amber-300">
-                              {item.featureArea ? `${item.featureArea} • ` : ""}
-                              {lang === "id" ? "Request" : "Feature"}:{" "}
-                            </span>
-                            {item.featureRequest}
-                          </div>
-                          {statusCfg && (
-                            <span
-                              className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[9px] font-semibold uppercase ${statusCfg.className}`}
-                            >
-                              {statusCfg.label[lang]}
-                            </span>
-                          )}
-                        </div>
-                      )}
-
-                      {item.devReply && (
-                        <div className="mt-2.5 rounded-lg border-l-2 border-amber-400 bg-amber-400/[0.07] px-3 py-2">
-                          <div className="flex items-center justify-between text-[10px]">
-                            <span className="font-semibold text-amber-300">
-                              {item.devReply.author} (Dev)
-                            </span>
-                            <span className="font-mono text-zinc-500">
-                              {item.devReply.date}
-                            </span>
-                          </div>
-                          <p className="mt-1 text-[11px] leading-relaxed text-zinc-200">
-                            {item.devReply.message}
-                          </p>
-                        </div>
-                      )}
-                    </article>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Direct Community Card */}
-          <div className="mt-5 rounded-xl border border-white/[0.08] bg-black/45 p-3.5">
-            <p className="text-[11px] font-semibold text-white">
-              {lang === "id"
-                ? "Butuh diskusi cepat dengan dev?"
-                : "Want a quick 1-on-1 chat with the dev?"}
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-zinc-400">
-              {lang === "id" ? (
-                <>
-                  Telegram{" "}
-                  <span className="font-mono text-sky-300">
-                    {WIZZLY_META.donation.contact.telegramHandle}
-                  </span>{" "}
-                  • Discord{" "}
-                  <span className="font-mono text-indigo-300">
-                    {WIZZLY_META.donation.contact.discordUsername}
-                  </span>{" "}
-                  • Email{" "}
-                  <span className="font-mono text-amber-200">
-                    {WIZZLY_META.donation.contact.email}
+              {/* Direct Contact Strip */}
+              <div className="mt-4 border-t border-[var(--border-hairline)] pt-4">
+                <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                  <span>
+                    {lang === "id"
+                      ? "Atau chat langsung dengan Adrian:"
+                      : "Or chat directly with Adrian:"}
                   </span>
-                </>
-              ) : (
-                <>
-                  Telegram{" "}
-                  <span className="font-mono text-sky-300">
-                    {WIZZLY_META.donation.contact.telegramHandle}
-                  </span>{" "}
-                  • Discord{" "}
-                  <span className="font-mono text-indigo-300">
-                    {WIZZLY_META.donation.contact.discordUsername}
-                  </span>{" "}
-                  • Email{" "}
-                  <span className="font-mono text-amber-200">
-                    {WIZZLY_META.donation.contact.email}
-                  </span>
-                </>
-              )}
-            </p>
-          </div>
-        </div>
-      </div>
+                  <button
+                    type="button"
+                    onClick={() => copy("template", formattedMessage)}
+                    className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-amber-700 hover:underline dark:text-amber-300"
+                  >
+                    {copiedKey === "template" ? (
+                      <>
+                        <Check className="h-3 w-3 text-[#22c55e]" />
+                        {lang === "id" ? "Disalin" : "Copied"}
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3 w-3" />
+                        {lang === "id" ? "Salin teks" : "Copy text"}
+                      </>
+                    )}
+                  </button>
+                </div>
+                <DirectContactStrip lang={lang} prefillText={formattedMessage} />
+              </div>
+            </form>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

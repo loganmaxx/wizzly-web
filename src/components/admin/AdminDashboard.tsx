@@ -191,7 +191,7 @@ export function AdminDashboard() {
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-zinc-400">
-            Update milestone Code Signing, Supporter Wall, dan Roadmap secara langsung tanpa rebuild.
+            Update milestone dukungan komunitas, Supporter Wall, dan Roadmap secara langsung tanpa rebuild.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -405,7 +405,7 @@ export function AdminDashboard() {
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="surface-card rounded-2xl p-4">
             <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-500">
-              Code Signing Milestone
+              Support Milestone
             </p>
             <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-amber-300">
               ${formatUsdAmount(raisedVal)}{" "}
@@ -438,7 +438,7 @@ export function AdminDashboard() {
         <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-white/[0.08] pb-4">
           {(
             [
-              { id: "milestone", label: "Milestone Code Signing", icon: ShieldCheck },
+              { id: "milestone", label: "Milestone Dukungan", icon: ShieldCheck },
               {
                 id: "supporters",
                 label: `Supporter Wall (${supporters.length})`,

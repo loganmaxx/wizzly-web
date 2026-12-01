@@ -14,5 +14,9 @@ export default function AdminLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return children;
+  return (
+    <div className="dark min-h-screen bg-[#090917] text-[#f4f6ff]">
+      {children}
+    </div>
+  );
 }
