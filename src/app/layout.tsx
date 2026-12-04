@@ -104,7 +104,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[#1e96fc]/20 selection:text-[#161533] dark:selection:bg-[#38bdf8]/25 dark:selection:text-white">
+      <body className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] antialiased selection:bg-[#2878FF]/20 selection:text-[#101D36] dark:selection:bg-[#31C8FF]/25 dark:selection:text-[#F5F8FF]">
         <JsonLd />
         {children}
       </body>

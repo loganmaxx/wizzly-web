@@ -27,6 +27,7 @@ import {
   type SupporterFeatureStatus,
   type SupporterWallItem,
 } from "@/data/wizzlyData";
+import { tr, type LocalizedString } from "@/lib/i18n";
 
 const LOCAL_SUBMISSIONS_KEY = "wizzly_donor_submissions_v1";
 const MAX_PROOF_BYTES = 4 * 1024 * 1024;
@@ -35,7 +36,7 @@ interface LocalPendingSubmission extends SupporterWallItem {
   pendingLocal: true;
 }
 
-const CHANNEL_LABELS: Record<DonationChannel, Record<Lang, string>> = {
+const CHANNEL_LABELS: Record<DonationChannel, LocalizedString> = {
   qris: { id: "QRIS", en: "QRIS" },
   paypal: { id: "PayPal", en: "PayPal" },
   binance: { id: "Binance Pay", en: "Binance Pay" },
@@ -46,7 +47,7 @@ const FEATURE_AREAS = ["Notch", "Dock", "Widgets", "Spotlight", "Other"] as cons
 
 const STATUS_BADGE_MAP: Record<
   SupporterFeatureStatus,
-  { label: Record<Lang, string>; className: string }
+  { label: LocalizedString; className: string }
 > = {
   reviewing: {
     label: { id: "Ditinjau", en: "Reviewing" },
@@ -56,17 +57,17 @@ const STATUS_BADGE_MAP: Record<
   planned: {
     label: { id: "Direncanakan", en: "Planned" },
     className:
-      "border-[#1e96fc]/35 bg-[#1e96fc]/10 text-[#1272c8] dark:border-[#38bdf8]/30 dark:bg-[#38bdf8]/12 dark:text-[#7dd3fc]",
+      "border-[#2878FF]/35 bg-[#2878FF]/10 text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]",
   },
   "in-progress": {
     label: { id: "Dikerjakan", en: "In Progress" },
     className:
-      "border-amber-500/35 bg-amber-400/15 text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/15 dark:text-amber-300",
+      "border-[#C78318]/35 bg-[#C78318]/12 text-[#9B620E] dark:border-[#FFBD59]/35 dark:bg-[#FFBD59]/15 dark:text-[#FFBD59]",
   },
   shipped: {
     label: { id: "Rilis", en: "Shipped" },
     className:
-      "border-[#22c55e]/35 bg-[#22c55e]/12 text-[#15803d] dark:border-[#4ade80]/35 dark:bg-[#4ade80]/15 dark:text-[#86efac]",
+      "border-[#159B68]/35 bg-[#159B68]/12 text-[#159B68] dark:border-[#38D996]/35 dark:bg-[#38D996]/15 dark:text-[#38D996]",
   },
 };
 
@@ -110,7 +111,7 @@ function buildDonorMessageText({
   hasProofFile,
 }: BuildMessageParams): string {
   const displayName = name.trim() || (lang === "id" ? "Anonim" : "Anonymous");
-  const channelLabel = CHANNEL_LABELS[channel][lang];
+  const channelLabel = tr(CHANNEL_LABELS[channel], lang);
   const lines = [
     lang === "id" ? "Halo Adrian (Wizzly)," : "Hi Adrian (Wizzly),",
     `${lang === "id" ? "Nama" : "Name"}: ${displayName}`,
@@ -382,7 +383,7 @@ export function DonorConnectPanel({
 
     const formData = new FormData();
     formData.set("name", name.trim() || (lang === "id" ? "Anonim" : "Anonymous"));
-    formData.set("channel", CHANNEL_LABELS[channel][lang]);
+    formData.set("channel", tr(CHANNEL_LABELS[channel], lang));
     formData.set("amount", effectiveAmount || "-");
     formData.set("message", message.trim() || "-");
     formData.set("feature_area", featureRequest.trim() ? featureArea : "-");
@@ -556,7 +557,7 @@ export function DonorConnectPanel({
                     </span>
                   </div>
                   <span className="mt-1.5 inline-block rounded-full border border-amber-500/30 bg-amber-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/12 dark:text-amber-300">
-                    {item.tierLabel[lang]}
+                    {tr(item.tierLabel, lang)}
                     {item.amountText ? ` • ${item.amountText}` : ""}
                   </span>
 
@@ -582,7 +583,7 @@ export function DonorConnectPanel({
                         <span
                           className={`ml-1.5 inline-block rounded-full border px-1.5 py-0.2 font-mono text-[9px] font-semibold uppercase ${statusCfg.className}`}
                         >
-                          {statusCfg.label[lang]}
+                          {tr(statusCfg.label, lang)}
                         </span>
                       )}
                     </div>

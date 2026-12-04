@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
+import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import {
+  ArrowRight,
   ArrowUpRight,
   Check,
   CheckCircle2,
@@ -24,8 +26,10 @@ import {
   type Lang,
   type SupporterWallItem,
 } from "@/data/wizzlyData";
+import { UI_COPY } from "@/data/translations/uiCopy";
 import { DirectContactStrip, DonorConnectPanel } from "@/components/DonorConnectPanel";
-import { formatUsdAmount, type WizzlyMilestoneData } from "@/lib/supabase";
+import { tr } from "@/lib/i18n";
+import { type WizzlyMilestoneData } from "@/lib/supabase";
 
 function useCopyBinance() {
   const [copied, setCopied] = useState(false);
@@ -72,19 +76,19 @@ function CoffeeTierPicker({
             }`}
           >
             {!compact && tier.recommended && (
-              <span className="absolute -top-2.5 right-2.5 rounded-full bg-amber-400 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#161533]">
+              <span className="absolute -top-2.5 right-2.5 rounded-full bg-[#FFBD59] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#101D36]">
                 {lang === "id" ? "Populer" : "Popular"}
               </span>
             )}
             <span className="block text-xs font-bold text-[var(--text-primary)]">
-              {tier.label[lang]}
+              {tr(tier.label, lang)}
             </span>
             <span className="mt-0.5 block font-mono text-xs font-bold tabular-nums text-amber-700 dark:text-amber-300">
               {lang === "id" ? tier.idrText : tier.usdText}
             </span>
             {!compact && (
               <span className="mt-1 block truncate text-[10px] text-[var(--text-muted)]">
-                {tier.tagline[lang]}
+                {tr(tier.tagline, lang)}
               </span>
             )}
           </button>
@@ -113,10 +117,7 @@ export function DonateShowcase({
 }: SupportProps) {
   const { copied: copiedBinance, copy: handleCopyBinance } = useCopyBinance();
   const [formOpen, setFormOpen] = useState(false);
-
-  const raisedUsd = milestone?.raisedUsd ?? WIZZLY_META.donation.codeSigningGoal.raisedUsd;
-  const targetUsd = milestone?.targetUsd ?? WIZZLY_META.donation.codeSigningGoal.targetUsd;
-  const progressPct = Math.min(100, Math.max(4, Math.round((raisedUsd / targetUsd) * 100)));
+  const copy = UI_COPY[lang]?.support ?? UI_COPY.en.support;
 
   return (
     <section id="donate" className="mt-20 scroll-mt-24 sm:mt-24">
@@ -138,82 +139,75 @@ export function DonateShowcase({
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/12 dark:text-amber-300">
                 <span className="animate-gold-pulse h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
-                {lang === "id" ? "Dukungan Komunitas" : "Support Independent Dev"}
+                {copy.badge}
               </span>
               <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
                 <Heart className="h-3 w-3 text-amber-500 dark:text-amber-400" />
-                {lang === "id" ? "100% Gratis • Tanpa Paywall" : "100% Free • Zero Paywalls"}
+                {copy.freeBadge}
               </span>
             </div>
 
             <h2 className="mt-4 text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl">
-              {lang === "id" ? (
-                <>
-                  Suka pakai Wizzly?{" "}
-                  <span className="text-amber-600 dark:text-amber-300">Traktir kopi</span> biar
-                  tetap gratis.
-                </>
-              ) : (
-                <>
-                  Enjoying Wizzly?{" "}
-                  <span className="text-amber-600 dark:text-amber-300">
-                    Fuel the next release.
-                  </span>
-                </>
-              )}
+              {copy.headingPrefix}{" "}
+              <span className="text-amber-600 dark:text-amber-300">{copy.headingAccent}</span>
+              {copy.headingSuffix ? ` ${copy.headingSuffix}` : ""}
             </h2>
 
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
-              {lang === "id"
-                ? "Wizzly dibangun secara independen tanpa iklan, tanpa langganan, dan tanpa telemetri. Setiap traktiran langsung mendukung pengembangan solo developer agar Wizzly tetap 100% gratis, bebas paywall, dan rutin diperbarui."
-                : "Wizzly is built independently with zero ads, zero subscriptions, and zero telemetry. Every coffee directly supports solo development so Wizzly stays 100% free, paywall-free, and actively maintained."}
+              {copy.body}
             </p>
 
-            {/* Transparent Community Support Milestone */}
-            <div className="mt-5 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/90 p-4 dark:bg-black/35 sm:p-5">
+            {/* Transparent Core Free + Planned Pro Commitment Card */}
+            <div className="mt-5 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/90 p-4 dark:border-[#263957] dark:bg-[#080F24]/70 sm:p-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                   <span className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
-                    {lang === "id"
-                      ? "Dukung Wizzly Tetap Gratis & Aktif Dikembangkan"
-                      : "Keep Wizzly Free & Actively Maintained"}
+                    {copy.commitmentTitle}
                   </span>
                 </div>
-                <span className="font-mono text-xs font-bold tabular-nums text-amber-700 dark:text-amber-300">
-                  ${formatUsdAmount(raisedUsd)}{" "}
-                  <span className="text-[var(--text-muted)]">
-                    / ${formatUsdAmount(targetUsd)} USD
-                  </span>
+                <span className="rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
+                  {copy.proPlannedBadge}
                 </span>
               </div>
 
-              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-amber-950/10 dark:bg-white/[0.08]">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-amber-500 via-amber-400 to-yellow-300 transition-all duration-500"
-                  style={{ width: `${progressPct}%` }}
-                />
-              </div>
-
-              {milestone?.note?.[lang] && (
+              {milestone?.note && tr(milestone.note, lang) && (
                 <p className="mt-2.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200/90">
-                  {milestone.note[lang]}
+                  {tr(milestone.note, lang)}
                 </p>
               )}
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[11px] text-[var(--text-secondary)]">
+              <div className="mt-3 grid gap-2 text-[11.5px] text-[var(--text-secondary)] sm:grid-cols-2">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
-                  {lang === "id" ? "Dukung pengembangan solo dev" : "Support solo indie dev"}
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+                  {copy.commit1}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
-                  {lang === "id" ? "Tetap gratis tanpa Pro lock" : "Keep every feature unlocked"}
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                  {copy.commit2}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3 w-3 text-amber-600 dark:text-amber-400" />
-                  {lang === "id" ? "Update rutin Windows 10 & 11" : "Ongoing Windows 10 & 11 updates"}
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+                  {copy.commit3}
                 </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
+                  {copy.commit4}
+                </span>
+              </div>
+
+              {/* Non-intrusive Pro Survey CTA */}
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
+                <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+                  {copy.proSurveyHint}
+                </p>
+                <Link
+                  href="/survey"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#2878FF]/35 bg-[#2878FF]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[#2878FF] transition hover:bg-[#2878FF] hover:text-white dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF] dark:hover:bg-[#31C8FF] dark:hover:text-[#080F24]"
+                >
+                  {copy.proSurveyCta}
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
               </div>
             </div>
 
@@ -221,10 +215,10 @@ export function DonateShowcase({
             <div className="mt-5">
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span className="font-semibold text-[var(--text-primary)]">
-                  {lang === "id" ? "Pilih takaran dukungan" : "Choose a coffee size"}
+                  {copy.chooseTier}
                 </span>
                 <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300/90">
-                  {lang === "id" ? "Bebas isi nominal apa saja" : "Any amount is appreciated"}
+                  {copy.anyAmount}
                 </span>
               </div>
               <CoffeeTierPicker
@@ -237,7 +231,7 @@ export function DonateShowcase({
 
           {/* Right Column: Language-Aware Instant Payment Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/95 p-5 shadow-sm dark:bg-[#0d0d1f]/90 sm:p-6">
+            <div className="rounded-2xl border border-[#C78318]/25 bg-[var(--bg-surface)]/95 p-5 shadow-sm dark:border-[#263957] dark:bg-[#080F24]/90 sm:p-6">
               {lang === "id" ? (
                 <>
                   {/* Indonesian Priority: QRIS first */}
@@ -343,7 +337,7 @@ export function DonateShowcase({
                       <Coffee className="h-4.5 w-4.5 shrink-0" />
                       <div>
                         <span className="block text-sm font-bold leading-tight">
-                          Support via PayPal ({selectedTier.label.en})
+                          {copy.paypalLabel} ({tr(selectedTier.label, lang)})
                         </span>
                         <span className="block text-[11px] font-medium opacity-75">
                           Fastest global checkout • paypal.me/adrn87
@@ -406,9 +400,7 @@ export function DonateShowcase({
                 >
                   <span className="inline-flex items-center gap-2">
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 dark:text-amber-400" />
-                    {lang === "id"
-                      ? "Belum bisa donasi? Kasih Star di GitHub"
-                      : "Can't donate? Star on GitHub (free)"}
+                    {copy.starGithub}
                   </span>
                   <ExternalLink className="h-3.5 w-3.5 opacity-60" />
                 </a>
@@ -423,9 +415,7 @@ export function DonateShowcase({
                 >
                   <span className="inline-flex items-center gap-2">
                     <MessageSquareHeart className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
-                    {lang === "id"
-                      ? "Kirim bukti, ucapan & request fitur"
-                      : "Send proof, note or feature request"}
+                    {copy.sendProof}
                   </span>
                   <ArrowUpRight className="h-3.5 w-3.5 text-amber-700 dark:text-amber-300" />
                 </button>
@@ -463,6 +453,7 @@ export function PostDownloadModal({
 }: PostDownloadModalProps) {
   const [showQris, setShowQris] = useState(false);
   const { copied: copiedBinance, copy: handleCopyBinance } = useCopyBinance();
+  const copy = UI_COPY[lang]?.support ?? UI_COPY.en.support;
 
   const handleClose = () => {
     setShowQris(false);
@@ -502,12 +493,10 @@ export function PostDownloadModal({
               </div>
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#16a34a] dark:text-[#4ade80]">
-                  {lang === "id" ? "Unduhan dimulai" : "Download started"}
+                  {copy.postDownloadTitle}
                 </p>
                 <h4 className="text-base font-bold text-[var(--text-primary)]">
-                  {lang === "id"
-                    ? `Terima kasih mencoba Wizzly v${WIZZLY_META.version}`
-                    : `Thanks for trying Wizzly v${WIZZLY_META.version}`}
+                  {copy.postDownloadSub.replace("{version}", WIZZLY_META.version)}
                 </h4>
               </div>
             </div>
@@ -561,15 +550,11 @@ export function PostDownloadModal({
                 <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
                   <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                   <span>
-                    {lang === "id"
-                      ? "Sambil menunggu, traktir kopi dev?"
-                      : "While it downloads, buy the dev a coffee?"}
+                    {copy.coffeeTitle}
                   </span>
                 </div>
                 <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                  {lang === "id"
-                    ? "Dukung pengembangan independen agar Wizzly tetap 100% gratis & rutin di-update."
-                    : "Support independent development to keep Wizzly free & actively maintained."}
+                  {copy.coffeeSub}
                 </p>
 
                 <div className="mt-3.5">
@@ -659,14 +644,21 @@ export function PostDownloadModal({
                     className="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 transition hover:underline dark:text-amber-300"
                   >
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 dark:text-amber-400" />
-                    {lang === "id" ? "Star di GitHub" : "Star on GitHub"}
+                    {copy.starGithub}
                   </a>
+                  <Link
+                    href="/survey"
+                    onClick={handleClose}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2878FF] transition hover:underline dark:text-[#31C8FF]"
+                  >
+                    {UI_COPY[lang]?.nav.proSurvey ?? "Pro Survey"} →
+                  </Link>
                   <button
                     type="button"
                     onClick={handleClose}
                     className="text-xs font-medium text-[var(--text-muted)] transition hover:text-[var(--text-primary)]"
                   >
-                    {lang === "id" ? "Nanti saja →" : "Maybe later →"}
+                    {copy.maybeLater}
                   </button>
                 </div>
               </div>
@@ -686,6 +678,7 @@ interface QrisModalProps {
 }
 
 export function QrisModal({ open, onClose, lang, selectedTier }: QrisModalProps) {
+  const copy = UI_COPY[lang]?.support ?? UI_COPY.en.support;
   return (
     <AnimatePresence>
       {open && (
@@ -715,12 +708,10 @@ export function QrisModal({ open, onClose, lang, selectedTier }: QrisModalProps)
               <QrCode className="h-3 w-3" /> QRIS Indonesia
             </span>
             <h4 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
-              {lang === "id" ? "Scan untuk Traktir Wizzly" : "Scan to Support Wizzly"}
+              {copy.scanTitle}
             </h4>
             <p className="mt-1 text-xs text-[var(--text-secondary)]">
-              {lang === "id"
-                ? `Pilihan: ${selectedTier.label.id} (${selectedTier.idrText}) — bebas isi nominal`
-                : `Suggested: ${selectedTier.label.en} (${selectedTier.idrText}) — any amount welcome`}
+              {`${tr(selectedTier.label, lang)} (${selectedTier.idrText})`}
             </p>
             <div className="mt-4 overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-white p-3.5 shadow-inner">
               <img

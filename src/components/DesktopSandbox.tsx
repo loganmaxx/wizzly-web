@@ -32,7 +32,8 @@ import {
   Volume2,
   Wifi,
 } from "lucide-react";
-import type { Lang } from "@/data/wizzlyData";
+import type { Lang } from "@/lib/i18n";
+import { UI_COPY } from "@/data/translations/uiCopy";
 import { DockAppSvg } from "@/components/AppIcons";
 
 type NotchTab = "media" | "lyrics" | "timer" | "shelf" | "clip";
@@ -48,9 +49,9 @@ const SAMPLE_TRACKS = [
   {
     title: "Midnight Obsidian",
     artist: "Nujabes & Chillwave",
-    accent: "from-white/10 via-white/[0.04] to-transparent",
-    vinylAccent: "from-zinc-400 to-zinc-700",
-    pillDot: "bg-white",
+    accent: "from-[#2878FF]/18 via-[#31C8FF]/8 to-transparent",
+    vinylAccent: "from-[#31C8FF] to-[#2878FF]",
+    pillDot: "bg-[#31C8FF]",
     lyrics: [
       "Floating above the taskbar glow",
       "Every window settles smooth and slow",
@@ -61,9 +62,9 @@ const SAMPLE_TRACKS = [
   {
     title: "Liquid Glass Horizon",
     artist: "Synthwave Studio",
-    accent: "from-sky-400/15 via-white/[0.03] to-transparent",
-    vinylAccent: "from-sky-400 to-zinc-600",
-    pillDot: "bg-sky-300",
+    accent: "from-[#31C8FF]/20 via-[#2878FF]/10 to-transparent",
+    vinylAccent: "from-[#4590FF] to-[#111D38]",
+    pillDot: "bg-[#38D996]",
     lyrics: [
       "Zero clutter across the open screen",
       "Rust engine humming quiet and clean",
@@ -120,6 +121,7 @@ function safeEvalMath(input: string): string | null {
 }
 
 export function DesktopSandbox({ lang }: DesktopSandboxProps) {
+  const copy = UI_COPY[lang]?.sandbox ?? UI_COPY.en.sandbox;
   const [autoDemo, setAutoDemo] = useState(true);
   const [notchExpanded, setNotchExpanded] = useState(false);
   const [notchTab, setNotchTab] = useState<NotchTab>("media");
@@ -191,7 +193,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
         setNotchTab("clip");
       }
     };
-    const id = setInterval(sequence, 3400);
+    const id = setInterval(sequence, 3600);
     return () => clearInterval(id);
   }, [autoDemo]);
 
@@ -228,11 +230,14 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
     setTimeout(() => setBouncingId(null), 500);
     if (id === "spotlight") {
       setMixerOpen(false);
+      setGenieWindowState("hidden");
       setSpotlightOpen((v) => !v);
     } else if (id === "spotify") {
+      setSpotlightOpen(false);
       setNotchTab("media");
       setNotchExpanded(true);
     } else if (id === "vscode") {
+      setSpotlightOpen(false);
       setGenieWindowState((prev) => (prev === "open" ? "minimized" : "open"));
     }
   };
@@ -241,6 +246,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
     stopAutoDemo();
     setSpotlightOpen(false);
     setMixerOpen(false);
+    setKaraokeOpen(false);
     setGenieWindowState((prev) => (prev === "open" ? "minimized" : "open"));
   };
 
@@ -278,28 +284,28 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
   const dockGlassClass = useMemo(() => {
     switch (glassStyle) {
       case "liquid":
-        return "bg-gradient-to-b from-white/20 via-white/10 to-black/50 border-white/25 shadow-[0_14px_36px_rgba(0,0,0,0.6),inset_0_1px_1px_rgba(255,255,255,0.32)]";
+        return "bg-gradient-to-b from-[#31C8FF]/18 via-[#1B2B49]/75 to-[#080F24]/90 border-[#31C8FF]/30 shadow-[0_14px_36px_rgba(2,6,18,0.65),inset_0_1px_1px_rgba(245,248,255,0.28)]";
       case "matte":
-        return "bg-zinc-900/95 border-white/12 shadow-[0_14px_34px_rgba(0,0,0,0.65)]";
+        return "bg-[#111D38]/95 border-[#263957] shadow-[0_14px_34px_rgba(2,6,18,0.7)]";
       case "classic":
-        return "bg-zinc-950/85 border-white/18 shadow-[0_12px_30px_rgba(0,0,0,0.55)]";
+        return "bg-[#080F24]/90 border-[#263957] shadow-[0_12px_30px_rgba(2,6,18,0.6)]";
       case "frosted":
       default:
-        return "bg-white/12 border-white/18 shadow-[0_14px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.2)]";
+        return "bg-[#1B2B49]/65 border-[#F5F8FF]/18 shadow-[0_14px_36px_rgba(2,6,18,0.6),inset_0_1px_0_rgba(245,248,255,0.18)] backdrop-blur-2xl";
     }
   }, [glassStyle]);
 
   const cardSurfaceClass = useMemo(() => {
     switch (widgetTheme) {
       case "nothing-dark":
-        return "border-white/14 bg-[#111114]/95 text-white";
+        return "border-[#263957] bg-[#080F24]/92 text-[#F5F8FF]";
       case "nothing-light":
-        return "border-black/10 bg-[#f4f4f6]/95 text-zinc-900";
+        return "border-[#D9E2F0] bg-[#F4F7FC]/95 text-[#101D36]";
       case "notes-yellow":
-        return "border-amber-300/40 bg-gradient-to-b from-[#fef3c7] to-[#fde68a] text-amber-950";
+        return "border-[#FFBD59]/45 bg-gradient-to-b from-[#FFF3D6] to-[#FFE2A8] text-[#3B2606]";
       case "glass":
       default:
-        return "border-white/16 bg-white/[0.08] text-white backdrop-blur-xl";
+        return "border-[#F5F8FF]/14 bg-[#111D38]/70 text-[#F5F8FF] backdrop-blur-xl";
     }
   }, [widgetTheme]);
 
@@ -312,346 +318,764 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
 
   return (
     <div className="w-full">
-      {/* Minimalist Studio Control Console (Dual-Mode) */}
-      <div className="surface-card mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl px-3 py-2">
-        <div className="flex flex-wrap items-center gap-1.5">
-          {/* Notch vs Island */}
-          <div className="flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 dark:bg-black/40">
-            {(["notch", "island"] as const).map((style) => (
-              <button
-                key={style}
-                type="button"
-                onClick={() => {
-                  stopAutoDemo();
-                  setNotchStyle(style);
-                }}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
-                  notchStyle === style
-                    ? "bg-[#18173a] text-white shadow-sm dark:bg-[#f4f6ff] dark:text-[#141330]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {style}
-              </button>
-            ))}
+      {/* Unified Studio Frame */}
+      <div className="surface-card overflow-hidden rounded-[26px] p-2.5 sm:rounded-[30px] sm:p-3.5">
+        {/* Clean Interactive Action Header */}
+        <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex flex-wrap items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                stopAutoDemo();
+                setNotchExpanded((v) => !v);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                notchExpanded
+                  ? "border-[#2878FF] bg-[#2878FF] text-white shadow-[0_6px_16px_-6px_rgba(40,120,255,0.7)]"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 text-[var(--text-primary)] hover:border-[#2878FF]/45"
+              }`}
+            >
+              <Music className="h-3 w-3" />
+              {notchExpanded ? copy.collapseNotch : copy.expandNotch}
+            </button>
+
+            <button
+              type="button"
+              onClick={triggerGenieDemo}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                genieWindowState === "open"
+                  ? "border-[#159EDB] bg-[#159EDB] text-white dark:border-[#31C8FF] dark:bg-[#31C8FF] dark:text-[#080F24]"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Minimize2 className="h-3 w-3" />
+              Genie
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                stopAutoDemo();
+                setGenieWindowState("hidden");
+                setSpotlightOpen(false);
+                setKaraokeOpen((v) => !v);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
+                karaokeOpen
+                  ? "border-[#2878FF] bg-[#2878FF] text-white"
+                  : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Sparkles className="h-3 w-3" />
+              Karaoke
+            </button>
+
+            <button
+              type="button"
+              onClick={() => triggerToast("bluetooth")}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-3 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            >
+              <Bluetooth className="h-3 w-3" />
+              TWS
+            </button>
+
+            <button
+              type="button"
+              onClick={() => triggerToast("whatsapp")}
+              className="hidden items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-3 py-1.5 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:inline-flex"
+            >
+              <MessageCircle className="h-3 w-3" />
+              Chat
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                stopAutoDemo();
+                setMixerOpen(false);
+                setGenieWindowState("hidden");
+                setKaraokeOpen(false);
+                setSpotlightOpen((v) => !v);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-mono text-[11px] font-semibold transition ${
+                spotlightOpen
+                  ? "border-[#2878FF] bg-[#2878FF] text-white"
+                  : "border-[#2878FF]/25 bg-[#2878FF]/10 text-[#2878FF] hover:bg-[#2878FF]/16 dark:border-[#31C8FF]/25 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF] dark:hover:bg-[#31C8FF]/20"
+              }`}
+            >
+              <Search className="h-3 w-3" />
+              Alt+Space
+            </button>
           </div>
 
-          {/* Dock Material */}
-          <div className="flex items-center rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 dark:bg-black/40">
-            {(["frosted", "liquid", "matte", "classic"] as const).map((g) => (
-              <button
-                key={g}
-                type="button"
-                onClick={() => {
-                  stopAutoDemo();
-                  setGlassStyle(g);
-                }}
-                className={`rounded-md px-2.5 py-1 text-[11px] font-semibold capitalize transition ${
-                  glassStyle === g
-                    ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm dark:bg-white/[0.14] dark:text-white"
-                    : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                {g}
-              </button>
-            ))}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAutoDemo();
-              setWidgetsVisible((v) => !v);
-            }}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-              widgetsVisible
-                ? "border-[#1e96fc]/35 bg-[#1e96fc]/12 text-[#1272c8] dark:border-[#38bdf8]/35 dark:bg-[#38bdf8]/15 dark:text-[#7dd3fc]"
-                : "border-[var(--border-hairline)] bg-transparent text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <Layers className="h-3 w-3" />
-            Widgets
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-1.5">
           <button
             type="button"
             onClick={() => setAutoDemo((v) => !v)}
-            className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-[11px] font-semibold transition ${
               autoDemo
-                ? "border-[#22c55e]/35 bg-[#22c55e]/10 text-[#15803d] dark:border-[#4ade80]/35 dark:bg-[#4ade80]/12 dark:text-[#86efac]"
+                ? "border-[#159B68]/35 bg-[#159B68]/10 text-[#159B68] dark:border-[#38D996]/35 dark:bg-[#38D996]/12 dark:text-[#38D996]"
                 : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
             }`}
           >
             <span
               className={`h-1.5 w-1.5 rounded-full ${
-                autoDemo ? "bg-[#22c55e]" : "bg-[var(--text-muted)]"
+                autoDemo ? "bg-[#159B68] dark:bg-[#38D996]" : "bg-[var(--text-muted)]"
               }`}
             />
-            Auto
-          </button>
-
-          <button
-            type="button"
-            onClick={triggerGenieDemo}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-              genieWindowState === "open"
-                ? "border-[#9b5cff] bg-[#9b5cff] text-white"
-                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <Minimize2 className="h-3 w-3" /> Genie
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAutoDemo();
-              setKaraokeOpen((v) => !v);
-            }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold transition ${
-              karaokeOpen
-                ? "border-[#18173a] bg-[#18173a] text-white dark:border-white dark:bg-white dark:text-[#141330]"
-                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            <Sparkles className="h-3 w-3" /> Karaoke
-          </button>
-
-          <button
-            type="button"
-            onClick={() => triggerToast("bluetooth")}
-            className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-          >
-            <Bluetooth className="h-3 w-3" /> TWS
-          </button>
-
-          <button
-            type="button"
-            onClick={() => triggerToast("whatsapp")}
-            className="hidden items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-2.5 py-1 text-[11px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] sm:inline-flex"
-          >
-            <MessageCircle className="h-3 w-3" /> Chat
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              stopAutoDemo();
-              setMixerOpen(false);
-              setSpotlightOpen((v) => !v);
-            }}
-            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold transition ${
-              spotlightOpen
-                ? "border-[#18173a] bg-[#18173a] text-white dark:border-white dark:bg-white dark:text-[#141330]"
-                : "border-[#18173a]/20 bg-[#18173a]/10 text-[#18173a] hover:bg-[#18173a]/16 dark:border-white/15 dark:bg-white/[0.08] dark:text-white dark:hover:bg-white/[0.14]"
-            }`}
-          >
-            <Search className="h-3 w-3" /> Alt+Space
+            {autoDemo ? "Auto Demo" : "Manual"}
           </button>
         </div>
-      </div>
 
-      {/* Minimalist Midnight-Indigo Display Bezel */}
-      <div className="relative rounded-[24px] border border-[#28275c]/25 bg-[#151433] p-2 shadow-[0_28px_72px_-24px_rgba(22,21,51,0.34)] dark:border-indigo-300/15 dark:bg-[#12122b] dark:shadow-[0_32px_90px_-24px_rgba(0,0,0,0.9)] sm:rounded-[28px] sm:p-2.5">
-        {/* Simulated Windows Desktop Canvas */}
+        {/* Simulated Windows Desktop Canvas (3-Zone Zero-Overlap Architecture) */}
         <div
-          className="relative h-[470px] w-full overflow-hidden rounded-[18px] border border-white/[0.08] bg-[#0b0b1d] text-white sm:h-[520px] sm:rounded-[20px]"
+          className="relative h-[500px] w-full overflow-hidden rounded-[20px] border border-[#263957] bg-[#080F24] text-[#F5F8FF] shadow-[inset_0_1px_0_rgba(245,248,255,0.08)] sm:h-[545px]"
           style={{
             backgroundImage:
-              "radial-gradient(ellipse 62% 52% at 18% 18%, rgba(56, 189, 248, 0.24), transparent 56%), radial-gradient(ellipse 54% 48% at 84% 78%, rgba(168, 85, 247, 0.22), transparent 56%), radial-gradient(ellipse 40% 35% at 52% 45%, rgba(99, 102, 241, 0.14), transparent 60%), linear-gradient(165deg, #10112b 0%, #0a0a1b 58%, #111028 100%)",
+              "radial-gradient(ellipse 60% 50% at 15% 20%, rgba(49, 200, 255, 0.20), transparent 58%), radial-gradient(ellipse 56% 50% at 85% 75%, rgba(40, 120, 255, 0.24), transparent 58%), radial-gradient(ellipse 42% 36% at 50% 42%, rgba(69, 144, 255, 0.10), transparent 64%), linear-gradient(165deg, #0D1836 0%, #080F24 58%, #0E1B3A 100%)",
           }}
         >
-          {/* Native Desktop Widgets Layer */}
-          <AnimatePresence>
-            {widgetsVisible && (
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.25 }}
-                className="pointer-events-none absolute inset-0 z-10 px-4 pb-24 pt-14 sm:px-7"
-              >
-                {/* Desktop Clock Widget */}
-                <div className="mb-3 flex items-start justify-between">
-                  <div className="pointer-events-auto select-none">
-                    <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-zinc-400">
+          {/* Desktop 3-Column Spatial Grid: Left Rail | Clear Center Runway | Right Rail */}
+          <div className="relative z-10 flex h-full w-full justify-between px-4 pb-24 pt-5 sm:px-6">
+            {/* LEFT RAIL: Depth Clock + Vinyl Widget (stays completely clear of center Notch) */}
+            <AnimatePresence>
+              {widgetsVisible && (
+                <motion.div
+                  initial={{ opacity: 0, x: -12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: -12 }}
+                  transition={{ duration: 0.24 }}
+                  className="hidden w-[238px] shrink-0 flex-col justify-between lg:flex xl:w-[258px]"
+                >
+                  {/* Depth Clock */}
+                  <div className="select-none pt-1">
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-[#AAB9D4]">
                       Tuesday, Dec 1
                     </p>
-                    <p className="bg-gradient-to-b from-white via-white/95 to-white/55 bg-clip-text text-5xl font-bold tracking-tight text-transparent tabular-nums sm:text-6xl">
+                    <p className="mt-0.5 bg-gradient-to-b from-[#F5F8FF] via-[#F5F8FF]/95 to-[#AAB9D4]/60 bg-clip-text text-6xl font-bold tracking-tight text-transparent tabular-nums">
                       09:41
                     </p>
                   </div>
 
-                  {/* Quick Widget Theme Switcher */}
-                  <div className="pointer-events-auto hidden items-center gap-0.5 rounded-lg border border-white/10 bg-black/50 p-0.5 backdrop-blur-md sm:flex">
-                    {(
-                      [
-                        { id: "glass", label: "Glass" },
-                        { id: "nothing-dark", label: "Dark" },
-                        { id: "nothing-light", label: "Light" },
-                        { id: "notes-yellow", label: "Yellow" },
-                      ] as const
-                    ).map((t) => (
-                      <button
-                        key={t.id}
-                        type="button"
-                        onClick={() => {
-                          stopAutoDemo();
-                          setWidgetTheme(t.id);
-                        }}
-                        className={`rounded-md px-2 py-0.5 text-[10px] font-medium transition ${
-                          widgetTheme === t.id
-                            ? "bg-white text-zinc-950"
-                            : "text-zinc-400 hover:text-white"
+                  {/* Vinyl Turntable Widget */}
+                  <div
+                    className={`rounded-2xl border p-3.5 shadow-xl transition-colors ${
+                      widgetTheme === "notes-yellow"
+                        ? "border-[#F5F8FF]/14 bg-[#111D38]/75 text-[#F5F8FF] backdrop-blur-xl"
+                        : cardSurfaceClass
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-[9px] uppercase tracking-wider opacity-60">
+                        Vinyl Widget
+                      </span>
+                      <span className="h-1.5 w-1.5 rounded-full bg-[#38D996]" />
+                    </div>
+
+                    <div className="mt-2.5 flex items-center gap-3">
+                      <div
+                        className={`relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-[#263957] bg-gradient-to-br from-[#1B2B49] via-[#111D38] to-[#080F24] shadow-lg ${
+                          isPlaying ? "animate-spin-slow" : ""
                         }`}
                       >
-                        {t.label}
-                      </button>
-                    ))}
+                        <div
+                          className={`flex h-4.5 w-4.5 items-center justify-center rounded-full bg-gradient-to-br ${track.vinylAccent}`}
+                        >
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#080F24]" />
+                        </div>
+                        <Disc3 className="pointer-events-none absolute inset-0 h-full w-full text-white/10" />
+                      </div>
+
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-xs font-semibold">{track.title}</p>
+                        <p className="truncate text-[10px] opacity-65">{track.artist}</p>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between gap-2">
+                      <div className="h-1 flex-1 overflow-hidden rounded-full bg-current/15">
+                        <div className="h-full w-2/5 rounded-full bg-[#31C8FF]" />
+                      </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          aria-label="Previous track on vinyl"
+                          onClick={() => {
+                            stopAutoDemo();
+                            setTrackIndex((i) => (i === 0 ? SAMPLE_TRACKS.length - 1 : i - 1));
+                          }}
+                          className="rounded p-0.5 opacity-70 hover:opacity-100"
+                        >
+                          <SkipBack className="h-3 w-3" />
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={isPlaying ? "Pause vinyl" : "Play vinyl"}
+                          onClick={() => {
+                            stopAutoDemo();
+                            setIsPlaying((p) => !p);
+                          }}
+                          className="flex h-6 w-6 items-center justify-center rounded-full bg-[#2878FF] text-white transition hover:bg-[#4590FF]"
+                        >
+                          {isPlaying ? (
+                            <Pause className="h-2.5 w-2.5" />
+                          ) : (
+                            <Play className="ml-0.5 h-2.5 w-2.5" />
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label="Next track on vinyl"
+                          onClick={() => {
+                            stopAutoDemo();
+                            setTrackIndex((i) => (i + 1) % SAMPLE_TRACKS.length);
+                          }}
+                          className="rounded p-0.5 opacity-70 hover:opacity-100"
+                        >
+                          <SkipForward className="h-3 w-3" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {/* CENTER RUNWAY: Exclusively for Notch, Karaoke, Genie & Spotlight (ZERO widget collision!) */}
+            <div className="relative flex flex-1 flex-col items-center px-2">
+              {/* Top-Center Interactive Wizzly Notch / Island */}
+              <div
+                className={`relative z-30 -mt-5 flex w-full justify-center transition-all duration-300 ${
+                  notchStyle === "island" ? "pt-3" : "pt-0"
+                }`}
+              >
+                <motion.div
+                  layout
+                  transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                  className={`relative overflow-hidden border border-[#F5F8FF]/16 bg-gradient-to-b from-[#0E1833] to-[#060C1D] text-[#F5F8FF] shadow-[0_18px_48px_rgba(2,6,18,0.85),inset_0_1px_0_rgba(245,248,255,0.12)] ${
+                    notchStyle === "island"
+                      ? notchExpanded
+                        ? "w-full max-w-[430px] rounded-[24px]"
+                        : "w-auto rounded-full"
+                      : notchExpanded
+                        ? "w-full max-w-[430px] rounded-b-[24px] border-t-0"
+                        : "w-auto rounded-b-2xl border-t-0"
+                  }`}
+                >
+                  <div
+                    aria-hidden="true"
+                    className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${track.accent} opacity-75 transition-opacity duration-300`}
+                  />
+
+                  {!notchExpanded ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        stopAutoDemo();
+                        setNotchExpanded(true);
+                      }}
+                      className="relative z-10 flex items-center gap-3 px-4 py-2 text-left"
+                    >
+                      {liveToast ? (
+                        <div className="flex items-center gap-2.5">
+                          {liveToast.kind === "bluetooth" && (
+                            <Headphones className="h-4 w-4 text-[#31C8FF]" />
+                          )}
+                          {liveToast.kind === "whatsapp" && (
+                            <MessageCircle className="h-4 w-4 text-[#38D996]" />
+                          )}
+                          {liveToast.kind === "volume" && (
+                            <Volume2 className="h-4 w-4 text-[#F5F8FF]" />
+                          )}
+                          <div>
+                            <p className="text-xs font-semibold leading-tight text-[#F5F8FF]">
+                              {liveToast.title}
+                            </p>
+                            <p className="text-[10px] text-[#AAB9D4]">{liveToast.subtitle}</p>
+                          </div>
+                        </div>
+                      ) : (
+                        <>
+                          <span className={`h-2 w-2 rounded-full ${track.pillDot}`} />
+                          <span className="max-w-[140px] truncate text-xs font-medium text-[#F5F8FF]">
+                            {track.title}
+                          </span>
+                          <div className="flex h-3.5 items-end gap-0.5">
+                            <span className="animate-eq-1 h-3.5 w-0.5 rounded-full bg-[#31C8FF]" />
+                            <span className="animate-eq-2 h-3.5 w-0.5 rounded-full bg-[#4590FF]" />
+                            <span className="animate-eq-3 h-3.5 w-0.5 rounded-full bg-[#38D996]" />
+                            <span className="animate-eq-4 h-3.5 w-0.5 rounded-full bg-[#31C8FF]" />
+                          </div>
+                        </>
+                      )}
+                    </button>
+                  ) : (
+                    <div className="relative z-10 p-3.5 sm:p-4">
+                      <div className="mb-3 flex items-center justify-between gap-2">
+                        <div className="flex flex-wrap items-center gap-1">
+                          {(
+                            [
+                              { id: "media", label: "Media", icon: Music },
+                              { id: "lyrics", label: "Lyrics", icon: Sparkles },
+                              { id: "timer", label: "Timer", icon: Timer },
+                              { id: "shelf", label: "Shelf", icon: UploadCloud },
+                              { id: "clip", label: "Clip", icon: Clipboard },
+                            ] as const
+                          ).map(({ id, label, icon: Icon }) => (
+                            <button
+                              key={id}
+                              type="button"
+                              onClick={() => {
+                                stopAutoDemo();
+                                setNotchTab(id);
+                              }}
+                              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
+                                notchTab === id
+                                  ? "bg-[#2878FF] text-white"
+                                  : "text-[#AAB9D4] hover:bg-white/10 hover:text-white"
+                              }`}
+                            >
+                              <Icon className="h-3 w-3" />
+                              {label}
+                            </button>
+                          ))}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            stopAutoDemo();
+                            setNotchExpanded(false);
+                          }}
+                          className="rounded-full bg-[#1B2B49] px-2.5 py-0.5 text-[10px] font-medium text-[#AAB9D4] hover:text-white"
+                        >
+                          {copy.pillBtn}
+                        </button>
+                      </div>
+
+                      <AnimatePresence mode="wait">
+                        {notchTab === "media" && (
+                          <motion.div
+                            key="media"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="flex items-center gap-3.5"
+                          >
+                            <div
+                              className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#263957] bg-gradient-to-br from-[#2878FF] to-[#111D38] shadow-lg ${
+                                isPlaying ? "animate-spin-slow" : ""
+                              }`}
+                            >
+                              <Music className="h-4.5 w-4.5 text-white" />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate text-sm font-semibold text-[#F5F8FF]">
+                                {track.title}
+                              </p>
+                              <p className="truncate text-xs text-[#AAB9D4]">{track.artist}</p>
+                              <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/15">
+                                <div className="h-full w-2/5 rounded-full bg-[#31C8FF]" />
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                aria-label="Previous track"
+                                onClick={() => {
+                                  stopAutoDemo();
+                                  setTrackIndex((i) => (i === 0 ? SAMPLE_TRACKS.length - 1 : i - 1));
+                                }}
+                                className="rounded-full p-1.5 text-[#AAB9D4] hover:bg-white/10 hover:text-white"
+                              >
+                                <SkipBack className="h-4 w-4" />
+                              </button>
+                              <button
+                                type="button"
+                                aria-label={isPlaying ? "Pause" : "Play"}
+                                onClick={() => {
+                                  stopAutoDemo();
+                                  setIsPlaying((p) => !p);
+                                }}
+                                className="flex h-8 w-8 items-center justify-center rounded-full bg-[#2878FF] text-white transition hover:bg-[#4590FF]"
+                              >
+                                {isPlaying ? (
+                                  <Pause className="h-4 w-4" />
+                                ) : (
+                                  <Play className="ml-0.5 h-4 w-4" />
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                aria-label="Next track"
+                                onClick={() => {
+                                  stopAutoDemo();
+                                  setTrackIndex((i) => (i + 1) % SAMPLE_TRACKS.length);
+                                }}
+                                className="rounded-full p-1.5 text-[#AAB9D4] hover:bg-white/10 hover:text-white"
+                              >
+                                <SkipForward className="h-4 w-4" />
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {notchTab === "lyrics" && (
+                          <motion.div
+                            key="lyrics"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="space-y-1.5 py-1 text-center"
+                          >
+                            {track.lyrics.map((line, i) => (
+                              <p
+                                key={line}
+                                className={`text-xs font-medium ${
+                                  i === 1 ? "text-[#31C8FF]" : "text-[#8496B7]"
+                                }`}
+                              >
+                                {line}
+                              </p>
+                            ))}
+                            <div className="pt-1">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  stopAutoDemo();
+                                  setKaraokeOpen((v) => !v);
+                                }}
+                                className="inline-flex items-center gap-1 rounded-full border border-[#263957] bg-[#1B2B49] px-3 py-0.5 text-[10px] font-medium text-[#F5F8FF] hover:border-[#31C8FF]/50"
+                              >
+                                <Sparkles className="h-2.5 w-2.5 text-[#31C8FF]" />
+                                {copy.popKaraoke}
+                              </button>
+                            </div>
+                          </motion.div>
+                        )}
+
+                        {notchTab === "timer" && <IsolatedPomodoroTab onInteract={stopAutoDemo} />}
+
+                        {notchTab === "shelf" && (
+                          <motion.div
+                            key="shelf"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="grid grid-cols-3 gap-2"
+                          >
+                            {INITIAL_SHELF_FILES.map((file) => (
+                              <div
+                                key={file.id}
+                                className="rounded-xl border border-[#263957] bg-[#111D38]/75 p-2 text-left transition hover:-translate-y-0.5 hover:border-[#31C8FF]/45"
+                              >
+                                {file.kind === "img" ? (
+                                  <ImageIcon className="mb-1 h-4 w-4 text-[#31C8FF]" />
+                                ) : (
+                                  <FileText className="mb-1 h-4 w-4 text-[#4590FF]" />
+                                )}
+                                <p className="truncate text-[11px] font-medium text-[#F5F8FF]">
+                                  {file.name}
+                                </p>
+                                <p className="font-mono text-[10px] text-[#8496B7]">{file.size}</p>
+                              </div>
+                            ))}
+                          </motion.div>
+                        )}
+
+                        {notchTab === "clip" && (
+                          <motion.div
+                            key="clip"
+                            initial={{ opacity: 0, y: 6 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -6 }}
+                            transition={{ duration: 0.16 }}
+                            className="space-y-1.5"
+                          >
+                            {clipItems.map((item) => (
+                              <div
+                                key={item.id}
+                                className="flex items-center justify-between gap-2 rounded-xl border border-[#263957] bg-[#111D38]/75 px-2.5 py-1.5"
+                              >
+                                <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-[#F5F8FF]">
+                                  {item.text}
+                                </p>
+                                <span className="rounded bg-[#1B2B49] px-1.5 py-0.5 text-[9px] text-[#AAB9D4]">
+                                  {item.tag}
+                                </span>
+                                <button
+                                  type="button"
+                                  aria-label="Pin clipboard item"
+                                  onClick={() => togglePinClip(item.id)}
+                                  className={`rounded p-1 transition ${
+                                    item.pinned ? "text-[#31C8FF]" : "text-[#8496B7] hover:text-white"
+                                  }`}
+                                >
+                                  <Pin className="h-3 w-3" />
+                                </button>
+                                <button
+                                  type="button"
+                                  aria-label="Copy clipboard item"
+                                  onClick={() => handleCopyClip(item.id, item.text)}
+                                  className="rounded bg-[#1B2B49] p-1 text-[#F5F8FF] hover:bg-[#2878FF]"
+                                >
+                                  {copiedId === item.id ? (
+                                    <Check className="h-3 w-3 text-[#38D996]" />
+                                  ) : (
+                                    <Copy className="h-3 w-3" />
+                                  )}
+                                </button>
+                              </div>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+                </motion.div>
+              </div>
+
+              {/* Mobile / Tablet Compact Fallback Clock + Widgets (only shown below lg when Notch is collapsed so zero overlap!) */}
+              {widgetsVisible && !notchExpanded && genieWindowState !== "open" && !spotlightOpen && (
+                <div className="mt-6 flex w-full max-w-md flex-col items-center gap-3 lg:hidden">
+                  <div className="text-center select-none">
+                    <p className="font-mono text-[10px] font-medium uppercase tracking-[0.22em] text-[#AAB9D4]">
+                      Tuesday, Dec 1
+                    </p>
+                    <p className="bg-gradient-to-b from-[#F5F8FF] to-[#AAB9D4]/65 bg-clip-text text-5xl font-bold tracking-tight text-transparent tabular-nums">
+                      09:41
+                    </p>
+                  </div>
+                  <div
+                    className={`w-full rounded-2xl border p-3.5 shadow-xl ${cardSurfaceClass}`}
+                  >
+                    <div className="flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-75">
+                        <StickyNote className="h-3 w-3" /> Sticky To-Do
+                      </span>
+                      <span className="font-mono text-[9px] opacity-60">Direct2D</span>
+                    </div>
+                    <div className="mt-2 space-y-1.5">
+                      {todos.slice(0, 2).map((item) => (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => toggleTodo(item.id)}
+                          className="flex w-full items-center gap-2 text-left text-[11px]"
+                        >
+                          <span
+                            className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
+                              item.done
+                                ? "border-[#38D996] bg-[#38D996] text-[#080F24]"
+                                : "border-current/35"
+                            }`}
+                          >
+                            {item.done && <Check className="h-2.5 w-2.5" />}
+                          </span>
+                          <span className={`truncate ${item.done ? "line-through opacity-50" : ""}`}>
+                            {item.text}
+                          </span>
+                        </button>
+                      ))}
+                    </div>
                   </div>
                 </div>
+              )}
 
-                {/* 3 Interactive Widget Cards */}
-                <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {/* 1. Desktop Vinyl Turntable Music Widget */}
-                  <div
-                    className={`pointer-events-auto flex items-center gap-3 rounded-2xl border p-3 shadow-xl transition-colors ${
-                      widgetTheme === "notes-yellow"
-                        ? "border-white/16 bg-white/[0.08] text-white backdrop-blur-xl"
-                        : cardSurfaceClass
-                    }`}
-                  >
-                    <div
-                      className={`relative flex h-13 w-13 shrink-0 items-center justify-center rounded-full border border-zinc-700 bg-gradient-to-br from-zinc-900 via-zinc-800 to-black shadow-lg ${
-                        isPlaying ? "animate-spin-slow" : ""
-                      }`}
+              {/* Center Open Stage for Genie / Karaoke / Spotlight */}
+              <div className="relative flex w-full flex-1 items-center justify-center">
+                <AnimatePresence>
+                  {karaokeOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.94, y: 8 }}
+                      animate={{ opacity: 1, scale: 1, y: 0 }}
+                      exit={{ opacity: 0, scale: 0.94, y: 8 }}
+                      transition={{ duration: 0.2 }}
+                      className="z-20 w-full max-w-[340px] rounded-2xl border border-[#263957] bg-[#080F24]/85 px-4 py-3 text-center shadow-2xl backdrop-blur-xl"
                     >
-                      <div
-                        className={`flex h-5 w-5 items-center justify-center rounded-full bg-gradient-to-br ${track.vinylAccent}`}
-                      >
-                        <span className="h-1.5 w-1.5 rounded-full bg-black" />
+                      <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-[#AAB9D4]">
+                        <span>Floating Karaoke • 8-Way Resize</span>
+                        <button
+                          type="button"
+                          onClick={() => setKaraokeOpen(false)}
+                          className="rounded px-1.5 py-0.5 text-[#AAB9D4] hover:bg-white/10 hover:text-white"
+                        >
+                          ×
+                        </button>
                       </div>
-                      <Disc3 className="pointer-events-none absolute inset-0 h-full w-full text-white/10" />
-                    </div>
+                      <p className="text-xs text-[#8496B7]">{track.lyrics[0]}</p>
+                      <p className="my-0.5 text-sm font-semibold text-[#31C8FF]">{track.lyrics[1]}</p>
+                      <p className="text-xs text-[#8496B7]">{track.lyrics[2]}</p>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                    <div className="min-w-0 flex-1">
-                      <div className="flex items-center justify-between gap-1">
-                        <span className="font-mono text-[9px] uppercase tracking-wider opacity-55">
-                          Vinyl Widget
+                <AnimatePresence>
+                  {genieWindowState === "open" && (
+                    <motion.div
+                      initial={{ opacity: 0, scaleX: 0.14, scaleY: 0.12, y: 180, x: -40, skewX: 16 }}
+                      animate={{ opacity: 1, scaleX: 1, scaleY: 1, y: 0, x: 0, skewX: 0 }}
+                      exit={{ opacity: 0, scaleX: 0.14, scaleY: 0.1, y: 190, x: -40, skewX: -18 }}
+                      transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
+                      className="z-30 w-full max-w-[340px] overflow-hidden rounded-2xl border border-[#263957] bg-[#111D38]/95 shadow-2xl"
+                    >
+                      <div className="flex items-center justify-between border-b border-[#263957] bg-[#1B2B49]/60 px-3.5 py-2">
+                        <span className="text-xs font-semibold text-[#F5F8FF]">
+                          VS Code — Genie Effect
                         </span>
-                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                        <button
+                          type="button"
+                          onClick={() => setGenieWindowState("minimized")}
+                          aria-label="Minimize with Genie Effect"
+                          className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2878FF]/25 text-xs font-bold text-[#31C8FF] hover:bg-[#2878FF] hover:text-white"
+                        >
+                          −
+                        </button>
                       </div>
-                      <p className="truncate text-xs font-semibold">{track.title}</p>
-                      <p className="truncate text-[10px] opacity-65">{track.artist}</p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <div className="h-1 flex-1 overflow-hidden rounded-full bg-current/15">
-                          <div className="h-full w-2/5 rounded-full bg-current opacity-80" />
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            aria-label="Previous track on vinyl"
-                            onClick={() => {
-                              stopAutoDemo();
-                              setTrackIndex((i) => (i === 0 ? SAMPLE_TRACKS.length - 1 : i - 1));
-                            }}
-                            className="rounded p-0.5 opacity-70 hover:opacity-100"
-                          >
-                            <SkipBack className="h-3 w-3" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={isPlaying ? "Pause vinyl" : "Play vinyl"}
-                            onClick={() => {
-                              stopAutoDemo();
-                              setIsPlaying((p) => !p);
-                            }}
-                            className="flex h-5 w-5 items-center justify-center rounded-full bg-white text-zinc-950 transition hover:bg-zinc-200"
-                          >
-                            {isPlaying ? (
-                              <Pause className="h-2.5 w-2.5" />
-                            ) : (
-                              <Play className="ml-0.5 h-2.5 w-2.5" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Next track on vinyl"
-                            onClick={() => {
-                              stopAutoDemo();
-                              setTrackIndex((i) => (i + 1) % SAMPLE_TRACKS.length);
-                            }}
-                            className="rounded p-0.5 opacity-70 hover:opacity-100"
-                          >
-                            <SkipForward className="h-3 w-3" />
-                          </button>
-                        </div>
+                      <div className="space-y-2 p-4 text-left">
+                        <p className="font-mono text-[11px] text-[#31C8FF]">
+                          native_ui/genie.rs • Direct3D11 + VSync
+                        </p>
+                        <p className="text-xs leading-relaxed text-[#AAB9D4]">
+                          {copy.genieHint}
+                        </p>
                       </div>
-                    </div>
-                  </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
 
-                  {/* 2. Desktop Calendar & Agenda Widget */}
+                <AnimatePresence>
+                  {spotlightOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, scale: 0.96 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.96 }}
+                      transition={{ duration: 0.15 }}
+                      className="z-40 w-full max-w-[380px] rounded-2xl border border-[#263957] bg-[#111D38]/95 p-3 shadow-2xl backdrop-blur-xl"
+                    >
+                      <div className="flex items-center gap-2.5 border-b border-[#263957] pb-2.5">
+                        <Search className="h-4 w-4 text-[#31C8FF]" />
+                        <input
+                          type="text"
+                          value={spotlightQuery}
+                          onChange={(e) => setSpotlightQuery(e.target.value)}
+                          placeholder="128 * 4..."
+                          className="w-full bg-transparent text-sm text-[#F5F8FF] placeholder:text-[#8496B7] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setSpotlightOpen(false)}
+                          className="rounded bg-[#1B2B49] px-1.5 py-0.5 font-mono text-[10px] text-[#AAB9D4]"
+                        >
+                          ESC
+                        </button>
+                      </div>
+                      <div className="mt-2 space-y-1">
+                        {mathResult && (
+                          <div className="flex items-center justify-between rounded-xl bg-[#2878FF]/16 px-3 py-2">
+                            <div className="flex items-center gap-2">
+                              <Calculator className="h-4 w-4 text-[#31C8FF]" />
+                              <span className="text-xs text-[#F5F8FF]">{spotlightQuery}</span>
+                            </div>
+                            <span className="font-mono text-sm font-semibold text-[#31C8FF]">
+                              = {mathResult}
+                            </span>
+                          </div>
+                        )}
+                        {filteredApps.map((app) => (
+                          <button
+                            key={app.id}
+                            type="button"
+                            onClick={() => {
+                              setSpotlightOpen(false);
+                              handleDockClick(app.id);
+                            }}
+                            className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left hover:bg-[#1B2B49]"
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <span className="h-6 w-6 overflow-hidden rounded-lg">
+                                <DockAppSvg id={app.id} />
+                              </span>
+                              <span className="text-xs font-medium text-[#F5F8FF]">{app.name}</span>
+                            </div>
+                            <span className="font-mono text-[10px] text-[#8496B7]">Open</span>
+                          </button>
+                        ))}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* RIGHT RAIL: Calendar (.ics) + Sticky To-Do (stays completely clear of center Notch) */}
+            <AnimatePresence>
+              {widgetsVisible && (
+                <motion.div
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: 12 }}
+                  transition={{ duration: 0.24 }}
+                  className="hidden w-[238px] shrink-0 flex-col justify-between gap-3 lg:flex xl:w-[258px]"
+                >
+                  {/* Calendar Widget */}
                   <div
-                    className={`pointer-events-auto hidden rounded-2xl border p-3 shadow-xl transition-colors lg:block ${
+                    className={`rounded-2xl border p-3.5 shadow-xl transition-colors ${
                       widgetTheme === "notes-yellow"
-                        ? "border-white/16 bg-white/[0.08] text-white backdrop-blur-xl"
+                        ? "border-[#F5F8FF]/14 bg-[#111D38]/75 text-[#F5F8FF] backdrop-blur-xl"
                         : cardSurfaceClass
                     }`}
                   >
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-85">
-                        <CalendarIcon className="h-3 w-3 text-rose-400" /> Dec 2026
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-85">
+                        <CalendarIcon className="h-3 w-3 text-[#FF647C]" /> Dec 2026
                       </span>
-                      <span className="rounded bg-current/10 px-1.5 py-0.5 font-mono text-[9px] opacity-70">
+                      <span className="rounded bg-current/10 px-1.5 py-0.5 font-mono text-[9px] opacity-75">
                         .ics Sync
                       </span>
                     </div>
-                    <div className="grid grid-cols-2 gap-2.5">
-                      <div className="grid grid-cols-7 gap-0.5 text-center text-[9px] tabular-nums opacity-85">
-                        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-                          <span key={i} className="font-semibold opacity-45">
-                            {d}
-                          </span>
-                        ))}
-                        {[30, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((day, idx) => (
-                          <span
-                            key={idx}
-                            className={`rounded-full py-0.5 ${
-                              idx === 1
-                                ? "bg-white font-bold text-zinc-950"
-                                : idx === 0
-                                  ? "opacity-30"
-                                  : ""
-                            }`}
-                          >
-                            {day}
-                          </span>
-                        ))}
+
+                    <div className="grid grid-cols-7 gap-0.5 text-center text-[9px] tabular-nums opacity-85">
+                      {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                        <span key={i} className="font-semibold opacity-45">
+                          {d}
+                        </span>
+                      ))}
+                      {[30, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((day, idx) => (
+                        <span
+                          key={idx}
+                          className={`rounded-full py-0.5 ${
+                            idx === 1
+                              ? "bg-[#2878FF] font-bold text-white"
+                              : idx === 0
+                                ? "opacity-30"
+                                : ""
+                          }`}
+                        >
+                          {day}
+                        </span>
+                      ))}
+                    </div>
+
+                    <div className="mt-2.5 space-y-1.5 border-t border-current/12 pt-2">
+                      <div className="flex items-center justify-between rounded-lg bg-current/[0.08] px-2 py-1 text-[10px]">
+                        <span className="font-semibold">Wizzly v0.1.4</span>
+                        <span className="font-mono text-[9px] opacity-70">09:00</span>
                       </div>
-                      <div className="space-y-1 border-l border-current/12 pl-2">
-                        <p className="font-mono text-[9px] uppercase tracking-wider opacity-50">
-                          Today
-                        </p>
-                        <div className="rounded-lg bg-current/[0.08] px-1.5 py-1 text-[10px]">
-                          <p className="font-semibold leading-tight">Wizzly v0.1.4</p>
-                          <p className="text-[9px] opacity-65">09:00 • Release</p>
-                        </div>
-                        <div className="rounded-lg bg-current/[0.06] px-1.5 py-1 text-[10px]">
-                          <p className="font-semibold leading-tight">Design Review</p>
-                          <p className="text-[9px] opacity-65">19:30 • Local</p>
-                        </div>
+                      <div className="flex items-center justify-between rounded-lg bg-current/[0.06] px-2 py-1 text-[10px]">
+                        <span className="font-semibold">Design Review</span>
+                        <span className="font-mono text-[9px] opacity-70">19:30</span>
                       </div>
                     </div>
                   </div>
 
-                  {/* 3. Desktop Sticky Memo & To-Do List Widget */}
+                  {/* Sticky Memo & To-Do Widget */}
                   <div
-                    className={`pointer-events-auto relative hidden rounded-2xl border p-3 shadow-xl transition-colors sm:block ${cardSurfaceClass}`}
+                    className={`rounded-2xl border p-3.5 shadow-xl transition-colors ${cardSurfaceClass}`}
                   >
-                    <div className="mb-1.5 flex items-center justify-between">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-80">
+                    <div className="mb-2 flex items-center justify-between">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider opacity-80">
                         <StickyNote className="h-3 w-3" /> Sticky To-Do
                       </span>
                       <button
@@ -673,7 +1097,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                           type="text"
                           value={newTodoText}
                           onChange={(e) => setNewTodoText(e.target.value)}
-                          placeholder={lang === "id" ? "Tambah item to-do..." : "Add to-do item..."}
+                          placeholder={copy.addTodoPlaceholder}
                           className="w-full rounded-lg border border-current/20 bg-black/15 px-2 py-1 text-[11px] placeholder:opacity-60 focus:outline-none"
                         />
                         <div className="flex justify-end gap-1">
@@ -686,7 +1110,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                           </button>
                           <button
                             type="submit"
-                            className="rounded bg-white px-2 py-0.5 text-[10px] font-semibold text-zinc-950"
+                            className="rounded bg-[#2878FF] px-2 py-0.5 text-[10px] font-semibold text-white"
                           >
                             Add
                           </button>
@@ -704,7 +1128,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                             <span
                               className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded border ${
                                 item.done
-                                  ? "border-emerald-500 bg-emerald-500 text-white"
+                                  ? "border-[#38D996] bg-[#38D996] text-[#080F24]"
                                   : "border-current/35"
                               }`}
                             >
@@ -720,429 +1144,10 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                       </div>
                     )}
                   </div>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Top-Center Interactive Wizzly Notch */}
-          <div
-            className={`relative z-30 flex justify-center transition-all duration-300 ${
-              notchStyle === "island" ? "pt-3" : "pt-0"
-            }`}
-          >
-            <motion.div
-              layout
-              transition={{ type: "spring", stiffness: 360, damping: 30 }}
-              className={`relative overflow-hidden border border-white/14 bg-gradient-to-b from-[#111216] to-[#070709] text-zinc-100 shadow-[0_16px_45px_rgba(0,0,0,0.8),inset_0_1px_0_rgba(255,255,255,0.1)] ${
-                notchStyle === "island"
-                  ? notchExpanded
-                    ? "w-[92%] max-w-[460px] rounded-[24px]"
-                    : "w-auto rounded-full"
-                  : notchExpanded
-                    ? "w-[92%] max-w-[460px] rounded-b-[24px] border-t-0"
-                    : "w-auto rounded-b-2xl border-t-0"
-              }`}
-            >
-              <div
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-0 bg-gradient-to-r ${track.accent} opacity-75 transition-opacity duration-300`}
-              />
-
-              {!notchExpanded ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    stopAutoDemo();
-                    setNotchExpanded(true);
-                  }}
-                  className="relative z-10 flex items-center gap-3 px-4 py-2 text-left"
-                >
-                  {liveToast ? (
-                    <div className="flex items-center gap-2.5">
-                      {liveToast.kind === "bluetooth" && (
-                        <Headphones className="h-4 w-4 text-sky-300" />
-                      )}
-                      {liveToast.kind === "whatsapp" && (
-                        <MessageCircle className="h-4 w-4 text-emerald-400" />
-                      )}
-                      {liveToast.kind === "volume" && (
-                        <Volume2 className="h-4 w-4 text-zinc-200" />
-                      )}
-                      <div>
-                        <p className="text-xs font-semibold leading-tight text-white">
-                          {liveToast.title}
-                        </p>
-                        <p className="text-[10px] text-zinc-400">{liveToast.subtitle}</p>
-                      </div>
-                    </div>
-                  ) : (
-                    <>
-                      <span className={`h-2 w-2 rounded-full ${track.pillDot}`} />
-                      <span className="max-w-[140px] truncate text-xs font-medium text-white">
-                        {track.title}
-                      </span>
-                      <div className="flex h-3.5 items-end gap-0.5">
-                        <span className="animate-eq-1 h-3.5 w-0.5 rounded-full bg-zinc-300" />
-                        <span className="animate-eq-2 h-3.5 w-0.5 rounded-full bg-zinc-300" />
-                        <span className="animate-eq-3 h-3.5 w-0.5 rounded-full bg-zinc-300" />
-                        <span className="animate-eq-4 h-3.5 w-0.5 rounded-full bg-zinc-300" />
-                      </div>
-                    </>
-                  )}
-                </button>
-              ) : (
-                <div className="relative z-10 p-3.5 sm:p-4">
-                  <div className="mb-3 flex items-center justify-between gap-2">
-                    <div className="flex flex-wrap items-center gap-1">
-                      {(
-                        [
-                          { id: "media", label: "Media", icon: Music },
-                          { id: "lyrics", label: "Lyrics", icon: Sparkles },
-                          { id: "timer", label: "Timer", icon: Timer },
-                          { id: "shelf", label: "Shelf", icon: UploadCloud },
-                          { id: "clip", label: "Clip", icon: Clipboard },
-                        ] as const
-                      ).map(({ id, label, icon: Icon }) => (
-                        <button
-                          key={id}
-                          type="button"
-                          onClick={() => {
-                            stopAutoDemo();
-                            setNotchTab(id);
-                          }}
-                          className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium transition ${
-                            notchTab === id
-                              ? "bg-white text-zinc-950"
-                              : "text-zinc-400 hover:bg-white/10 hover:text-white"
-                          }`}
-                        >
-                          <Icon className="h-3 w-3" />
-                          {label}
-                        </button>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        stopAutoDemo();
-                        setNotchExpanded(false);
-                      }}
-                      className="rounded-full bg-white/10 px-2 py-0.5 text-[10px] font-medium text-zinc-300 hover:bg-white/20"
-                    >
-                      {lang === "id" ? "Lipat" : "Pill"}
-                    </button>
-                  </div>
-
-                  <AnimatePresence mode="wait">
-                    {notchTab === "media" && (
-                      <motion.div
-                        key="media"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                        className="flex items-center gap-3.5"
-                      >
-                        <div
-                          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/15 bg-gradient-to-br from-zinc-700 to-zinc-900 shadow-lg ${
-                            isPlaying ? "animate-spin-slow" : ""
-                          }`}
-                        >
-                          <Music className="h-4.5 w-4.5 text-white" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-sm font-semibold text-white">{track.title}</p>
-                          <p className="truncate text-xs text-zinc-400">{track.artist}</p>
-                          <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/15">
-                            <div className="h-full w-2/5 rounded-full bg-white" />
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            aria-label="Previous track"
-                            onClick={() => {
-                              stopAutoDemo();
-                              setTrackIndex((i) => (i === 0 ? SAMPLE_TRACKS.length - 1 : i - 1));
-                            }}
-                            className="rounded-full p-1.5 text-zinc-300 hover:bg-white/10"
-                          >
-                            <SkipBack className="h-4 w-4" />
-                          </button>
-                          <button
-                            type="button"
-                            aria-label={isPlaying ? "Pause" : "Play"}
-                            onClick={() => {
-                              stopAutoDemo();
-                              setIsPlaying((p) => !p);
-                            }}
-                            className="flex h-8 w-8 items-center justify-center rounded-full bg-white text-zinc-950 transition hover:scale-105"
-                          >
-                            {isPlaying ? (
-                              <Pause className="h-4 w-4" />
-                            ) : (
-                              <Play className="ml-0.5 h-4 w-4" />
-                            )}
-                          </button>
-                          <button
-                            type="button"
-                            aria-label="Next track"
-                            onClick={() => {
-                              stopAutoDemo();
-                              setTrackIndex((i) => (i + 1) % SAMPLE_TRACKS.length);
-                            }}
-                            className="rounded-full p-1.5 text-zinc-300 hover:bg-white/10"
-                          >
-                            <SkipForward className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {notchTab === "lyrics" && (
-                      <motion.div
-                        key="lyrics"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                        className="space-y-1.5 py-1 text-center"
-                      >
-                        {track.lyrics.map((line, i) => (
-                          <p
-                            key={line}
-                            className={`text-xs font-medium ${
-                              i === 1 ? "text-white" : "text-zinc-500"
-                            }`}
-                          >
-                            {line}
-                          </p>
-                        ))}
-                        <div className="pt-1">
-                          <button
-                            type="button"
-                            onClick={() => {
-                              stopAutoDemo();
-                              setKaraokeOpen((v) => !v);
-                            }}
-                            className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/[0.08] px-3 py-0.5 text-[10px] font-medium text-white hover:bg-white/15"
-                          >
-                            <Sparkles className="h-2.5 w-2.5" />
-                            {lang === "id" ? "Buka Floating Karaoke" : "Pop Out Karaoke Window"}
-                          </button>
-                        </div>
-                      </motion.div>
-                    )}
-
-                    {notchTab === "timer" && <IsolatedPomodoroTab onInteract={stopAutoDemo} />}
-
-                    {notchTab === "shelf" && (
-                      <motion.div
-                        key="shelf"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                        className="grid grid-cols-3 gap-2"
-                      >
-                        {INITIAL_SHELF_FILES.map((file) => (
-                          <div
-                            key={file.id}
-                            className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-left transition hover:-translate-y-0.5 hover:border-white/25"
-                          >
-                            {file.kind === "img" ? (
-                              <ImageIcon className="mb-1 h-4 w-4 text-zinc-300" />
-                            ) : (
-                              <FileText className="mb-1 h-4 w-4 text-zinc-300" />
-                            )}
-                            <p className="truncate text-[11px] font-medium text-white">
-                              {file.name}
-                            </p>
-                            <p className="font-mono text-[10px] text-zinc-500">{file.size}</p>
-                          </div>
-                        ))}
-                      </motion.div>
-                    )}
-
-                    {notchTab === "clip" && (
-                      <motion.div
-                        key="clip"
-                        initial={{ opacity: 0, y: 6 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -6 }}
-                        transition={{ duration: 0.16 }}
-                        className="space-y-1.5"
-                      >
-                        {clipItems.map((item) => (
-                          <div
-                            key={item.id}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.04] px-2.5 py-1.5"
-                          >
-                            <p className="min-w-0 flex-1 truncate font-mono text-[11px] text-zinc-100">
-                              {item.text}
-                            </p>
-                            <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] text-zinc-300">
-                              {item.tag}
-                            </span>
-                            <button
-                              type="button"
-                              aria-label="Pin clipboard item"
-                              onClick={() => togglePinClip(item.id)}
-                              className={`rounded p-1 transition ${
-                                item.pinned ? "text-white" : "text-zinc-500 hover:text-white"
-                              }`}
-                            >
-                              <Pin className="h-3 w-3" />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label="Copy clipboard item"
-                              onClick={() => handleCopyClip(item.id, item.text)}
-                              className="rounded bg-white/10 p-1 text-zinc-200 hover:bg-white/20"
-                            >
-                              {copiedId === item.id ? (
-                                <Check className="h-3 w-3 text-emerald-400" />
-                              ) : (
-                                <Copy className="h-3 w-3" />
-                              )}
-                            </button>
-                          </div>
-                        ))}
-                      </motion.div>
-                    )}
-                  </AnimatePresence>
-                </div>
+                </motion.div>
               )}
-            </motion.div>
+            </AnimatePresence>
           </div>
-
-          {/* Floating Karaoke Lyrics Window */}
-          <AnimatePresence>
-            {karaokeOpen && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.94, y: -6 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                exit={{ opacity: 0, scale: 0.94, y: -6 }}
-                transition={{ duration: 0.2 }}
-                className="absolute bottom-24 left-1/2 z-30 w-[86%] max-w-[360px] -translate-x-1/2 rounded-2xl border border-white/15 bg-black/65 px-4 py-3 text-center backdrop-blur-xl"
-              >
-                <div className="mb-1 flex items-center justify-between font-mono text-[9px] uppercase tracking-widest text-zinc-400">
-                  <span>Floating Karaoke • 8-Way Resize</span>
-                  <button
-                    type="button"
-                    onClick={() => setKaraokeOpen(false)}
-                    className="rounded px-1.5 py-0.5 text-zinc-400 hover:bg-white/10 hover:text-white"
-                  >
-                    ×
-                  </button>
-                </div>
-                <p className="text-xs text-zinc-500">{track.lyrics[0]}</p>
-                <p className="my-0.5 text-sm font-semibold text-white">{track.lyrics[1]}</p>
-                <p className="text-xs text-zinc-500">{track.lyrics[2]}</p>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Genie Effect Demo Window */}
-          <AnimatePresence>
-            {genieWindowState === "open" && (
-              <motion.div
-                initial={{ opacity: 0, scaleX: 0.14, scaleY: 0.12, y: 210, x: -72, skewX: 16 }}
-                animate={{ opacity: 1, scaleX: 1, scaleY: 1, y: 0, x: 0, skewX: 0 }}
-                exit={{ opacity: 0, scaleX: 0.14, scaleY: 0.1, y: 220, x: -72, skewX: -18 }}
-                transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute left-1/2 top-24 z-30 w-[88%] max-w-[350px] -translate-x-1/2 overflow-hidden rounded-2xl border border-white/18 bg-[#101116]/95 shadow-2xl"
-              >
-                <div className="flex items-center justify-between border-b border-white/10 bg-white/[0.03] px-3 py-2">
-                  <span className="text-xs font-medium text-zinc-200">
-                    VS Code — Genie Effect
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setGenieWindowState("minimized")}
-                    aria-label="Minimize with Genie Effect"
-                    className="flex h-5 w-5 items-center justify-center rounded-full bg-white/10 text-xs font-bold text-white hover:bg-white/20"
-                  >
-                    −
-                  </button>
-                </div>
-                <div className="space-y-2 p-4 text-left">
-                  <p className="font-mono text-[11px] text-zinc-400">
-                    native_ui/genie.rs • Direct3D11 + VSync
-                  </p>
-                  <p className="text-xs leading-relaxed text-zinc-300">
-                    {lang === "id"
-                      ? "Klik tombol − atau ikon VS Code di Dock untuk melihat animasi Genie melengkung masuk ke koordinat ikon."
-                      : "Click the − button or the VS Code Dock icon to trigger curved Genie suction straight into the Dock slot."}
-                  </p>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Center Interactive Spotlight Overlay */}
-          <AnimatePresence>
-            {spotlightOpen && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.96 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.96 }}
-                transition={{ duration: 0.15 }}
-                className="absolute left-1/2 top-1/2 z-40 w-[90%] max-w-[390px] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/18 bg-[#0f1014]/95 p-3 shadow-2xl backdrop-blur-xl"
-              >
-                <div className="flex items-center gap-2.5 border-b border-white/10 pb-2.5">
-                  <Search className="h-4 w-4 text-zinc-400" />
-                  <input
-                    type="text"
-                    value={spotlightQuery}
-                    onChange={(e) => setSpotlightQuery(e.target.value)}
-                    placeholder="128 * 4..."
-                    className="w-full bg-transparent text-sm text-white placeholder:text-zinc-500 focus:outline-none"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setSpotlightOpen(false)}
-                    className="rounded bg-white/10 px-1.5 py-0.5 font-mono text-[10px] text-zinc-300"
-                  >
-                    ESC
-                  </button>
-                </div>
-                <div className="mt-2 space-y-1">
-                  {mathResult && (
-                    <div className="flex items-center justify-between rounded-xl bg-white/[0.08] px-3 py-2">
-                      <div className="flex items-center gap-2">
-                        <Calculator className="h-4 w-4 text-zinc-300" />
-                        <span className="text-xs text-zinc-300">{spotlightQuery}</span>
-                      </div>
-                      <span className="font-mono text-sm font-semibold text-white">
-                        = {mathResult}
-                      </span>
-                    </div>
-                  )}
-                  {filteredApps.map((app) => (
-                    <button
-                      key={app.id}
-                      type="button"
-                      onClick={() => {
-                        setSpotlightOpen(false);
-                        handleDockClick(app.id);
-                      }}
-                      className="flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left hover:bg-white/[0.08]"
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="h-6 w-6 overflow-hidden rounded-lg">
-                          <DockAppSvg id={app.id} />
-                        </span>
-                        <span className="text-xs font-medium text-zinc-100">{app.name}</span>
-                      </div>
-                      <span className="font-mono text-[10px] text-zinc-500">Open</span>
-                    </button>
-                  ))}
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
 
           {/* Per-App Volume Mixer Popover */}
           <AnimatePresence>
@@ -1152,14 +1157,14 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: 10 }}
                 transition={{ duration: 0.15 }}
-                className="absolute bottom-24 right-4 z-40 w-64 rounded-2xl border border-white/16 bg-[#0f1014]/95 p-3.5 shadow-2xl backdrop-blur-xl sm:right-8"
+                className="absolute bottom-24 right-4 z-40 w-64 rounded-2xl border border-[#263957] bg-[#111D38]/95 p-3.5 shadow-2xl backdrop-blur-xl sm:right-8"
               >
                 <div className="mb-2.5 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-white">Per-App Mixer</span>
+                  <span className="text-xs font-semibold text-[#F5F8FF]">Per-App Mixer</span>
                   <button
                     type="button"
                     onClick={() => setMixerOpen(false)}
-                    className="text-xs text-zinc-400 hover:text-white"
+                    className="text-xs text-[#AAB9D4] hover:text-white"
                   >
                     ×
                   </button>
@@ -1167,7 +1172,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                 <div className="space-y-2.5">
                   {Object.entries(appVolumes).map(([app, val]) => (
                     <div key={app} className="space-y-1">
-                      <div className="flex justify-between text-[11px] text-zinc-300">
+                      <div className="flex justify-between text-[11px] text-[#AAB9D4]">
                         <span>{app}</span>
                         <span className="font-mono tabular-nums">{val}%</span>
                       </div>
@@ -1182,7 +1187,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
                             [app]: Number(e.target.value),
                           }))
                         }
-                        className="h-1 w-full cursor-pointer accent-white"
+                        className="h-1 w-full cursor-pointer accent-[#2878FF]"
                       />
                     </div>
                   ))}
@@ -1203,12 +1208,105 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
             }}
           />
         </div>
+
+        {/* Clean Studio Customization Footer Strip (Appearance controls neatly organized) */}
+        <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-1">
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Notch Shape */}
+            <div className="flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-0.5">
+              {(["notch", "island"] as const).map((style) => (
+                <button
+                  key={style}
+                  type="button"
+                  onClick={() => {
+                    stopAutoDemo();
+                    setNotchStyle(style);
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize transition ${
+                    notchStyle === style
+                      ? "bg-[#2878FF] text-white"
+                      : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {style}
+                </button>
+              ))}
+            </div>
+
+            {/* Dock Material */}
+            <div className="flex items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-0.5">
+              {(["frosted", "liquid", "matte", "classic"] as const).map((g) => (
+                <button
+                  key={g}
+                  type="button"
+                  onClick={() => {
+                    stopAutoDemo();
+                    setGlassStyle(g);
+                  }}
+                  className={`rounded-full px-2.5 py-1 text-[10px] font-semibold capitalize transition ${
+                    glassStyle === g
+                      ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm dark:bg-[#1B2B49] dark:text-[#F5F8FF]"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Widget Visibility & Theme */}
+            <button
+              type="button"
+              onClick={() => {
+                stopAutoDemo();
+                setWidgetsVisible((v) => !v);
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-[10px] font-semibold transition ${
+                widgetsVisible
+                  ? "border-[#2878FF]/35 bg-[#2878FF]/10 text-[#2878FF] dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]"
+                  : "border-[var(--border-hairline)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              }`}
+            >
+              <Layers className="h-3 w-3" />
+              Widgets
+            </button>
+
+            {widgetsVisible && (
+              <div className="hidden items-center gap-0.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-0.5 sm:flex">
+                {(
+                  [
+                    { id: "glass", label: "Glass" },
+                    { id: "nothing-dark", label: "Dark" },
+                    { id: "nothing-light", label: "Light" },
+                    { id: "notes-yellow", label: "Yellow" },
+                  ] as const
+                ).map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      stopAutoDemo();
+                      setWidgetTheme(t.id);
+                    }}
+                    className={`rounded-full px-2 py-1 text-[10px] font-semibold transition ${
+                      widgetTheme === t.id
+                        ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-sm dark:bg-[#1B2B49] dark:text-[#F5F8FF]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
       </div>
 
-      <p className="mt-3 text-center font-mono text-[11px] text-zinc-500">
-        {lang === "id"
-          ? "Pratinjau interaktif — klik Notch, checklist Memo, atau ikon Dock untuk mencoba langsung."
-          : "Interactive sandbox — click the Notch, Memo checklist, or Dock icons to test live."}
+      <p className="mt-3 text-center font-mono text-[11px] text-[var(--text-muted)]">
+        {copy.hint}
       </p>
     </div>
   );
@@ -1239,10 +1337,10 @@ function IsolatedPomodoroTab({ onInteract }: { onInteract: () => void }) {
       className="flex flex-wrap items-center justify-between gap-3"
     >
       <div>
-        <p className="font-mono text-[10px] uppercase tracking-wider text-zinc-400">
+        <p className="font-mono text-[10px] uppercase tracking-wider text-[#AAB9D4]">
           Pomodoro Focus
         </p>
-        <p className="font-mono text-2xl font-bold tabular-nums text-white">
+        <p className="font-mono text-2xl font-bold tabular-nums text-[#F5F8FF]">
           {mins}:{secs}
         </p>
       </div>
@@ -1260,7 +1358,7 @@ function IsolatedPomodoroTab({ onInteract }: { onInteract: () => void }) {
               setTimerRunning(false);
               setTimerSeconds(preset.sec);
             }}
-            className="rounded-lg border border-white/10 bg-white/5 px-2 py-1 text-xs text-zinc-300 hover:bg-white/15"
+            className="rounded-lg border border-[#263957] bg-[#111D38] px-2 py-1 text-xs text-[#AAB9D4] hover:border-[#31C8FF]/50 hover:text-white"
           >
             {preset.label}
           </button>
@@ -1271,7 +1369,7 @@ function IsolatedPomodoroTab({ onInteract }: { onInteract: () => void }) {
             onInteract();
             setTimerRunning((r) => !r);
           }}
-          className="rounded-lg bg-white px-3 py-1 text-xs font-semibold text-zinc-950 hover:bg-zinc-200"
+          className="rounded-lg bg-[#2878FF] px-3 py-1 text-xs font-semibold text-white hover:bg-[#4590FF]"
         >
           {timerRunning ? "Pause" : "Start"}
         </button>
@@ -1283,7 +1381,7 @@ function IsolatedPomodoroTab({ onInteract }: { onInteract: () => void }) {
             setTimerRunning(false);
             setTimerSeconds(25 * 60);
           }}
-          className="rounded-lg bg-white/10 p-1.5 text-zinc-200 hover:bg-white/20"
+          className="rounded-lg bg-[#1B2B49] p-1.5 text-[#F5F8FF] hover:bg-[#263957]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
         </button>
@@ -1335,17 +1433,17 @@ function ZeroRerenderDock({
   };
 
   return (
-    <div className="absolute inset-x-0 bottom-3.5 z-30 flex justify-center px-3">
+    <div className="pointer-events-none absolute inset-x-0 bottom-3.5 z-30 flex justify-center px-3">
       <div
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className={`flex items-end gap-2 rounded-2xl border px-3 py-2 transition-colors duration-200 ${dockGlassClass}`}
+        className={`pointer-events-auto flex items-end gap-2 rounded-2xl border px-3 py-2 transition-colors duration-200 ${dockGlassClass}`}
       >
         {DOCK_APPS.map((app, index) => {
           const isBouncing = bouncingId === app.id;
           return (
             <div key={app.id} className="group relative flex flex-col items-center">
-              <span className="pointer-events-none absolute -top-9 hidden whitespace-nowrap rounded-lg border border-white/15 bg-black/90 px-2 py-0.5 text-[10px] font-medium text-white shadow-lg group-hover:block">
+              <span className="pointer-events-none absolute -top-9 hidden whitespace-nowrap rounded-lg border border-[#263957] bg-[#080F24]/95 px-2 py-0.5 text-[10px] font-medium text-[#F5F8FF] shadow-lg group-hover:block">
                 {app.name}
               </span>
               <button
@@ -1364,21 +1462,21 @@ function ZeroRerenderDock({
               </button>
               <span
                 className={`mt-1 h-1 w-1 rounded-full ${
-                  app.active ? "bg-white/90" : "bg-transparent"
+                  app.active ? "bg-[#31C8FF]" : "bg-transparent"
                 }`}
               />
             </div>
           );
         })}
 
-        <div className="mx-1 h-8 w-px self-center bg-white/15" />
+        <div className="mx-1 h-8 w-px self-center bg-[#F5F8FF]/15" />
         <button
           type="button"
           onClick={onToggleMixer}
-          className="hidden items-center gap-2 self-center rounded-xl border border-white/10 bg-white/10 px-2.5 py-1.5 text-[11px] text-zinc-100 transition hover:bg-white/20 sm:flex"
+          className="hidden items-center gap-2 self-center rounded-xl border border-[#F5F8FF]/12 bg-white/10 px-2.5 py-1.5 text-[11px] text-[#F5F8FF] transition hover:bg-white/20 sm:flex"
         >
-          <Wifi className="h-3.5 w-3.5 text-zinc-200" />
-          <Volume2 className="h-3.5 w-3.5 text-zinc-200" />
+          <Wifi className="h-3.5 w-3.5 text-[#31C8FF]" />
+          <Volume2 className="h-3.5 w-3.5 text-[#F5F8FF]" />
           <span className="font-mono font-medium tabular-nums">09:41</span>
         </button>
       </div>

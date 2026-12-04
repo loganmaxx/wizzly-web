@@ -1,4 +1,5 @@
-export type Lang = "id" | "en";
+import type { Lang, LocalizedString } from "@/lib/i18n";
+export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
@@ -40,10 +41,10 @@ export const WIZZLY_META = {
 export interface CoffeeTier {
   id: string;
   cups: number;
-  label: Record<Lang, string>;
+  label: LocalizedString;
   idrText: string;
   usdText: string;
-  tagline: Record<Lang, string>;
+  tagline: LocalizedString;
   recommended?: boolean;
 }
 
@@ -53,7 +54,7 @@ export type SupporterFeatureStatus = "reviewing" | "planned" | "in-progress" | "
 export interface SupporterWallItem {
   id: string;
   name: string;
-  tierLabel: Record<Lang, string>;
+  tierLabel: LocalizedString;
   amountText?: string;
   channel: DonationChannel;
   date: string;
@@ -116,33 +117,105 @@ export const COFFEE_TIERS: CoffeeTier[] = [
   {
     id: "one-coffee",
     cups: 1,
-    label: { id: "1 Kopi", en: "1 Coffee" },
+    label: {
+      id: "1 Kopi",
+      en: "1 Coffee",
+      ms: "1 Kopi",
+      tr: "1 Kahve",
+      "zh-cn": "1 杯咖啡",
+      "zh-hant": "1 杯咖啡",
+      es: "1 Café",
+      "pt-br": "1 Café",
+      uk: "1 кава",
+      pl: "1 Kawa",
+      vi: "1 Ly cà phê",
+    },
     idrText: "Rp 15rb",
     usdText: "$3",
-    tagline: { id: "Bensin ngoding malam", en: "Fuel a coding session" },
+    tagline: {
+      id: "Bensin ngoding malam",
+      en: "Fuel a coding session",
+      ms: "Tenaga sesi koding",
+      tr: "Kodlama seansına destek",
+      "zh-cn": "助力深夜编码",
+      "zh-hant": "助力深夜編碼",
+      es: "Impulsa una sesión de código",
+      "pt-br": "Energia para programar",
+      uk: "Заряд для нічного кодингу",
+      pl: "Paliwo na sesję kodowania",
+      vi: "Tiếp sức phiên viết code",
+    },
   },
   {
     id: "two-coffees",
     cups: 2,
-    label: { id: "2 Kopi", en: "2 Coffees" },
+    label: {
+      id: "2 Kopi",
+      en: "2 Coffees",
+      ms: "2 Kopi",
+      tr: "2 Kahve",
+      "zh-cn": "2 杯咖啡",
+      "zh-hant": "2 杯咖啡",
+      es: "2 Cafés",
+      "pt-br": "2 Cafés",
+      uk: "2 кави",
+      pl: "2 Kawy",
+      vi: "2 Ly cà phê",
+    },
     idrText: "Rp 30rb",
     usdText: "$5",
-    tagline: { id: "Bantu fix bug & fitur baru", en: "Help ship fixes & features" },
+    tagline: {
+      id: "Bantu fix bug & fitur baru",
+      en: "Help ship fixes & features",
+      ms: "Bantu baiki pepijat & ciri baharu",
+      tr: "Hata düzeltme ve yeni özelliklere destek",
+      "zh-cn": "助力修复 Bug 与开发新功能",
+      "zh-hant": "助力修復 Bug 與開發新功能",
+      es: "Ayuda a lanzar mejoras",
+      "pt-br": "Ajude a lançar melhorias",
+      uk: "Допомога з фіксами та фічами",
+      pl: "Pomóż wydawać poprawki i funkcje",
+      vi: "Giúp sửa lỗi & ra tính năng mới",
+    },
     recommended: true,
   },
   {
     id: "big-support",
     cups: 5,
-    label: { id: "Dukungan Penuh", en: "Big Support" },
+    label: {
+      id: "Dukungan Penuh",
+      en: "Big Support",
+      ms: "Sokongan Penuh",
+      tr: "Büyük Destek",
+      "zh-cn": "大力支持",
+      "zh-hant": "大力支持",
+      es: "Gran Apoyo",
+      "pt-br": "Grande Apoio",
+      uk: "Велика підтримка",
+      pl: "Duże Wsparcie",
+      vi: "Ủng hộ lớn",
+    },
     idrText: "Rp 100rb",
     usdText: "$15",
-    tagline: { id: "Dukung penuh solo dev", en: "Keep Wizzly free & updated" },
+    tagline: {
+      id: "Dukung penuh solo dev",
+      en: "Keep Wizzly updated",
+      ms: "Pastikan Wizzly terus dikemas kini",
+      tr: "Wizzly'nin güncel kalmasını sağla",
+      "zh-cn": "支持独立开发者持续更新",
+      "zh-hant": "支持獨立開發者持續更新",
+      es: "Mantén Wizzly actualizado",
+      "pt-br": "Mantenha o Wizzly atualizado",
+      uk: "Підтримка регулярних оновлень",
+      pl: "Wspieraj regularne aktualizacje",
+      vi: "Giữ Wizzly luôn được cập nhật",
+    },
   },
 ];
 
 export interface ReleaseNoteItem {
-  title: Record<Lang, string>;
-  detail: Record<Lang, string>;
+  title: LocalizedString;
+  detail: LocalizedString;
 }
 
 export interface ReleaseNotes {
@@ -151,10 +224,10 @@ export interface ReleaseNotes {
   withdrawn?: boolean;
   notice?: {
     tone: "warning" | "info";
-    title: Record<Lang, string>;
-    detail: Record<Lang, string>;
+    title: LocalizedString;
+    detail: LocalizedString;
   };
-  summary: Record<Lang, string>;
+  summary: LocalizedString;
   added: ReleaseNoteItem[];
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
@@ -933,9 +1006,9 @@ export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
 export interface FeatureItem {
   id: string;
   category: "notch" | "dock" | "system";
-  title: Record<Lang, string>;
-  description: Record<Lang, string>;
-  badge?: Record<Lang, string>;
+  title: LocalizedString;
+  description: LocalizedString;
+  badge?: LocalizedString;
 }
 
 export const WIZZLY_FEATURES: FeatureItem[] = [
@@ -1058,50 +1131,159 @@ export const WIZZLY_FEATURES: FeatureItem[] = [
   },
 ];
 
-export const SYSTEM_REQUIREMENTS = [
+export const SYSTEM_REQUIREMENTS: Array<{
+  label: LocalizedString;
+  value: string;
+  detail: LocalizedString;
+}> = [
   {
-    label: { id: "Sistem Operasi", en: "Operating System" },
+    label: {
+      id: "Sistem Operasi",
+      en: "Operating System",
+      ms: "Sistem Operasi",
+      tr: "İşletim Sistemi",
+      "zh-cn": "操作系统",
+      "zh-hant": "作業系統",
+      es: "Sistema Operativo",
+      "pt-br": "Sistema Operacional",
+      uk: "Операційна система",
+      pl: "System operacyjny",
+      vi: "Hệ điều hành",
+    },
     value: "Windows 10 (64-bit, build 1903+) / Windows 11",
     detail: {
       id: "Menggunakan Windows Runtime API, Direct2D & Direct3D11/DirectComposition",
       en: "Uses native Windows Runtime APIs, Direct2D & Direct3D11/DirectComposition",
+      ms: "Menggunakan Windows Runtime API asli, Direct2D & Direct3D11",
+      tr: "Yerel Windows Runtime API, Direct2D ve Direct3D11 kullanır",
+      "zh-cn": "采用原生 Windows Runtime API、Direct2D 与 Direct3D11/DirectComposition",
+      "zh-hant": "採用原生 Windows Runtime API、Direct2D 與 Direct3D11/DirectComposition",
+      es: "Usa APIs nativas de Windows Runtime, Direct2D y Direct3D11",
+      "pt-br": "Usa APIs nativas do Windows Runtime, Direct2D e Direct3D11",
+      uk: "Використовує нативні Windows Runtime API, Direct2D і Direct3D11",
+      pl: "Wykorzystuje natywne API Windows Runtime, Direct2D i Direct3D11",
+      vi: "Sử dụng Windows Runtime API gốc, Direct2D & Direct3D11",
     },
   },
   {
-    label: { id: "Arsitektur & Runtime", en: "Architecture & Runtime" },
+    label: {
+      id: "Arsitektur & Runtime",
+      en: "Architecture & Runtime",
+      ms: "Seni Bina & Runtime",
+      tr: "Mimari ve Çalışma Zamanı",
+      "zh-cn": "架构与运行时",
+      "zh-hant": "架構與執行環境",
+      es: "Arquitectura y Runtime",
+      "pt-br": "Arquitetura e Runtime",
+      uk: "Архітектура та середовище",
+      pl: "Architektura i Runtime",
+      vi: "Kiến trúc & Runtime",
+    },
     value: "x64 (64-bit) • Microsoft Edge WebView2",
     detail: {
       id: "WebView2 sudah bawaan di Windows 11 & otomatis terpasang di Windows 10",
       en: "WebView2 is preinstalled on Windows 11 & auto-handled on Windows 10",
+      ms: "WebView2 terbina pada Windows 11 & dipasang automatik pada Windows 10",
+      tr: "WebView2 Windows 11'de yerleşiktir ve Windows 10'da otomatik kurulur",
+      "zh-cn": "Windows 11 已内置 WebView2，Windows 10 安装时自动处理",
+      "zh-hant": "Windows 11 已內建 WebView2，Windows 10 安裝時自動處理",
+      es: "WebView2 viene preinstalado en Windows 11 y se gestiona automáticamente en Windows 10",
+      "pt-br": "WebView2 já vem no Windows 11 e é instalado automaticamente no Windows 10",
+      uk: "WebView2 вбудовано у Windows 11 і автоматично встановлюється на Windows 10",
+      pl: "WebView2 jest preinstalowany w Windows 11 i automatycznie obsługiwany w Windows 10",
+      vi: "WebView2 có sẵn trên Windows 11 và tự động xử lý trên Windows 10",
     },
   },
   {
-    label: { id: "Memori & Performa", en: "Memory & Performance" },
+    label: {
+      id: "Memori & Performa",
+      en: "Memory & Performance",
+      ms: "Memori & Prestasi",
+      tr: "Bellek ve Performans",
+      "zh-cn": "内存与性能",
+      "zh-hant": "記憶體與效能",
+      es: "Memoria y Rendimiento",
+      "pt-br": "Memória e Desempenho",
+      uk: "Пам'ять і продуктивність",
+      pl: "Pamięć i Wydajność",
+      vi: "Bộ nhớ & Hiệu năng",
+    },
     value: "Rust + Tauri 2 • WebView2 Low-Memory Mode",
     detail: {
       id: "Mengaktifkan WebView2 SetMemoryUsageTargetLevel(LOW), purge idle berkala & layer kaca seukuran pill Dock; Widget dirender native lewat Win32 Direct2D",
       en: "Enables WebView2 SetMemoryUsageTargetLevel(LOW), periodic idle purges & pill-sized Dock backdrop; Widgets render natively via Win32 Direct2D",
+      ms: "Mengaktifkan WebView2 Low-Memory Mode, pembersihan melahu berkala & Widget Direct2D asli",
+      tr: "WebView2 düşük bellek modu, periyodik boşta temizleme ve yerel Win32 Direct2D Widget'lar",
+      "zh-cn": "启用 WebView2 低内存模式、空闲定期清理；桌面小组件通过 Win32 Direct2D 原生渲染",
+      "zh-hant": "啟用 WebView2 低記憶體模式與閒置清理；桌面小工具透過 Win32 Direct2D 原生渲染",
+      es: "Activa el modo de baja memoria WebView2 y renderizado nativo Direct2D para Widgets",
+      "pt-br": "Ativa modo de baixa memória do WebView2 e Widgets nativos em Win32 Direct2D",
+      uk: "Активує режим низької пам'яті WebView2 та нативний рендеринг віджетів через Win32 Direct2D",
+      pl: "Włącza tryb niskiego zużycia pamięci WebView2 oraz natywne widżety Win32 Direct2D",
+      vi: "Bật chế độ tiết kiệm RAM WebView2 và kết xuất Widget gốc bằng Win32 Direct2D",
     },
   },
   {
-    label: { id: "Penyimpanan", en: "Storage" },
-    value: "~25 MB Ruang Kosong",
+    label: {
+      id: "Penyimpanan",
+      en: "Storage",
+      ms: "Storan",
+      tr: "Depolama",
+      "zh-cn": "存储空间",
+      "zh-hant": "儲存空間",
+      es: "Almacenamiento",
+      "pt-br": "Armazenamento",
+      uk: "Сховище",
+      pl: "Pamięć masowa",
+      vi: "Dung lượng",
+    },
+    value: "~25 MB",
     detail: {
       id: `Disarankan installer web NSIS ${WIZZLY_META.installerSize} (rilis v${WIZZLY_META.version}, paling stabil & Dock auto-start); tersedia pula alternatif Microsoft Store`,
       en: `Recommended direct NSIS web installer ${WIZZLY_META.installerSize} (v${WIZZLY_META.version} release, best stability & reliable Dock auto-start); Microsoft Store available as an alternative`,
+      ms: `Disyorkan pemasang web NSIS ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); alternatif Microsoft Store turut tersedia`,
+      tr: `Önerilen doğrudan NSIS web yükleyici ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); alternatif Microsoft Store sürümü mevcut`,
+      "zh-cn": `推荐直接下载 ${WIZZLY_META.installerSize} NSIS 安装包 (v${WIZZLY_META.version}，最稳定且开机自启可靠)；亦提供商店版备选`,
+      "zh-hant": `建議直接下載 ${WIZZLY_META.installerSize} NSIS 安裝檔 (v${WIZZLY_META.version}，最穩定)；亦提供商店版備選`,
+      es: `Instalador web NSIS recomendado de ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); alternativa en Microsoft Store`,
+      "pt-br": `Instalador web NSIS recomendado de ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); alternativa na Microsoft Store`,
+      uk: `Рекомендований веб-інсталятор NSIS ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); є також у Microsoft Store`,
+      pl: `Zalecany instalator sieciowy NSIS ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); dostępna alternatywa w Microsoft Store`,
+      vi: `Khuyên dùng trình cài web NSIS ${WIZZLY_META.installerSize} (v${WIZZLY_META.version}); có thêm bản Microsoft Store`,
     },
   },
   {
-    label: { id: "Bahasa & Display", en: "Language & Display" },
-    value: "6 Bahasa Bawaan (EN, ID, MS, TR, 简体中文, 繁體中文) • HiDPI / Multi-Monitor",
+    label: {
+      id: "Bahasa & Display",
+      en: "Language & Display",
+      ms: "Bahasa & Paparan",
+      tr: "Dil ve Ekran",
+      "zh-cn": "语言与显示",
+      "zh-hant": "語言與顯示",
+      es: "Idioma y Pantalla",
+      "pt-br": "Idioma e Tela",
+      uk: "Мова та дисплей",
+      pl: "Język i Ekran",
+      vi: "Ngôn ngữ & Màn hình",
+    },
+    value: "EN, ID, MS, TR, 简中, 繁中, ES, PT-BR, UK, PL, VI • HiDPI",
     detail: {
-      id: "Mendukung 6 bahasa bawaan + lokalisasi komunitas (locales/*.json), layar 1080p hingga 4K, dan multi-monitor beda DPI",
-      en: "Supports 6 built-in languages + community locales (locales/*.json), 1080p up to 4K displays, and mixed-DPI multi-monitor setups",
+      id: "Mendukung lokalisasi komunitas (locales/*.json), layar 1080p hingga 4K, dan multi-monitor beda DPI",
+      en: "Supports community locales (locales/*.json), 1080p up to 4K displays, and mixed-DPI multi-monitor setups",
+      ms: "Menyokong terjemahan komuniti (locales/*.json), paparan 1080p hingga 4K, dan berbilang monitor",
+      tr: "Topluluk çevirilerini (locales/*.json), 1080p–4K ekranları ve farklı DPI çoklu monitörleri destekler",
+      "zh-cn": "支持社区语言包 (locales/*.json)、1080p 至 4K 屏幕以及混合 DPI 多显示器",
+      "zh-hant": "支援社群語系檔 (locales/*.json)、1080p 至 4K 螢幕與混合 DPI 多螢幕",
+      es: "Admite traducciones comunitarias (locales/*.json), pantallas 1080p a 4K y múltiples monitores HiDPI",
+      "pt-br": "Suporta traduções comunitárias (locales/*.json), telas 1080p a 4K e múltiplos monitores HiDPI",
+      uk: "Підтримує локалізації спільноти (locales/*.json), екрани 1080p–4K та різні DPI на кількох моніторах",
+      pl: "Obsługuje tłumaczenia społeczności (locales/*.json), ekrany 1080p–4K i konfiguracje wielu monitorów HiDPI",
+      vi: "Hỗ trợ bản dịch cộng đồng (locales/*.json), màn hình 1080p đến 4K và đa màn hình HiDPI",
     },
   },
 ];
 
-export const ROADMAP_ITEMS = [
+export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
   {
     done: true,
     title: {
@@ -1141,8 +1323,8 @@ export const ROADMAP_ITEMS = [
 
 export interface PrivacyItem {
   id: string;
-  title: Record<Lang, string>;
-  description: Record<Lang, string>;
+  title: LocalizedString;
+  description: LocalizedString;
 }
 
 export const PRIVACY_ITEMS: PrivacyItem[] = [
@@ -1151,10 +1333,28 @@ export const PRIVACY_ITEMS: PrivacyItem[] = [
     title: {
       id: "Nol Telemetri & Tanpa Akun",
       en: "Zero Telemetry & No Account",
+      ms: "Sifar Telemetri & Tanpa Akaun",
+      tr: "Sıfır Telemetri ve Hesapsız",
+      "zh-cn": "零遥测与免账号",
+      "zh-hant": "零遙測與免帳號",
+      es: "Cero Telemetría y Sin Cuenta",
+      "pt-br": "Zero Telemetria e Sem Conta",
+      uk: "Нуль телеметрії й без акаунту",
+      pl: "Zero Telemetrii i Brak Konta",
+      vi: "Không Thu Thập Dữ Liệu & Không Tài Khoản",
     },
     description: {
       id: "Tidak ada analytics, pelacakan penggunaan, iklan, atau kewajiban login. Semua berjalan langsung di PC Windows kamu.",
       en: "No usage analytics, tracking SDKs, ads, or sign-in required. Everything runs directly on your Windows PC.",
+      ms: "Tiada analitik, penjejakan, iklan, atau log masuk diperlukan. Semuanya berjalan di PC Windows anda.",
+      tr: "Kullanım analitiği, izleme, reklam veya giriş zorunluluğu yok. Her şey doğrudan Windows bilgisayarınızda çalışır.",
+      "zh-cn": "无任何使用分析、追踪 SDK、广告或登录要求，一切直接在您的 Windows 电脑上运行。",
+      "zh-hant": "無任何使用分析、追蹤 SDK、廣告或登入要求，一切直接在您的 Windows 電腦上運作。",
+      es: "Sin analíticas, rastreadores, anuncios ni inicio de sesión. Todo se ejecuta en tu PC Windows.",
+      "pt-br": "Sem análises de uso, rastreadores, anúncios ou login. Tudo roda diretamente no seu PC Windows.",
+      uk: "Без аналітики, трекерів, реклами чи входу. Усе працює безпосередньо на вашому ПК.",
+      pl: "Brak analityki, śledzenia, reklam i logowania. Wszystko działa bezpośrednio na Twoim PC.",
+      vi: "Không phân tích hành vi, không quảng cáo, không cần đăng nhập. Mọi thứ chạy trực tiếp trên PC Windows.",
     },
   },
   {
@@ -1162,10 +1362,28 @@ export const PRIVACY_ITEMS: PrivacyItem[] = [
     title: {
       id: "Clipboard, Shelf, Memo & Agenda Lokal",
       en: "Local-Only Clipboard, Shelf, Memo & Agenda",
+      ms: "Papan Keratan, Rak, Memo & Agenda Tempatan",
+      tr: "Tamamen Yerel Pano, Raf, Not ve Ajanda",
+      "zh-cn": "本地剪贴板、文件中转架、便签与日程",
+      "zh-hant": "本地剪貼簿、檔案架、便條與行程",
+      es: "Portapapeles, Estante, Notas y Agenda Locales",
+      "pt-br": "Área de Transferência, Prateleira e Notas Locais",
+      uk: "Локальні буфер обміну, полиця, нотатки й події",
+      pl: "Lokalny Schowek, Półka, Notatki i Agenda",
+      vi: "Bảng Nhớ Tạm, Kệ Tệp & Ghi Chú Cục Bộ",
     },
     description: {
       id: "Riwayat Clip, thumbnail Shelf, catatan Memo/To-Do, dan agenda kalender lokal disimpan di folder %APPDATA% perangkatmu, bukan ke cloud.",
       en: "Clipboard history, Shelf thumbnails, Memo/To-Do items, and local calendar events stay strictly in your local %APPDATA% folder, never uploaded.",
+      ms: "Sejarah Clip, lakaran kecil Shelf, Memo, dan acara tempatan disimpan dalam folder %APPDATA% anda, bukan di awan.",
+      tr: "Pano geçmişi, Raf önizlemeleri, Notlar ve yerel takvim etkinlikleri yalnızca %APPDATA% klasöründe tutulur.",
+      "zh-cn": "剪贴板历史、文件中转缩略图、便利贴及本地日历事件均严格保存在本地 %APPDATA% 目录，从不上传。",
+      "zh-hant": "剪貼簿歷史、檔案縮圖、便利貼與本地行事曆皆嚴格儲存於本機 %APPDATA%，絕不上傳。",
+      es: "El historial, miniaturas, notas y eventos se guardan exclusivamente en tu carpeta %APPDATA% local.",
+      "pt-br": "Histórico, miniaturas, notas e eventos permanecem estritamente na sua pasta local %APPDATA%.",
+      uk: "Історія буфера, нотатки та події зберігаються виключно в локальній папці %APPDATA%.",
+      pl: "Historia schowka, miniatury półki, notatki i wydarzenia pozostają wyłącznie w lokalnym folderze %APPDATA%.",
+      vi: "Lịch sử sao chép, tệp tạm, ghi chú và lịch cục bộ chỉ lưu tại thư mục %APPDATA% trên máy.",
     },
   },
   {
@@ -1173,10 +1391,28 @@ export const PRIVACY_ITEMS: PrivacyItem[] = [
     title: {
       id: "Notifikasi & Media Diproses Lokal",
       en: "Local Notification & Media Reading",
+      ms: "Pemprosesan Notifikasi & Media Tempatan",
+      tr: "Yerel Bildirim ve Medya Okuma",
+      "zh-cn": "本地通知与媒体读取",
+      "zh-hant": "本地通知與媒體讀取",
+      es: "Lectura Local de Notificaciones y Multimedia",
+      "pt-br": "Leitura Local de Notificações e Mídia",
+      uk: "Локальна обробка сповіщень і медіа",
+      pl: "Lokalny Odczyt Powiadomień i Mediów",
+      vi: "Xử Lý Thông Báo & Phương Tiện Cục Bộ",
     },
     description: {
       id: "Akses Windows Notification Listener & Media Control hanya dipakai di memori lokal untuk menampilkan pill Notch, kontrol audio, dan widget Vinyl.",
       en: "Windows Notification Listener & Media Control are processed strictly in local memory for Notch pills, audio controls, and the Vinyl widget.",
+      ms: "Pemprosesan notifikasi dan media dilakukan sepenuhnya dalam memori tempatan untuk Notch, audio, dan widget Vinyl.",
+      tr: "Bildirim ve medya kontrolü yalnızca Notch bildirimleri, ses kontrolü ve Plak widget'ı için yerel bellekte işlenir.",
+      "zh-cn": "Windows 通知监听与媒体控制仅在本地内存中处理，用于灵动岛弹窗、音频控制与黑胶小组件。",
+      "zh-hant": "Windows 通知監聽與媒體控制僅於本機記憶體處理，用於動態島提示、音訊控制與黑膠小工具。",
+      es: "Las notificaciones y el control multimedia se procesan solo en memoria local para el Notch y el widget de Vinilo.",
+      "pt-br": "Notificações e mídia são processadas apenas na memória local para o Notch e widget de Vinil.",
+      uk: "Сповіщення та медіа обробляються виключно в локальній пам'яті для Notch і вінілового віджета.",
+      pl: "Powiadomienia i kontrola mediów są przetwarzane wyłącznie w pamięci lokalnej dla Notch i widżetu Winylu.",
+      vi: "Trình lắng nghe thông báo & điều khiển nhạc chỉ xử lý trong bộ nhớ cục bộ cho Notch và widget Vinyl.",
     },
   },
   {
@@ -1184,23 +1420,41 @@ export const PRIVACY_ITEMS: PrivacyItem[] = [
     title: {
       id: "Koneksi Keluar Minimal & Transparan",
       en: "Minimal, Transparent Network Calls",
+      ms: "Panggilan Rangkaian Minimum & Telus",
+      tr: "Minimum ve Şeffaf Ağ İstekleri",
+      "zh-cn": "极简、透明的网络请求",
+      "zh-hant": "極簡且透明的網路請求",
+      es: "Conexiones Mínimas y Transparentes",
+      "pt-br": "Conexões Mínimas e Transparentes",
+      uk: "Мінімальні та прозорі мережеві запити",
+      pl: "Minimalne, Przejrzyste Połączenia",
+      vi: "Kết Nối Mạng Tối Thiểu & Minh Bạch",
     },
     description: {
       id: "Permintaan jaringan hanya ke API publik lrclib.net (judul/artis) untuk lirik serta URL iCal (.ics) pilihanmu sendiri bila sinkronisasi kalender diaktifkan.",
       en: "External requests only contact public lrclib.net (track title/artist) for lyrics and your own configured iCal (.ics) URL if calendar sync is enabled.",
+      ms: "Permintaan luar hanya ke API awam lrclib.net untuk lirik serta URL iCal (.ics) pilihan anda sendiri.",
+      tr: "Dış istekler yalnızca şarkı sözleri için genel lrclib.net API'sine ve kendi eklediğiniz iCal (.ics) URL'sine yapılır.",
+      "zh-cn": "对外网络请求仅在搜索歌词时访问公共 lrclib.net（仅曲名与艺人），以及在启用日历同步时访问您自行配置的 iCal (.ics) 链接。",
+      "zh-hant": "對外網路請求僅在搜尋歌詞時存取公開 lrclib.net（僅曲名與藝人），以及您自行設定的 iCal (.ics) 連結。",
+      es: "Las solicitudes externas solo contactan la API pública lrclib.net para letras y tu propia URL iCal (.ics).",
+      "pt-br": "Requisições externas apenas acessam a API pública lrclib.net para letras e a sua URL iCal (.ics).",
+      uk: "Зовнішні запити здійснюються лише до публічного API lrclib.net для текстів і вашої власної URL-адреси iCal (.ics).",
+      pl: "Żądania zewnętrzne dotyczą wyłącznie publicznego API lrclib.net dla tekstów oraz Twojego własnego adresu iCal (.ics).",
+      vi: "Kết nối ra ngoài chỉ gọi API công khai lrclib.net để tìm lời bài hát và đường dẫn iCal (.ics) do chính bạn cấu hình.",
     },
   },
 ];
 
-export const FAQ_ITEMS: Array<{ q: Record<Lang, string>; a: Record<Lang, string> }> = [
+export const FAQ_ITEMS: Array<{ q: LocalizedString; a: LocalizedString }> = [
   {
     q: {
-      id: "Apakah Wizzly benar-benar gratis?",
-      en: "Is Wizzly completely free?",
+      id: "Apakah Wizzly gratis? Bagaimana dengan rencana versi Pro?",
+      en: "Is Wizzly free? What about the planned Pro version?",
     },
     a: {
-      id: `Ya, Wizzly v${WIZZLY_META.version} gratis untuk diunduh dan digunakan dengan seluruh fitur Notch (termasuk Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, dan Spotlight. Dengan dukungan donasi komunitas yang membantu biaya pengembangan, Wizzly direncanakan tetap gratis dan terus diperbarui tanpa paywall Pro.`,
-      en: `Yes! Wizzly v${WIZZLY_META.version} is free to download and use with full Notch (including Prayer Times & Live Privacy Indicators), Dock + Spaces Switcher, Desktop Widgets (Clock, Vinyl, Calendar, Memo), Genie Effect, and Spotlight features. With ongoing community donations supporting independent development, Wizzly aims to stay free and actively maintained without a Pro paywall.`,
+      id: `Ya, Wizzly v${WIZZLY_META.version} gratis untuk diunduh. Semua fitur inti saat ini (Notch, Dock + Spaces Switcher, 4 Desktop Widgets, Genie Effect, dan Spotlight) serta update fitur standar ke depan tetap gratis selamanya tanpa iklan. Tidak semua fitur baru berbayar — hanya fitur lanjutan yang kompleks (seperti dukungan Dual-Monitor Dock & Notch secara bersamaan) yang direncanakan masuk ke Wizzly Pro secara terpisah.`,
+      en: `Yes! Wizzly v${WIZZLY_META.version} is free to download. All existing core features (Notch, Dock + Spaces Switcher, 4 Desktop Widgets, Genie Effect, and Spotlight) as well as standard future updates will stay free forever with zero ads. Not all new features will be paid — only advanced, complex capabilities (such as simultaneous Dual-Monitor Dock & Notch) are planned separately for Wizzly Pro.`,
     },
   },
   {
