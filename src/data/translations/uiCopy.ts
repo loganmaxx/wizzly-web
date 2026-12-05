@@ -327,7 +327,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Enjoying Wizzly?",
       headingAccent: "Fuel the next release.",
       headingSuffix: "",
-      body: "All current Wizzly v0.1.4 features and standard future updates stay free forever with zero ads or telemetry. Only advanced, complex capabilities (such as Dual-Monitor Dock & Notch) are planned for Wizzly Pro — meanwhile, every coffee helps a solo developer keep shipping updates.",
+      body: "All current Wizzly v0.1.5 features and standard future updates stay free forever with zero ads or telemetry. Only advanced, complex capabilities (such as Dual-Monitor Dock & Notch) are planned for Wizzly Pro — meanwhile, every coffee helps a solo developer keep shipping updates.",
       commitmentTitle: "Wizzly Development Commitment",
       proPlannedBadge: "Wizzly Pro: Planned",
       commit1: "Current features & standard updates stay free",
@@ -383,7 +383,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Submitting...",
       submitBtn: "Submit Bug Report",
       tipsTitle: "Tips for Faster Fixes",
-      tip1: "Check if you are running the latest build (v0.1.4 Direct .exe).",
+      tip1: "Check if you are running the latest build (v0.1.5 Direct .exe).",
       tip2: "Mention if you use multi-monitor or custom DPI scaling (125%/150%/200%).",
       tip3: "If using Microsoft Store and Dock doesn't auto-start, try the direct .exe installer.",
       helpTitle: "Need Quick Help?",
@@ -394,7 +394,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Wizzly Pro Survey (15 Seconds)",
       heading: "Help Shape Wizzly Pro",
       subtitle:
-        "All v0.1.4 features and standard future updates stay free forever. Only advanced, complex capabilities are planned for Wizzly Pro — starting with simultaneous Dual-Monitor Dock & Notch at around $3.99 one-time (Lifetime for 2 devices).",
+        "All v0.1.5 features and standard future updates stay free forever. Only advanced, complex capabilities are planned for Wizzly Pro — starting with simultaneous Dual-Monitor Dock & Notch at around $3.99 one-time (Lifetime for 2 devices).",
       flagshipLabel: "Flagship Pro Feature",
       flagshipValue: "Dual-Monitor Dock & Notch",
       priceLabel: "Planned Pricing",
@@ -425,7 +425,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly is independently built by Adrian to bring a responsive, cohesive, and refined desktop workspace to Windows 10 and Windows 11 — combining a Dynamic Island Notch, Liquid Dock with GPU Genie Effect, 4 Native Direct2D Desktop Widgets, and an Alt+Space Spotlight launcher in one lightweight app.",
       storyP2:
-        "Everyday desktop tools shouldn't bloat RAM, show ads, or collect personal telemetry. All current core features in Wizzly v0.1.4 and standard future updates stay free forever; only advanced, complex capabilities are planned separately for Wizzly Pro.",
+        "Everyday desktop tools shouldn't bloat RAM, show ads, or collect personal telemetry. All current core features in Wizzly v0.1.5 and standard future updates stay free forever; only advanced, complex capabilities are planned separately for Wizzly Pro.",
       p1Title: "Native Performance",
       p1Body:
         "Engineered with Rust, Tauri 2, Win32, Direct2D, and Direct3D11 for low memory usage and fluid 60Hz–144Hz+ rendering.",
@@ -604,7 +604,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Suka pakai Wizzly?",
       headingAccent: "Traktir kopi",
       headingSuffix: "untuk rilis berikutnya.",
-      body: "Semua fitur Wizzly v0.1.4 dan pembaruan fitur standar ke depan tetap gratis selamanya tanpa iklan atau telemetri. Hanya fitur lanjutan yang kompleks (seperti Dual-Monitor Dock & Notch) yang rencananya masuk Wizzly Pro — sementara itu, setiap traktiran membantu solo developer terus merilis update.",
+      body: "Semua fitur Wizzly v0.1.5 dan pembaruan fitur standar ke depan tetap gratis selamanya tanpa iklan atau telemetri. Hanya fitur lanjutan yang kompleks (seperti Dual-Monitor Dock & Notch) yang rencananya masuk Wizzly Pro — sementara itu, setiap traktiran membantu solo developer terus merilis update.",
       commitmentTitle: "Komitmen Pengembangan Wizzly",
       proPlannedBadge: "Wizzly Pro: Dalam Rencana",
       commit1: "Fitur sekarang & update standar tetap gratis",
@@ -660,7 +660,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Mengirim...",
       submitBtn: "Kirim Laporan Bug",
       tipsTitle: "Tips Agar Cepat Diperbaiki",
-      tip1: "Pastikan sudah memakai versi terbaru (v0.1.4 Direct .exe).",
+      tip1: "Pastikan sudah memakai versi terbaru (v0.1.5 Direct .exe).",
       tip2: "Sebutkan jika kamu memakai multi-monitor atau scaling 125%/150%/200%.",
       tip3: "Jika memakai versi Microsoft Store dan Dock tidak auto-start, coba installer .exe langsung.",
       helpTitle: "Butuh Bantuan Cepat?",
@@ -672,7 +672,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Survei Wizzly Pro (15 Detik)",
       heading: "Bantu Bentuk Wizzly Pro",
       subtitle:
-        "Semua fitur v0.1.4 dan pembaruan fitur standar ke depan tetap gratis selamanya. Hanya fitur tingkat lanjut yang kompleks yang direncanakan masuk Wizzly Pro — dimulai dari Dual-Monitor Dock & Notch dengan harga sekitar $3.99 sekali bayar (Lifetime untuk 2 device).",
+        "Semua fitur v0.1.5 dan pembaruan fitur standar ke depan tetap gratis selamanya. Hanya fitur tingkat lanjut yang kompleks yang direncanakan masuk Wizzly Pro — dimulai dari Dual-Monitor Dock & Notch dengan harga sekitar $3.99 sekali bayar (Lifetime untuk 2 device).",
       flagshipLabel: "Fitur Utama Pro",
       flagshipValue: "Dual-Monitor Dock & Notch",
       priceLabel: "Rencana Harga",
@@ -703,7 +703,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly dikembangkan secara independen oleh Adrian untuk menghadirkan pengalaman desktop yang responsif, modern, dan menyenangkan di Windows 10 dan Windows 11 — menggabungkan Dynamic Island Notch, Liquid Dock dengan Genie Effect, 4 Native Direct2D Desktop Widgets, serta Spotlight Launcher dalam satu aplikasi ringan.",
       storyP2:
-        "Kami percaya utilitas harian tidak seharusnya berat di RAM, penuh iklan, atau mengumpulkan data pribadi. Seluruh fitur inti Wizzly v0.1.4 serta update standar ke depan gratis selamanya; hanya fitur lanjutan yang kompleks yang rencananya akan hadir terpisah di Wizzly Pro.",
+        "Kami percaya utilitas harian tidak seharusnya berat di RAM, penuh iklan, atau mengumpulkan data pribadi. Seluruh fitur inti Wizzly v0.1.5 serta update standar ke depan gratis selamanya; hanya fitur lanjutan yang kompleks yang rencananya akan hadir terpisah di Wizzly Pro.",
       p1Title: "Arsitektur Native",
       p1Body:
         "Dibangun dengan Rust, Tauri 2, Win32, Direct2D, dan Direct3D11 agar hemat memori serta tetap mulus di layar 60Hz hingga 144Hz+.",
@@ -882,7 +882,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Suka guna Wizzly?",
       headingAccent: "Belanja kopi",
       headingSuffix: "untuk keluaran seterusnya.",
-      body: "Semua ciri Wizzly v0.1.4 dan kemas kini ciri standard akan datang kekal percuma selamanya tanpa iklan atau telemetri. Hanya ciri lanjutan yang kompleks (seperti Dock & Notch Dwi-Monitor) dirancang untuk Wizzly Pro.",
+      body: "Semua ciri Wizzly v0.1.5 dan kemas kini ciri standard akan datang kekal percuma selamanya tanpa iklan atau telemetri. Hanya ciri lanjutan yang kompleks (seperti Dock & Notch Dwi-Monitor) dirancang untuk Wizzly Pro.",
       commitmentTitle: "Komitmen Pembangunan Wizzly",
       proPlannedBadge: "Wizzly Pro: Dirancang",
       commit1: "Ciri semasa & kemas kini standard kekal percuma",
@@ -937,7 +937,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Menghantar...",
       submitBtn: "Hantar Laporan Pepijat",
       tipsTitle: "Tip Supaya Cepat Dibaiki",
-      tip1: "Pastikan anda menggunakan versi terkini (v0.1.4 Direct .exe).",
+      tip1: "Pastikan anda menggunakan versi terkini (v0.1.5 Direct .exe).",
       tip2: "Nyatakan jika anda menggunakan berbilang monitor atau skala DPI 125%/150%/200%.",
       tip3: "Jika menggunakan versi Microsoft Store dan Dock tidak auto-mula, cuba pemasang .exe terus.",
       helpTitle: "Perlukan Bantuan Pantas?",
@@ -948,7 +948,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Tinjauan Wizzly Pro (15 Saat)",
       heading: "Bantu Bentuk Wizzly Pro",
       subtitle:
-        "Semua ciri v0.1.4 dan kemas kini standard kekal percuma selamanya. Hanya ciri lanjutan yang kompleks dirancang untuk Wizzly Pro — bermula dengan Dock & Notch Dwi-Monitor sekitar $3.99 sekali bayar (Seumur Hidup untuk 2 peranti).",
+        "Semua ciri v0.1.5 dan kemas kini standard kekal percuma selamanya. Hanya ciri lanjutan yang kompleks dirancang untuk Wizzly Pro — bermula dengan Dock & Notch Dwi-Monitor sekitar $3.99 sekali bayar (Seumur Hidup untuk 2 peranti).",
       flagshipLabel: "Ciri Utama Pro",
       flagshipValue: "Dock & Notch Dwi-Monitor",
       priceLabel: "Harga Dirancang",
@@ -979,7 +979,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly dibangunkan secara bebas oleh Adrian untuk membawa ruang kerja desktop yang responsif dan moden ke Windows 10 dan Windows 11 — menggabungkan Dynamic Island Notch, Liquid Dock dengan Genie Effect, 4 Widget Desktop Direct2D Asli, dan Spotlight Alt+Space dalam satu aplikasi ringan.",
       storyP2:
-        "Alatan harian tidak sepatutnya membebankan RAM atau menjejak pengguna. Semua ciri teras Wizzly v0.1.4 dan kemas kini standard kekal percuma selamanya; hanya ciri lanjutan yang kompleks dirancang berasingan untuk Wizzly Pro.",
+        "Alatan harian tidak sepatutnya membebankan RAM atau menjejak pengguna. Semua ciri teras Wizzly v0.1.5 dan kemas kini standard kekal percuma selamanya; hanya ciri lanjutan yang kompleks dirancang berasingan untuk Wizzly Pro.",
       p1Title: "Prestasi Asli",
       p1Body:
         "Dibina dengan Rust, Tauri 2, Win32, Direct2D, dan Direct3D11 untuk penggunaan memori rendah dan paparan lancar 60Hz–144Hz+.",
@@ -1149,7 +1149,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Wizzly'yi beğendiniz mi?",
       headingAccent: "Bir kahve ısmarlayın.",
       headingSuffix: "",
-      body: "Mevcut v0.1.4 özellikleri ve standart güncellemeler sonsuza dek reklamsız ve ücretsiz kalacaktır. Yalnızca çoklu monitör Dock & Notch gibi gelişmiş özellikler Wizzly Pro için planlanmaktadır.",
+      body: "Mevcut v0.1.5 özellikleri ve standart güncellemeler sonsuza dek reklamsız ve ücretsiz kalacaktır. Yalnızca çoklu monitör Dock & Notch gibi gelişmiş özellikler Wizzly Pro için planlanmaktadır.",
       commitmentTitle: "Wizzly Geliştirme Taahhüdü",
       proPlannedBadge: "Wizzly Pro: Planlanıyor",
       commit1: "Mevcut özellikler ve standart güncellemeler ücretsiz",
@@ -1204,7 +1204,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Gönderiliyor...",
       submitBtn: "Hata Raporunu Gönder",
       tipsTitle: "Daha Hızlı Çözüm İçin İpuçları",
-      tip1: "En son sürümü (v0.1.4 Direct .exe) kullandığınızdan emin olun.",
+      tip1: "En son sürümü (v0.1.5 Direct .exe) kullandığınızdan emin olun.",
       tip2: "Çoklu monitör veya özel DPI ölçekleme (%125/%150/%200) kullanıyorsanız belirtin.",
       tip3: "Microsoft Store sürümünde otomatik başlatma sorunu varsa .exe yükleyicisini deneyin.",
       helpTitle: "Hızlı Yardıma mı İhtiyacınız Var?",
@@ -1215,7 +1215,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Wizzly Pro Anketi (15 Saniye)",
       heading: "Wizzly Pro'yu Şekillendirmeye Yardım Et",
       subtitle:
-        "Tüm v0.1.4 özellikleri ve standart güncellemeler sonsuza dek ücretsiz kalacak. Yalnızca çoklu monitör Dock & Notch gibi gelişmiş özellikler ~$3.99 tek seferlik (2 cihaz için ömür boyu) Wizzly Pro için planlanıyor.",
+        "Tüm v0.1.5 özellikleri ve standart güncellemeler sonsuza dek ücretsiz kalacak. Yalnızca çoklu monitör Dock & Notch gibi gelişmiş özellikler ~$3.99 tek seferlik (2 cihaz için ömür boyu) Wizzly Pro için planlanıyor.",
       flagshipLabel: "Ana Pro Özelliği",
       flagshipValue: "Çift Monitör Dock & Notch",
       priceLabel: "Planlanan Fiyat",
@@ -1245,7 +1245,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly, Adrian tarafından Windows 10 ve 11'e modern ve akıcı bir masaüstü deneyimi kazandırmak için bağımsız olarak geliştirilmiştir — Dynamic Island Notch, Genie efektli Liquid Dock, 4 Yerel Direct2D Widget ve Alt+Space Spotlight'ı tek bir hafif uygulamada birleştirir.",
       storyP2:
-        "Günlük masaüstü araçları RAM tüketmemeli veya veri toplamamalıdır. Mevcut tüm v0.1.4 özellikleri ve standart güncellemeler daima ücretsiz kalacaktır.",
+        "Günlük masaüstü araçları RAM tüketmemeli veya veri toplamamalıdır. Mevcut tüm v0.1.5 özellikleri ve standart güncellemeler daima ücretsiz kalacaktır.",
       p1Title: "Yerel Performans",
       p1Body: "Düşük bellek kullanımı ve akıcı 60Hz–144Hz+ için Rust, Tauri 2, Win32, Direct2D ve Direct3D11 ile geliştirildi.",
       p2Title: "Yerel Gizlilik",
@@ -1396,7 +1396,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "喜欢 Wizzly？",
       headingAccent: "请作者喝杯咖啡",
       headingSuffix: "助力下次更新。",
-      body: "Wizzly v0.1.4 的所有现有功能及未来常规功能更新将永久免费，无广告、无遥测。仅高阶复杂功能（如双屏 Dock 与灵动岛）计划加入 Wizzly Pro。",
+      body: "Wizzly v0.1.5 的所有现有功能及未来常规功能更新将永久免费，无广告、无遥测。仅高阶复杂功能（如双屏 Dock 与灵动岛）计划加入 Wizzly Pro。",
       commitmentTitle: "Wizzly 开发承诺",
       proPlannedBadge: "Wizzly Pro：规划中",
       commit1: "现有功能与常规更新永久免费",
@@ -1447,7 +1447,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "正在提交...",
       submitBtn: "提交反馈",
       tipsTitle: "加速修复的小提示",
-      tip1: "请确认是否已升级到最新版本 (v0.1.4 直接 .exe)。",
+      tip1: "请确认是否已升级到最新版本 (v0.1.5 直接 .exe)。",
       tip2: "若使用多显示器或 125%/150%/200% 缩放，请一并说明。",
       tip3: "如商店版自启异常，建议尝试官方 .exe 安装包。",
       helpTitle: "需要快速帮助？",
@@ -1458,7 +1458,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Wizzly Pro 调研（15 秒）",
       heading: "共同打造 Wizzly Pro",
       subtitle:
-        "所有 v0.1.4 功能与常规更新永久免费。仅高阶复杂功能计划加入 Wizzly Pro —— 拟以约 $3.99 一次性买断（支持 2 台设备）率先推出双屏 Dock 与灵动岛。",
+        "所有 v0.1.5 功能与常规更新永久免费。仅高阶复杂功能计划加入 Wizzly Pro —— 拟以约 $3.99 一次性买断（支持 2 台设备）率先推出双屏 Dock 与灵动岛。",
       flagshipLabel: "核心 Pro 功能",
       flagshipValue: "双屏 Dock 与灵动岛",
       priceLabel: "计划定价",
@@ -1488,7 +1488,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly 由 Adrian 独立开发，旨在为 Windows 10 和 Windows 11 带来流畅现代的桌面工作区 —— 将灵动岛 Notch、带神奇效果的 Liquid Dock、4 款原生 Direct2D 小组件及 Alt+Space 搜索整合于一身。",
       storyP2:
-        "日常桌面工具不应占用大量内存或收集隐私。v0.1.4 核心功能与常规更新永久免费，仅高阶复杂功能计划通过 Wizzly Pro 独立提供。",
+        "日常桌面工具不应占用大量内存或收集隐私。v0.1.5 核心功能与常规更新永久免费，仅高阶复杂功能计划通过 Wizzly Pro 独立提供。",
       p1Title: "原生高性能",
       p1Body: "采用 Rust、Tauri 2、Win32、Direct2D 与 Direct3D11 构建，低内存占用且流畅支持 60Hz–144Hz+。",
       p2Title: "本地优先隐私",
@@ -1639,7 +1639,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "喜歡 Wizzly？",
       headingAccent: "請開發者喝杯咖啡",
       headingSuffix: "助力下次更新。",
-      body: "Wizzly v0.1.4 現有功能與未來常規更新將永久免費，無廣告、無遙測。僅進階複雜功能（如雙螢幕 Dock 與動態島）計畫納入 Wizzly Pro。",
+      body: "Wizzly v0.1.5 現有功能與未來常規更新將永久免費，無廣告、無遙測。僅進階複雜功能（如雙螢幕 Dock 與動態島）計畫納入 Wizzly Pro。",
       commitmentTitle: "Wizzly 開發承諾",
       proPlannedBadge: "Wizzly Pro：規劃中",
       commit1: "現有功能與常規更新永久免費",
@@ -1690,7 +1690,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "送出中...",
       submitBtn: "送出問題回報",
       tipsTitle: "加速修復的建議",
-      tip1: "請確認是否已更新至最新版本 (v0.1.4 直接 .exe)。",
+      tip1: "請確認是否已更新至最新版本 (v0.1.5 直接 .exe)。",
       tip2: "若使用多螢幕或 125%/150%/200% 縮放，請一併註明。",
       tip3: "若商店版自動啟動異常，建議改用直接 .exe 安裝檔。",
       helpTitle: "需要快速協助？",
@@ -1701,7 +1701,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Wizzly Pro 問卷（15 秒）",
       heading: "一起塑造 Wizzly Pro",
       subtitle:
-        "所有 v0.1.4 功能與常規更新將永久免費。僅進階複雜功能計畫納入 Wizzly Pro —— 預計以約 $3.99 一次買斷（2 台裝置終身授權）率先推出雙螢幕 Dock 與動態島。",
+        "所有 v0.1.5 功能與常規更新將永久免費。僅進階複雜功能計畫納入 Wizzly Pro —— 預計以約 $3.99 一次買斷（2 台裝置終身授權）率先推出雙螢幕 Dock 與動態島。",
       flagshipLabel: "主力 Pro 功能",
       flagshipValue: "雙螢幕 Dock 與動態島",
       priceLabel: "預計定價",
@@ -1731,7 +1731,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly 由 Adrian 獨立開發，致力於為 Windows 10 與 11 帶來流暢現代的桌面空間 —— 結合動態島 Notch、支援神奇效果的 Liquid Dock、4 款原生 Direct2D 小工具與 Alt+Space 搜尋。",
       storyP2:
-        "日常工具不該佔用過多記憶體或追蹤隱私。v0.1.4 核心功能與常規更新永久免費，僅進階複雜功能計畫於 Wizzly Pro 獨立推出。",
+        "日常工具不該佔用過多記憶體或追蹤隱私。v0.1.5 核心功能與常規更新永久免費，僅進階複雜功能計畫於 Wizzly Pro 獨立推出。",
       p1Title: "原生高效能",
       p1Body: "採用 Rust、Tauri 2、Win32、Direct2D 與 Direct3D11 打造，低記憶體佔用且流暢支援 60Hz–144Hz+。",
       p2Title: "本地優先隱私",
@@ -1891,7 +1891,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "¿Disfrutas Wizzly?",
       headingAccent: "Invita un café",
       headingSuffix: "para la próxima versión.",
-      body: "Todas las funciones actuales de Wizzly v0.1.4 y las actualizaciones estándar seguirán siendo gratis para siempre, sin anuncios ni telemetría. Solo las funciones avanzadas complejas (como Dock y Notch en doble monitor) se planean para Wizzly Pro.",
+      body: "Todas las funciones actuales de Wizzly v0.1.5 y las actualizaciones estándar seguirán siendo gratis para siempre, sin anuncios ni telemetría. Solo las funciones avanzadas complejas (como Dock y Notch en doble monitor) se planean para Wizzly Pro.",
       commitmentTitle: "Compromiso de Desarrollo",
       proPlannedBadge: "Wizzly Pro: Planeado",
       commit1: "Funciones actuales y mejoras estándar gratis",
@@ -1944,7 +1944,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Enviando...",
       submitBtn: "Enviar Reporte",
       tipsTitle: "Consejos para solucionarlo más rápido",
-      tip1: "Comprueba si usas la última versión (v0.1.4 .exe directo).",
+      tip1: "Comprueba si usas la última versión (v0.1.5 .exe directo).",
       tip2: "Indica si usas varios monitores o escala DPI (125%/150%/200%).",
       tip3: "Si en Microsoft Store falla el autoarranque, prueba el instalador .exe directo.",
       helpTitle: "¿Necesitas ayuda rápida?",
@@ -1955,7 +1955,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Encuesta Wizzly Pro (15 seg)",
       heading: "Ayuda a dar forma a Wizzly Pro",
       subtitle:
-        "Todas las funciones de v0.1.4 y actualizaciones estándar serán gratis para siempre. Solo funciones avanzadas complejas se planean para Wizzly Pro, empezando con Dock y Notch en doble monitor por ~$3.99 pago único (2 dispositivos).",
+        "Todas las funciones de v0.1.5 y actualizaciones estándar serán gratis para siempre. Solo funciones avanzadas complejas se planean para Wizzly Pro, empezando con Dock y Notch en doble monitor por ~$3.99 pago único (2 dispositivos).",
       flagshipLabel: "Función Pro Principal",
       flagshipValue: "Dock y Notch Doble Monitor",
       priceLabel: "Precio Planeado",
@@ -1985,7 +1985,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly es desarrollado de forma independiente por Adrian para llevar un espacio de trabajo moderno y fluido a Windows 10 y 11 — uniendo Dynamic Island Notch, Liquid Dock con efecto Genie, 4 widgets Direct2D y Spotlight Alt+Espacio.",
       storyP2:
-        "Las herramientas diarias no deben consumir demasiada RAM ni rastrear al usuario. Las funciones base v0.1.4 y mejoras estándar serán gratis para siempre.",
+        "Las herramientas diarias no deben consumir demasiada RAM ni rastrear al usuario. Las funciones base v0.1.5 y mejoras estándar serán gratis para siempre.",
       p1Title: "Rendimiento Nativo",
       p1Body: "Desarrollado con Rust, Tauri 2, Win32, Direct2D y Direct3D11 para bajo consumo y fluidez de 60Hz a 144Hz+.",
       p2Title: "Privacidad Local",
@@ -2144,7 +2144,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Curtindo o Wizzly?",
       headingAccent: "Pague um café",
       headingSuffix: "para o próximo lançamento.",
-      body: "Todos os recursos atuais do Wizzly v0.1.4 e atualizações padrão continuarão grátis para sempre, sem anúncios ou telemetria. Apenas recursos avançados complexos (como Dock e Notch em 2 monitores) estão planejados para o Wizzly Pro.",
+      body: "Todos os recursos atuais do Wizzly v0.1.5 e atualizações padrão continuarão grátis para sempre, sem anúncios ou telemetria. Apenas recursos avançados complexos (como Dock e Notch em 2 monitores) estão planejados para o Wizzly Pro.",
       commitmentTitle: "Compromisso de Desenvolvimento",
       proPlannedBadge: "Wizzly Pro: Planejado",
       commit1: "Recursos atuais e melhorias padrão grátis",
@@ -2197,7 +2197,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Enviando...",
       submitBtn: "Enviar Relato",
       tipsTitle: "Dicas para correção mais rápida",
-      tip1: "Verifique se está na versão mais recente (v0.1.4 .exe direto).",
+      tip1: "Verifique se está na versão mais recente (v0.1.5 .exe direto).",
       tip2: "Informe se usa múltiplos monitores ou escala DPI (125%/150%/200%).",
       tip3: "Se o auto-início falhar na Microsoft Store, tente o instalador .exe direto.",
       helpTitle: "Precisa de ajuda rápida?",
@@ -2208,7 +2208,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Pesquisa Wizzly Pro (15s)",
       heading: "Ajude a moldar o Wizzly Pro",
       subtitle:
-        "Todos os recursos da v0.1.4 e atualizações padrão continuarão grátis para sempre. Apenas recursos avançados complexos estão planejados para o Wizzly Pro, começando por Dock e Notch em 2 monitores por ~$3.99 pagamento único (2 dispositivos).",
+        "Todos os recursos da v0.1.5 e atualizações padrão continuarão grátis para sempre. Apenas recursos avançados complexos estão planejados para o Wizzly Pro, começando por Dock e Notch em 2 monitores por ~$3.99 pagamento único (2 dispositivos).",
       flagshipLabel: "Recurso Pro Principal",
       flagshipValue: "Dock e Notch Dual-Monitor",
       priceLabel: "Preço Planejado",
@@ -2238,7 +2238,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "O Wizzly é desenvolvido de forma independente por Adrian para levar fluidez ao Windows 10 e 11 — combinando Dynamic Island Notch, Liquid Dock com efeito Genie, 4 widgets Direct2D e Spotlight Alt+Espaço.",
       storyP2:
-        "Ferramentas diárias não devem pesar na RAM nem coletar dados. Os recursos principais da v0.1.4 e atualizações padrão continuam grátis para sempre.",
+        "Ferramentas diárias não devem pesar na RAM nem coletar dados. Os recursos principais da v0.1.5 e atualizações padrão continuam grátis para sempre.",
       p1Title: "Desempenho Nativo",
       p1Body: "Construído em Rust, Tauri 2, Win32, Direct2D e Direct3D11 para baixo consumo e fluidez de 60Hz–144Hz+.",
       p2Title: "Privacidade Local",
@@ -2391,7 +2391,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Подобається Wizzly?",
       headingAccent: "Пригостіть кавою",
       headingSuffix: "для наступного релізу.",
-      body: "Усі поточні функції v0.1.4 та стандартні оновлення залишаться безкоштовними назавжди, без реклами та телеметрії. Лише складні розширені можливості (як-от Dual-Monitor Dock & Notch) плануються для Wizzly Pro.",
+      body: "Усі поточні функції v0.1.5 та стандартні оновлення залишаться безкоштовними назавжди, без реклами та телеметрії. Лише складні розширені можливості (як-от Dual-Monitor Dock & Notch) плануються для Wizzly Pro.",
       commitmentTitle: "Зобов'язання розробки Wizzly",
       proPlannedBadge: "Wizzly Pro: У планах",
       commit1: "Поточні функції та стандартні оновлення безкоштовні",
@@ -2443,7 +2443,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Надсилання...",
       submitBtn: "Надіслати звіт",
       tipsTitle: "Поради для швидшого виправлення",
-      tip1: "Перевірте, чи використовуєте актуальну версію (v0.1.4 Direct .exe).",
+      tip1: "Перевірте, чи використовуєте актуальну версію (v0.1.5 Direct .exe).",
       tip2: "Вкажіть, якщо у вас кілька моніторів або масштабування 125%/150%/200%.",
       tip3: "Якщо автозапуск у Microsoft Store нестабільний, спробуйте прямий .exe інсталятор.",
       helpTitle: "Потрібна швидка допомога?",
@@ -2454,7 +2454,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Опитування Wizzly Pro (15 с)",
       heading: "Допоможіть сформувати Wizzly Pro",
       subtitle:
-        "Усі функції v0.1.4 та стандартні оновлення залишаються безкоштовними назавжди. Лише складні розширені можливості плануються для Wizzly Pro — починаючи з Dual-Monitor Dock & Notch орієнтовно за $3.99 одноразово (на 2 пристрої).",
+        "Усі функції v0.1.5 та стандартні оновлення залишаються безкоштовними назавжди. Лише складні розширені можливості плануються для Wizzly Pro — починаючи з Dual-Monitor Dock & Notch орієнтовно за $3.99 одноразово (на 2 пристрої).",
       flagshipLabel: "Головна функція Pro",
       flagshipValue: "Dual-Monitor Dock і Notch",
       priceLabel: "Запланована ціна",
@@ -2484,7 +2484,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly незалежно створюється Adrian для сучасного та плавного досвіду в Windows 10 і 11 — поєднуючи Dynamic Island Notch, Liquid Dock із ефектом Genie, 4 Direct2D-віджети та Alt+Space Spotlight.",
       storyP2:
-        "Щоденні утиліти не повинні перевантажувати пам'ять чи збирати дані. Ядро v0.1.4 та стандартні оновлення назавжди безкоштовні.",
+        "Щоденні утиліти не повинні перевантажувати пам'ять чи збирати дані. Ядро v0.1.5 та стандартні оновлення назавжди безкоштовні.",
       p1Title: "Нативна швидкість",
       p1Body: "Створено на Rust, Tauri 2, Win32, Direct2D і Direct3D11 для низького споживання RAM і плавності 60–144Hz+.",
       p2Title: "Локальна приватність",
@@ -2643,7 +2643,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Podoba Ci się Wizzly?",
       headingAccent: "Postaw kawę",
       headingSuffix: "na kolejne wydanie.",
-      body: "Wszystkie obecne funkcje v0.1.4 i standardowe aktualizacje pozostaną darmowe na zawsze, bez reklam i telemetrii. Jedynie zaawansowane funkcje (jak Dock i Notch na wielu monitorach) są planowane dla Wizzly Pro.",
+      body: "Wszystkie obecne funkcje v0.1.5 i standardowe aktualizacje pozostaną darmowe na zawsze, bez reklam i telemetrii. Jedynie zaawansowane funkcje (jak Dock i Notch na wielu monitorach) są planowane dla Wizzly Pro.",
       commitmentTitle: "Zobowiązanie Rozwoju Wizzly",
       proPlannedBadge: "Wizzly Pro: W planach",
       commit1: "Obecne funkcje i zwykłe aktualizacje pozostają darmowe",
@@ -2696,7 +2696,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Wysyłanie...",
       submitBtn: "Wyślij Zgłoszenie",
       tipsTitle: "Wskazówki do szybszej naprawy",
-      tip1: "Sprawdź, czy używasz najnowszej wersji (v0.1.4 Direct .exe).",
+      tip1: "Sprawdź, czy używasz najnowszej wersji (v0.1.5 Direct .exe).",
       tip2: "Podaj informację o wielu monitorach lub skalowaniu DPI (125%/150%/200%).",
       tip3: "Jeśli autostart z Microsoft Store zawodzi, wypróbuj bezpośredni instalator .exe.",
       helpTitle: "Potrzebujesz szybkiej pomocy?",
@@ -2707,7 +2707,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Ankieta Wizzly Pro (15 s)",
       heading: "Pomóż ukształtować Wizzly Pro",
       subtitle:
-        "Wszystkie funkcje v0.1.4 i standardowe aktualizacje pozostaną darmowe na zawsze. Tylko zaawansowane funkcje są planowane dla Wizzly Pro — zaczynając od Dual-Monitor Dock & Notch za ok. $3.99 jednorazowo (2 urządzenia).",
+        "Wszystkie funkcje v0.1.5 i standardowe aktualizacje pozostaną darmowe na zawsze. Tylko zaawansowane funkcje są planowane dla Wizzly Pro — zaczynając od Dual-Monitor Dock & Notch za ok. $3.99 jednorazowo (2 urządzenia).",
       flagshipLabel: "Główna funkcja Pro",
       flagshipValue: "Dual-Monitor Dock i Notch",
       priceLabel: "Planowana cena",
@@ -2737,7 +2737,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly jest rozwijane niezależnie przez Adriana, aby zapewnić responsywny i nowoczesny pulpit w Windows 10 i 11 — łącząc Dynamic Island Notch, Liquid Dock z efektem Genie, 4 widżety Direct2D i Spotlight Alt+Spacja.",
       storyP2:
-        "Codzienne narzędzia nie powinny obciążać pamięci RAM ani śledzić użytkownika. Rdzeń v0.1.4 i zwykłe aktualizacje zostają darmowe na zawsze.",
+        "Codzienne narzędzia nie powinny obciążać pamięci RAM ani śledzić użytkownika. Rdzeń v0.1.5 i zwykłe aktualizacje zostają darmowe na zawsze.",
       p1Title: "Natywna Wydajność",
       p1Body: "Zbudowane w Rust, Tauri 2, Win32, Direct2D i Direct3D11 dla niskiego zużycia pamięci i płynności 60–144Hz+.",
       p2Title: "Lokalna Prywatność",
@@ -2892,7 +2892,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       headingPrefix: "Thích Wizzly?",
       headingAccent: "Mời dev ly cà phê",
       headingSuffix: "cho bản cập nhật tới.",
-      body: "Mọi tính năng v0.1.4 hiện tại và các cập nhật tiêu chuẩn sau này sẽ luôn miễn phí, không quảng cáo hay theo dõi. Chỉ các tính năng nâng cao phức tạp (như Dock & Notch Đa Màn Hình) mới dự kiến đưa vào Wizzly Pro.",
+      body: "Mọi tính năng v0.1.5 hiện tại và các cập nhật tiêu chuẩn sau này sẽ luôn miễn phí, không quảng cáo hay theo dõi. Chỉ các tính năng nâng cao phức tạp (như Dock & Notch Đa Màn Hình) mới dự kiến đưa vào Wizzly Pro.",
       commitmentTitle: "Cam Kết Phát Triển Wizzly",
       proPlannedBadge: "Wizzly Pro: Đang Lên Kế Hoạch",
       commit1: "Tính năng hiện tại & cập nhật chuẩn luôn miễn phí",
@@ -2945,7 +2945,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       submitting: "Đang gửi...",
       submitBtn: "Gửi Báo Cáo Lỗi",
       tipsTitle: "Mẹo để được sửa nhanh hơn",
-      tip1: "Đảm bảo bạn đang dùng bản mới nhất (v0.1.4 Direct .exe).",
+      tip1: "Đảm bảo bạn đang dùng bản mới nhất (v0.1.5 Direct .exe).",
       tip2: "Cho biết nếu bạn dùng nhiều màn hình hoặc tỷ lệ DPI 125%/150%/200%.",
       tip3: "Nếu bản Microsoft Store không tự chạy cùng Windows, hãy thử trình cài .exe trực tiếp.",
       helpTitle: "Cần hỗ trợ nhanh?",
@@ -2956,7 +2956,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       badge: "Khảo sát Wizzly Pro (15 Giây)",
       heading: "Chung Tay Định Hình Wizzly Pro",
       subtitle:
-        "Mọi tính năng v0.1.4 và cập nhật chuẩn sẽ miễn phí mãi mãi. Chỉ tính năng nâng cao phức tạp mới dự kiến đưa vào Wizzly Pro — khởi đầu với Dock & Notch 2 màn hình giá khoảng $3.99 trọn đời (2 thiết bị).",
+        "Mọi tính năng v0.1.5 và cập nhật chuẩn sẽ miễn phí mãi mãi. Chỉ tính năng nâng cao phức tạp mới dự kiến đưa vào Wizzly Pro — khởi đầu với Dock & Notch 2 màn hình giá khoảng $3.99 trọn đời (2 thiết bị).",
       flagshipLabel: "Tính năng Pro chính",
       flagshipValue: "Dock & Notch 2 Màn Hình",
       priceLabel: "Giá dự kiến",
@@ -2986,7 +2986,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       storyP1:
         "Wizzly được Adrian phát triển độc lập nhằm mang lại không gian làm việc hiện đại và phản hồi tức thì cho Windows 10 & 11 — kết hợp Dynamic Island Notch, Liquid Dock với Genie Effect, 4 Widget Direct2D gốc và Spotlight Alt+Space.",
       storyP2:
-        "Công cụ hằng ngày không nên ngốn RAM hay theo dõi người dùng. Tính năng cốt lõi v0.1.4 và cập nhật chuẩn luôn miễn phí mãi mãi.",
+        "Công cụ hằng ngày không nên ngốn RAM hay theo dõi người dùng. Tính năng cốt lõi v0.1.5 và cập nhật chuẩn luôn miễn phí mãi mãi.",
       p1Title: "Hiệu Năng Gốc",
       p1Body: "Xây dựng bằng Rust, Tauri 2, Win32, Direct2D & Direct3D11 cho mức RAM thấp và mượt từ 60–144Hz+.",
       p2Title: "Riêng Tư Cục Bộ",

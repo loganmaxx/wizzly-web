@@ -1,4 +1,5 @@
 import React from "react";
+import { WIZZLY_META } from "@/data/wizzlyData";
 
 interface WizzlyLogoProps {
   heightClass?: string;
@@ -63,7 +64,7 @@ export function WizzlyIcon({
 }: WizzlyIconProps) {
   return (
     <img
-      src="/images/wizzly-icon.png"
+      src={`/images/wizzly-icon.png?v=${WIZZLY_META.version}`}
       alt={alt}
       width={64}
       height={64}

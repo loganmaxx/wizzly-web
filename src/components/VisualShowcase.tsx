@@ -345,7 +345,7 @@ function NotchMorphCard({ lang }: { lang: Lang }) {
               <MessageCircle className="h-5 w-5 text-[#38D996]" />
               <div className="text-left">
                 <p className="text-xs font-semibold text-[#F5F8FF]">WhatsApp • Raka</p>
-                <p className="text-[10px] text-[#AAB9D4]">Update v0.1.4 smooth banget!</p>
+                <p className="text-[10px] text-[#AAB9D4]">Update v0.1.5 smooth banget!</p>
               </div>
             </motion.div>
           )}

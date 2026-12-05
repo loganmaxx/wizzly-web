@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.4",
-  releaseDate: "2026-12-01",
-  installerFile: "Wizzly_0.1.4_x64-setup.exe",
-  installerSize: "4.0 MB",
+  version: "0.1.5",
+  releaseDate: "2026-12-05",
+  installerFile: "Wizzly_0.1.5_x64-setup.exe",
+  installerSize: "6.2 MB",
   binarySize: "7.4 MB",
-  sha256: "601eebbeea41876696a28ec3dbeaf5c254142551f31c8ebf9b8a2c49fc45a6d8",
+  sha256: "76eb09a9f06013f1d0061883db66a5193d25164ac6fe92e6b1aba6e053cbc785",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.4/Wizzly_0.1.4_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.5/Wizzly_0.1.5_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.4",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.5",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -232,6 +232,311 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V015: ReleaseNotes = {
+  version: "0.1.5",
+  date: "2026-12-05",
+  summary: {
+    id: "Dukungan multi-monitor untuk Desktop Widgets, reservasi ruang layar Notch & Dock (AppBar), jendela Launchpad khusus (Compact & Fullscreen), gaya ikon Wizzly Pack, 5 bahasa baru (total 11 bahasa), perombakan Settings bergaya macOS, animasi Dock 120Hz–240Hz, shortcut Win+1..0, serta 24 perbaikan stabilitas & kompatibilitas.",
+    en: "Adds multi-monitor support for Desktop Widgets, Notch & Dock screen space reservation (AppBar), dedicated Compact & Fullscreen Launchpad, Wizzly Pack icon style, 5 new languages (11 total), macOS-style Settings redesign, 120Hz–240Hz Dock animations, Win+1..0 shortcuts, and 24 stability & compatibility fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Dukungan Multi-Monitor & Persistensi Posisi untuk Desktop Widgets",
+        en: "Multi-Monitor Support & Virtual-Desktop Persistence for Widgets",
+      },
+      detail: {
+        id: "Kontrol Target Display independen per widget (Primary / Follow Cursor / Choose Display + Refresh) di Settings → Widget, validasi koordinat virtual desktop (termasuk koordinat negatif), penyesuaian DPI & blur wallpaper per-monitor, serta fallback aman saat monitor sekunder dilepas.",
+        en: "Independent Target Display controls per widget (Primary / Follow Cursor / Choose Display with monitor picker and Refresh) in Settings → Widget, cross-monitor coordinate validation (including negative coordinates), per-monitor DPI & wallpaper blur adaptation, and safe fallback when a display disconnects.",
+      },
+    },
+    {
+      title: {
+        id: "Reservasi Ruang Layar untuk Notch / Dynamic Island & Dock",
+        en: "Screen Space Reservation for Notch / Dynamic Island & Dock",
+      },
+      detail: {
+        id: "Opsi Reserve Screen Space untuk Notch dan Dock (default OFF) yang mendaftarkan Win32 Top & Bottom AppBar (SHAppBarMessage) multi-monitor sehingga jendela maximized & side-by-side Snap terjepit rapi di antara Island dan Dock.",
+        en: "Reserve Screen Space options for Notch and Dock (default OFF) registering multi-monitor Win32 Top & Bottom AppBars (SHAppBarMessage) so maximized and side-by-side snapped windows fit neatly between Dynamic Island and the Dock.",
+      },
+    },
+    {
+      title: {
+        id: "Jendela Launchpad Khusus (Gaya Compact & Fullscreen)",
+        en: "Dedicated Launchpad Window (Compact & Fullscreen Styles)",
+      },
+      detail: {
+        id: "Jendela Launchpad baru dengan mode Compact & Fullscreen berhalaman, folder Utilities, pencarian instan, latar wallpaper kaca buram, tombol ganti mode langsung, pin ke Dock, kontrol Power, dan auto-cleanup memori idle.",
+        en: "Dedicated Launchpad window supporting Compact and paginated Fullscreen modes with a Utilities folder, instant search, frosted wallpaper backdrop, one-click Compact ↔ Fullscreen toggle, pin-to-Dock, Power controls, and idle memory cleanup.",
+      },
+    },
+    {
+      title: {
+        id: "Gaya Ikon Wizzly Pack & Normalisasi Squircle Hemat Memori",
+        en: "Wizzly Pack Icon Style & Memory-Efficient Squircle Normalization",
+      },
+      detail: {
+        id: "Menambahkan tema ikon Wizzly Pack dan gaya ikon Normalized dengan mesin normalisasi squircle seragam berbasis cache LRU hemat memori.",
+        en: "Added the Wizzly Pack icon theme and Normalized icon style powered by a uniform squircle normalization engine backed by a compact LRU cache.",
+      },
+    },
+    {
+      title: {
+        id: "5 Bahasa Baru — Total 11 Bahasa Bawaan",
+        en: "5 New Languages — 11 Built-in Languages Total",
+      },
+      detail: {
+        id: "Lokalisasi penuh untuk Tiếng Việt, Polski (kontribusi oleh dbrzezinsky), Português (Brasil), Español, dan Українська di UI, widget Win32, auto-deteksi Windows, dan installer NSIS.",
+        en: "Full localization for Vietnamese, Polish (contributed by dbrzezinsky), Brazilian Portuguese, Spanish, and Ukrainian across frontend UI, native Win32 widgets, Windows auto-detection, and NSIS installer.",
+      },
+    },
+    {
+      title: {
+        id: "Sensitivitas Auto-Hide Dock (Ketat / Normal / Sensitif) & Anti-Ganggu Scrollbar",
+        en: "Dock Auto-Hide Edge Sensitivity & Scrollbar Drag Protection",
+      },
+      detail: {
+        id: "Menipiskan zona pemicu tepi bawah default dari 18px menjadi 4px (Normal) dengan 3 tingkat sensitivitas (Tight 3px + 140ms, Normal 4px, Sensitive 12px) serta perlindungan klik-drag scrollbar/timeline di tepi bawah.",
+        en: "Slimmed the default bottom-edge trigger zone from 18px to 4px (Normal) with 3 sensitivity levels (Tight, Normal, Sensitive) and anti-interference protection while dragging scrollbars or timelines near the bottom edge.",
+      },
+    },
+    {
+      title: {
+        id: "Pengaturan Skala Ukuran Notch / Dynamic Island (85% – 140%)",
+        en: "Notch / Dynamic Island Size Scale (85% – 140%)",
+      },
+      detail: {
+        id: "Slider Notch Scale (85%–140%, step 5%, default 100%) dengan pratinjau langsung di Settings → Notch agar nyaman di layar 1440p/2K dan 4K pada WebView Notch maupun Native Notch.",
+        en: "Notch Scale slider (85%–140%, step 5%, default 100%) with live preview in Settings → Notch for comfortable sizing on 1440p/2K and 4K displays across WebView and Native Notch.",
+      },
+    },
+    {
+      title: {
+        id: "Pengaturan Privasi Clipboard History",
+        en: "Clipboard History Privacy Controls",
+      },
+      detail: {
+        id: "Grup baru di Settings → Notch → Content & Alerts: matikan perekaman clipboard sepenuhnya, mode in-memory only (RAM saja tanpa tulis ke disk), serta tombol hapus permanen seluruh riwayat.",
+        en: "New controls in Settings → Notch → Content & Alerts to disable clipboard recording completely, run in-memory only without saving to disk, or permanently clear all stored history.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Startup Instan Tanpa Delay pada Versi Microsoft Store (MSIX)",
+        en: "Instant Startup Without Delay on Microsoft Store (MSIX) Version",
+      },
+      detail: {
+        id: "Memperbarui Launch on Startup MSIX menggunakan Task Scheduler logon berprioritas tinggi ke App Execution Alias wizzly.exe agar secepat versi .exe, dengan migrasi otomatis dan fallback WinRT StartupTask.",
+        en: "Upgraded MSIX Launch on Startup to register a high-priority logon Task Scheduler entry targeting the wizzly.exe App Execution Alias for instant startup matching .exe, with automatic migration and WinRT StartupTask fallback.",
+      },
+    },
+    {
+      title: {
+        id: "Perombakan Desain Bergaya macOS System Settings & Setup Assistant",
+        en: "macOS System Settings & Setup Assistant UI Redesign",
+      },
+      detail: {
+        id: "Merombak Settings dan Setup Wizard dengan palet Gelap & Terang ala macOS, ikon vektor dalam badge squircle warna Apple, 3 kartu preset Quick Setup, Feature Directory 2 kolom, dan Smart Search (Ctrl + F / Esc).",
+        en: "Redesigned Settings and Setup Wizard in authentic macOS System Settings & Setup Assistant style with Light & Dark palettes, squircle badge icons, 3 Quick Setup presets, 2-column Feature Directory, and Smart Search (Ctrl + F / Esc).",
+      },
+    },
+    {
+      title: {
+        id: "Tampilan Notch Lebih Bersih Tanpa Drop Shadow Luar",
+        en: "Cleaner Notch Appearance Without Outer Drop Shadow",
+      },
+      detail: {
+        id: "Menghapus seluruh bayangan luar pada WebView Notch dan Native Notch di semua state (idle, expanded, ambient, alert, pomodoro, shelf, jadwal sholat) sambil mempertahankan garis inset tipis.",
+        en: "Removed outer drop shadows on both WebView Notch and Native Notch across all states while preserving the crisp inset border.",
+      },
+    },
+    {
+      title: {
+        id: "Dukungan Native High-Refresh-Rate (120Hz–240Hz) & Respons Hover Dock",
+        en: "Native 120Hz–240Hz Dock Magnification & Faster Hover Response",
+      },
+      detail: {
+        id: "Menghapus batas 60 FPS pada magnifikasi Dock dengan frame-rate-independent spring damping, mengisolasi tooltip hover, dan mempercepat polling pendekatan tepi bawah (85ms → 12ms).",
+        en: "Removed the 60 FPS cap on Dock magnification with frame-rate-independent spring damping, isolated icon hover tooltips, and accelerated bottom-edge approach polling (85ms → 12ms).",
+      },
+    },
+    {
+      title: {
+        id: "Spotlight Search (Alt + Space) Instan dengan Reuse Jendela",
+        en: "Instant Spotlight Search (Alt + Space) with Window Reuse",
+      },
+      detail: {
+        id: "Menggunakan ulang jendela Spotlight tersembunyi (< 15ms saat dibuka kembali) dengan mode hemat memori serta pembersihan otomatis setelah 3 menit idle sehingga RAM kembali ke 0 MB.",
+        en: "Reuses the hidden Spotlight window for sub-15ms reopen latency, paired with low-memory mode and automatic cleanup after 3 minutes idle so RAM returns to 0 MB.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Freeze Saat Ubah Pengaturan Dock & Taskbar serta Settings Gagal Dibuka Ulang",
+        en: "Freeze on Dock/Taskbar Settings & Settings Failing to Reopen",
+      },
+      detail: {
+        id: "Memindahkan broadcast Win32 shell/work-area ke background thread terserialisasi, penyimpanan dock-config.json atomik dengan pemulihan .bak, serta pemulihan crash WebView2 Settings.",
+        en: "Moved blocking Win32 shell/work-area broadcasts to a serialized background thread, made dock-config.json saves atomic with .bak recovery, and hardened Settings reopening & crash recovery.",
+      },
+    },
+    {
+      title: {
+        id: "Shortcut Win + 1..0 & Reliabilitas Seluruh Shortcut Win + <key>",
+        en: "Win + 1..0 Shortcuts & Overall Win + <key> Reliability",
+      },
+      detail: {
+        id: "Keyboard hook out-of-process memastikan semua shortcut native Windows berjalan 100% tanpa nyangkut, ditambah Win + 1..0 & Win + Shift + 1..0 saat Taskbar disembunyikan.",
+        en: "Upgraded the out-of-process keyboard hook so all native Windows shortcuts run reliably, and added Win + 1..0 and Win + Shift + 1..0 when the Windows Taskbar is hidden.",
+      },
+    },
+    {
+      title: {
+        id: "Pemulihan Otomatis Taskbar Windows Saat Dock Crash / Panic",
+        en: "Automatic Windows Taskbar Recovery on Fatal Dock Crash or Panic",
+      },
+      detail: {
+        id: "Langsung menyembunyikan Dock, melepas reservasi ruang layar, dan mengembalikan Taskbar bawaan Windows apabila proses WebView2 Dock keluar, crash berulang, atau panic.",
+        en: "Immediately hides a crashed Dock, releases screen-space reservation, and restores the native Windows Taskbar if the Dock WebView2 process exits or panics.",
+      },
+    },
+    {
+      title: {
+        id: "Animasi Bounce Notifikasi Tidak Berhenti Setelah Aplikasi Dibuka",
+        en: "Notification Bounce Animation Not Stopping After Opening an App",
+      },
+      detail: {
+        id: "Pelacakan flashing per-PID, batas maksimal 12 detik per burst, penghapusan status saat fokus/tutup, dan cooldown untuk mengabaikan echo flash Windows (mis. Telegram).",
+        en: "Added per-PID flash tracking, a 12-second max bounce cap per burst, immediate clearing on focus/close, and a cooldown to ignore trailing Windows flash echoes.",
+      },
+    },
+    {
+      title: {
+        id: "Ikon Unpinned Nyangkut Setelah Ditutup / Di-Kill via Task Manager",
+        en: "Unpinned App Icons Stuck in Dock After Closing or Task Manager Kill",
+      },
+      detail: {
+        id: "Memvalidasi proses anak UWP aktif untuk membersihkan ApplicationFrameWindow mati serta mengecualikan jendela WS_EX_NOACTIVATE dan popup milik jendela utama.",
+        en: "Verifies live UWP child processes to clear dead ApplicationFrameWindow entries and excludes non-interactive WS_EX_NOACTIVATE / owned popups from leaving ghost icons.",
+      },
+    },
+    {
+      title: {
+        id: "Aplikasi Terbuka (Admin, Anti-Cheat, UWP) Tidak Muncul di Dock",
+        en: "Open Apps Missing from Dock (Elevated, Protected & UWP Windows)",
+      },
+      detail: {
+        id: "Fallback process snapshot & ekstraksi HICON untuk aplikasi Administrator/protected/anti-cheat, jendela UWP & WS_EX_APPWINDOW bertitle kosong, serta menampilkan Wizzly Settings di Dock.",
+        en: "Added process-snapshot fallback and HICON extraction for elevated, protected, and anti-cheat apps, preserved untitled WS_EX_APPWINDOW & UWP windows, and showed Wizzly Settings in Dock.",
+      },
+    },
+    {
+      title: {
+        id: "Gestur Touchpad 3 Jari Swipe ke Bawah Saat Taskbar Disembunyikan",
+        en: "3-Finger Touchpad Swipe Down (Show Desktop) When Taskbar Is Hidden",
+      },
+      detail: {
+        id: "Meneruskan pesan shell/taskbar ke Shell_TrayWnd asli Explorer serta melewatkan event tombol Win sintetis Precision Touchpad (scanCode == 0) tanpa diubah.",
+        en: "Forwarded shell/taskbar messages to Explorer's Shell_TrayWnd and passed synthetic Precision Touchpad Win key events (scanCode == 0) through untouched.",
+      },
+    },
+    {
+      title: {
+        id: "Helium Browser & Fork Chromium Lain Salah Terdeteksi Sebagai Chrome",
+        en: "Helium Browser & Chromium Forks Misidentified as Google Chrome",
+      },
+      detail: {
+        id: "Memeriksa jalur .exe dan metadata PE sehingga fork Chromium mendapat identitas, nama, pin Dock, ikon, jangkar Genie, dan label Mixer/SMTC terpisah.",
+        en: "Inspects executable path and PE metadata so Chromium forks get distinct identities, display names, Dock pins, icons, Genie anchors, and Mixer/SMTC labels.",
+      },
+    },
+    {
+      title: {
+        id: "Dock Tidak Sembunyi Saat Window Snap Side-by-Side & Bayangan Blokir Klik",
+        en: "Dock Not Hiding on Side-by-Side Snapped Windows & Shadow Blocking Clicks",
+      },
+      detail: {
+        id: "Smart Auto-Hide kini mengenali jendela Snap sejajar & mengambang yang menyentuh area Dock (dengan click-through penuh) serta memperketat hitbox agar margin bayangan tidak menahan klik.",
+        en: "Smart Auto-Hide now catches side-by-side snapped and floating windows overlapping the Dock with full click-through and tightened resting hitbox padding.",
+      },
+    },
+    {
+      title: {
+        id: "Penindasan OSD Windows Salah Sasaran pada Snipping Tool & Dialog Explorer",
+        en: "Windows OSD Suppressor Affecting Snipping Tool & Explorer Dialogs",
+      },
+      detail: {
+        id: "Membatasi deteksi OSD native khusus overlay tengah-bawah explorer.exe dan melewati jendela berbingkai seperti SnippingTool.exe, ScreenClippingHost.exe, dan dialog Explorer.",
+        en: "Restricted native OSD suppression strictly to explorer.exe lower-center overlays and skipped titled/framed windows including Snipping Tool and Explorer dialogs.",
+      },
+    },
+    {
+      title: {
+        id: "Tombol Control Center Hilang di PC Desktop Tanpa Baterai",
+        en: "Control Center Button Missing on Desktop PCs Without a Battery",
+      },
+      detail: {
+        id: "Menampilkan ikon Control Center di status strip Dock pada PC tanpa baterai serta mengganti label \"Battery 100%\" menjadi Power / AC Power.",
+        en: "Shows a macOS-style Control Center icon in the Dock status strip when no battery is present and displays Power / AC Power instead of \"Battery 100%\".",
+      },
+    },
+    {
+      title: {
+        id: "Titik Merah Notifikasi Tetap Menyala Meski Notifikasi Sudah Dibersihkan",
+        en: "Notification Red Dot Staying Lit After Clearing All Notifications",
+      },
+      detail: {
+        id: "Filter ID dismissed lokal persisten dan watermark waktu Clear All dengan sinkronisasi langsung Notch ↔ Dock lintas restart, termasuk pada build .exe unpackaged.",
+        en: "Added a persistent local dismissed-ID filter and Clear All timestamp watermark with instant Notch ↔ Dock sync across restarts.",
+      },
+    },
+    {
+      title: {
+        id: "Dock Auto-Hide Lambat Sembunyi Saat Kursor Sedikit di Atas Dock",
+        en: "Dock Auto-Hide Slow to Hide When Cursor Is Slightly Above Dock",
+      },
+      detail: {
+        id: "Memperketat zona hover tak terlihat di atas pil Dock dari ~58px menjadi ~15px agar auto-hide cepat bekerja dan kontrol aplikasi tepat di atas Dock tetap bisa diklik.",
+        en: "Tightened the invisible hover zone above the Dock pill from ~58px to ~15px so auto-hide triggers promptly and app controls just above the Dock remain clickable.",
+      },
+    },
+    {
+      title: {
+        id: "Tombol Power di Launchpad Gagal & Desktop Widget Hilang Saat Win + D",
+        en: "Launchpad Power Buttons & Widgets Disappearing on Show Desktop (Win + D)",
+      },
+      detail: {
+        id: "Tombol Power memakai Win32 API native (LockWorkStation, SetSuspendState, ExitWindowsEx), dan desktop layer manager menjaga 4 widget tetap tampil saat Win + D di Win 10 & Win 11 23H2/24H2+.",
+        en: "Switched Power buttons to direct native Win32 APIs and added a desktop layer manager keeping all four widgets visible during Win + D across Windows 10 and Windows 11 23H2/24H2+.",
+      },
+    },
+    {
+      title: {
+        id: "Deteksi Steam Maximized, Launch AUMID Kustom & Ikon Ganda Dia/Arc/MSIX",
+        en: "Maximized Frameless Launchers, Steam AUMID Launch & Dia/Arc Duplicate Icons",
+      },
+      detail: {
+        id: "Mengenali launcher frameless (Steam, Epic, Battle.net, dll.) sebagai window maximized biasa, memperbaiki peluncuran/pin Steam & AUMID, serta menyatukan ikon ganda untuk Dia, Arc, Zen, VLC, OBS.",
+        en: "Recognized maximized frameless launchers (Steam, Epic, Battle.net, etc.) as normal windows, self-healed Steam/AUMID pins, and unified duplicate icons for Dia, Arc, Zen, VLC, and OBS.",
+      },
+    },
+    {
+      title: {
+        id: "Spotlight Kaca Bocor/Scrollbar, Snipping Tool Hang, Privasi Password Manager & Genie Admin",
+        en: "Spotlight Glass/Scrollbar, Snipping Tool Hang, Password Manager Privacy & Admin Genie",
+      },
+      detail: {
+        id: "Merapikan sudut kaca/bayangan/scrollbar Spotlight, memperbaiki hang Snipping Tool, memblokir riwayat clipboard password manager, memperbaiki alignment popover Dock, mencegah loop Genie pada jendela Admin, serta deteksi Live Wallpaper.",
+        en: "Fixed Spotlight glass clipping & thin scrollbar, Snipping Tool freeze, password manager clipboard privacy, Dock pop-in alignment, Genie UIPI loops on Admin windows, and live wallpaper compatibility.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V014: ReleaseNotes = {
   version: "0.1.4",
@@ -681,12 +986,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.4",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.4",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.5",
+      en: "v0.1.2 Withdrawn — Please Update to v0.1.5",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.4 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.4 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.5 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.5 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -997,6 +1302,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V015,
   RELEASE_NOTES_V014,
   RELEASE_NOTES_V013,
   RELEASE_NOTES_V012,
@@ -1310,6 +1616,13 @@ export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
     title: {
       id: "Notch Shelf, Prayer Times, Privacy Mic/Cam, Winamp & Spaces",
       en: "Notch Shelf, Prayer Times, Mic/Cam Privacy, Winamp & Spaces",
+    },
+  },
+  {
+    done: true,
+    title: {
+      id: "Multi-Monitor Widgets, Screen Space Reservation & Launchpad",
+      en: "Multi-Monitor Widgets, Screen Space Reservation & Launchpad",
     },
   },
   {

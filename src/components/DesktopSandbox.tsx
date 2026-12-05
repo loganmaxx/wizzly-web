@@ -81,7 +81,7 @@ const INITIAL_CLIP_ITEMS = [
 ];
 
 const INITIAL_SHELF_FILES = [
-  { id: "s1", name: "Wizzly_0.1.4_Setup.exe", size: "4.0 MB", kind: "app" },
+  { id: "s1", name: "Wizzly_0.1.5_Setup.exe", size: "6.2 MB", kind: "app" },
   { id: "s2", name: "Wallpaper_4K.png", size: "2.1 MB", kind: "img" },
   { id: "s3", name: "Notes.md", size: "14 KB", kind: "doc" },
 ];
@@ -210,7 +210,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
       setLiveToast({
         kind,
         title: "WhatsApp • Raka",
-        subtitle: lang === "id" ? "Update v0.1.4-nya mantap!" : "v0.1.4 update feels super smooth!",
+        subtitle: lang === "id" ? "Update v0.1.5-nya mantap!" : "v0.1.5 update feels super smooth!",
       });
     } else {
       setLiveToast({
@@ -1060,7 +1060,7 @@ export function DesktopSandbox({ lang }: DesktopSandboxProps) {
 
                     <div className="mt-2.5 space-y-1.5 border-t border-current/12 pt-2">
                       <div className="flex items-center justify-between rounded-lg bg-current/[0.08] px-2 py-1 text-[10px]">
-                        <span className="font-semibold">Wizzly v0.1.4</span>
+                        <span className="font-semibold">Wizzly v0.1.5</span>
                         <span className="font-mono text-[9px] opacity-70">09:00</span>
                       </div>
                       <div className="flex items-center justify-between rounded-lg bg-current/[0.06] px-2 py-1 text-[10px]">

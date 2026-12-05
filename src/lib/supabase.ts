@@ -118,7 +118,7 @@ create table if not exists public.wizzly_bug_reports (
   description text not null,
   category text not null default 'Other',
   severity text not null default 'medium',
-  app_version text not null default '0.1.4',
+  app_version text not null default '0.1.5',
   windows_version text not null default 'Windows 11',
   reporter_name text,
   reporter_contact text,

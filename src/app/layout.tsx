@@ -26,10 +26,10 @@ export const metadata: Metadata = {
     template: "%s | Wizzly",
   },
   description:
-    "Download Wizzly v0.1.4 (4.0 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch with Prayer Times & Live Privacy Indicators, macOS-style Dock with Genie Effect, Multi-Profile Browser Support & Spaces Switcher, 4 Native Direct2D Desktop Widgets, 6 built-in languages, and Alt+Space Spotlight.",
+    "Download Wizzly v0.1.5 (6.2 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch with Prayer Times & Live Privacy Indicators, macOS-style Liquid Dock with 120Hz–240Hz Genie Effect, Dedicated Launchpad, 4 Multi-Monitor Direct2D Desktop Widgets, Screen Space Reservation, 11 built-in languages, and Alt+Space Spotlight.",
   keywords: [
     "Wizzly",
-    "Wizzly v0.1.4",
+    "Wizzly v0.1.5",
     "Wizzly Microsoft Store",
     "Wizzly download",
     "Windows Dynamic Island",
@@ -49,24 +49,24 @@ export const metadata: Metadata = {
     alternateLocale: ["id_ID"],
     url: WIZZLY_META.siteUrl,
     siteName: "Wizzly",
-    title: "Wizzly v0.1.4 — Notch, Liquid Dock & Desktop Widgets for Windows",
+    title: "Wizzly v0.1.5 — Notch, Liquid Dock & Desktop Widgets for Windows",
     description:
-      "Transform your Windows 10/11 desktop with Dynamic Island Notch, Prayer Times, Liquid Glass Dock + Genie Effect, 4 Native Direct2D Widgets, 6 languages & Alt+Space Spotlight (4.0 MB).",
+      "Transform your Windows 10/11 desktop with Dynamic Island Notch, Liquid Glass Dock + 120Hz–240Hz Genie Effect, Dedicated Launchpad, 4 Multi-Monitor Direct2D Widgets, 11 languages & Alt+Space Spotlight (6.2 MB).",
     images: [
       {
         url: "/images/og-cover.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Wizzly v0.1.4 — Notch, Liquid Dock, Desktop Widgets & Spotlight for Windows",
+        alt: "Wizzly v0.1.5 — Notch, Liquid Dock, Desktop Widgets & Spotlight for Windows",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wizzly v0.1.4 — Notch, Liquid Dock & Desktop Widgets for Windows",
+    title: "Wizzly v0.1.5 — Notch, Liquid Dock & Desktop Widgets for Windows",
     description:
-      "macOS-style Dock with Genie Effect, Dynamic Island Notch with Prayer Times, 4 Native Desktop Widgets, 6 languages & Spotlight Alt+Space for Windows 10/11 (4.0 MB).",
+      "macOS-style Dock with Genie Effect, Dynamic Island Notch, Dedicated Launchpad, 4 Multi-Monitor Desktop Widgets, 11 languages & Spotlight Alt+Space for Windows 10/11 (6.2 MB).",
     images: ["/images/og-cover.png"],
   },
   robots: {
@@ -81,8 +81,8 @@ export const metadata: Metadata = {
     },
   },
   icons: {
-    icon: "/favicon.ico",
-    apple: "/images/wizzly-icon.png",
+    icon: `/favicon.ico?v=${WIZZLY_META.version}`,
+    apple: `/images/wizzly-icon.png?v=${WIZZLY_META.version}`,
   },
 };
 
