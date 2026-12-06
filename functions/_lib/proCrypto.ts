@@ -200,6 +200,25 @@ export function handleOptions(): Response {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
 }
 
+export function hasValidDb(env: Partial<ProApiEnv>): boolean {
+  return Boolean(env.DB && typeof env.DB.prepare === "function");
+}
+
+export function internalErrorResponse(err: unknown): Response {
+  const detail = err instanceof Error ? err.message : String(err);
+  const isMissingTable = /no such table/i.test(detail);
+  return jsonResponse(
+    {
+      ok: false,
+      code: isMissingTable ? "db_schema_missing" : "internal_error",
+      message: isMissingTable
+        ? "D1 database tables are missing. Please run d1/schema.sql in Cloudflare D1 Console."
+        : `Server error: ${detail}`,
+    },
+    500
+  );
+}
+
 export async function readJsonBody<T = Record<string, unknown>>(
   req: Request
 ): Promise<T | null> {

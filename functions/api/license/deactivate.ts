@@ -1,5 +1,7 @@
 import {
   handleOptions,
+  hasValidDb,
+  internalErrorResponse,
   isValidDeviceId,
   jsonResponse,
   PagesContext,
@@ -9,9 +11,9 @@ import {
 export const onRequestOptions = () => handleOptions();
 
 export const onRequestPost = async ({ request, env }: PagesContext) => {
-  if (!env.DB) {
+  if (!hasValidDb(env)) {
     return jsonResponse(
-      { ok: false, code: "server_not_configured", message: "Pro server is not configured" },
+      { ok: false, code: "server_not_configured", message: "Pro server is not configured (check D1 binding DB)." },
       503
     );
   }
@@ -24,13 +26,17 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     );
   }
 
-  const deviceId = body.deviceId.trim().toLowerCase();
-  const res = await env.DB.prepare("DELETE FROM activations WHERE device_id = ?")
-    .bind(deviceId)
-    .run();
+  try {
+    const deviceId = body.deviceId.trim().toLowerCase();
+    const res = await env.DB.prepare("DELETE FROM activations WHERE device_id = ?")
+      .bind(deviceId)
+      .run();
 
-  return jsonResponse({
-    ok: true,
-    released: (res.meta?.changes ?? 0) > 0,
-  });
+    return jsonResponse({
+      ok: true,
+      released: (res.meta?.changes ?? 0) > 0,
+    });
+  } catch (err) {
+    return internalErrorResponse(err);
+  }
 };
