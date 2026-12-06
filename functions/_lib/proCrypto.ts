@@ -1,0 +1,211 @@
+// Shared Ed25519 token signer & D1 helpers for Wizzly Pro Cloudflare Pages Functions.
+// Token format matches Rust verifier (`src-tauri/src/pro/token.rs`) byte-for-byte:
+//   wzp1.<base64url_nopad(json_payload)>.<base64url_nopad(ed25519_sig_64bytes)>
+
+export interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(colName?: string): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+  run(): Promise<{ success: boolean; meta?: { changes?: number } }>;
+}
+
+export interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+}
+
+export interface ProApiEnv {
+  DB: D1Database;
+  /** 32-byte Ed25519 private seed encoded as base64url (no-pad) or standard base64 */
+  WIZZLY_PRO_PRIVATE_KEY_B64: string;
+  /** Admin bearer token for POST /api/admin/create-key */
+  WIZZLY_ADMIN_SECRET?: string;
+}
+
+export interface PagesContext {
+  request: Request;
+  env: ProApiEnv;
+}
+
+export type TokenKind = "trial" | "license";
+
+export interface EntitlementClaims {
+  v: 1;
+  kind: TokenKind;
+  deviceId: string;
+  issuedAt: number;
+  expiresAt?: number | null;
+  refreshAfter?: number | null;
+  maskedKey?: string | null;
+  devicesUsed?: number | null;
+  maxDevices: number;
+}
+
+export const TOKEN_PREFIX = "wzp1";
+export const TRIAL_DURATION_SECS = 7 * 24 * 60 * 60;
+export const LICENSE_REFRESH_INTERVAL_SECS = 14 * 24 * 60 * 60;
+export const DEFAULT_MAX_DEVICES = 2;
+
+// RFC 8410 PKCS#8 Ed25519 private key prefix (16 bytes) + 32-byte raw seed = 48 bytes
+const ED25519_PKCS8_PREFIX = new Uint8Array([
+  0x30, 0x2e, 0x02, 0x01, 0x00, 0x30, 0x05, 0x06,
+  0x03, 0x2b, 0x65, 0x70, 0x04, 0x22, 0x04, 0x20,
+]);
+
+export function nowUnixSecs(): number {
+  return Math.floor(Date.now() / 1000);
+}
+
+export function base64UrlEncode(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) {
+    binary += String.fromCharCode(bytes[i]);
+  }
+  return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+export function base64DecodeFlexible(input: string): Uint8Array {
+  const clean = input.trim().replace(/-/g, "+").replace(/_/g, "/");
+  const pad = clean.length % 4 === 0 ? "" : "=".repeat(4 - (clean.length % 4));
+  const binary = atob(clean + pad);
+  const out = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    out[i] = binary.charCodeAt(i);
+  }
+  return out;
+}
+
+export async function signEntitlementToken(
+  claims: EntitlementClaims,
+  privateKeySeedB64: string
+): Promise<string> {
+  const seed = base64DecodeFlexible(privateKeySeedB64);
+  if (seed.length !== 32) {
+    throw new Error("WIZZLY_PRO_PRIVATE_KEY_B64 must decode to exactly 32 bytes");
+  }
+
+  const pkcs8 = new Uint8Array(ED25519_PKCS8_PREFIX.length + seed.length);
+  pkcs8.set(ED25519_PKCS8_PREFIX, 0);
+  pkcs8.set(seed, ED25519_PKCS8_PREFIX.length);
+
+  const cryptoKey = await crypto.subtle.importKey(
+    "pkcs8",
+    pkcs8,
+    { name: "Ed25519" },
+    false,
+    ["sign"]
+  );
+
+  const payloadJson = JSON.stringify(claims);
+  const payloadB64 = base64UrlEncode(new TextEncoder().encode(payloadJson));
+  const signingInput = `${TOKEN_PREFIX}.${payloadB64}`;
+  const sigBuf = await crypto.subtle.sign(
+    "Ed25519",
+    cryptoKey,
+    new TextEncoder().encode(signingInput)
+  );
+  const sigB64 = base64UrlEncode(new Uint8Array(sigBuf));
+  return `${signingInput}.${sigB64}`;
+}
+
+export function isValidDeviceId(raw: unknown): raw is string {
+  return (
+    typeof raw === "string" &&
+    /^wzd_[a-f0-9]{16,64}$/i.test(raw.trim())
+  );
+}
+
+export function normalizeLicenseKey(raw: unknown): string {
+  if (typeof raw !== "string") return "";
+  const clean = raw
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "");
+  if (clean.length !== 16) return raw.trim().toUpperCase();
+  return `${clean.slice(0, 4)}-${clean.slice(4, 8)}-${clean.slice(8, 12)}-${clean.slice(12, 16)}`;
+}
+
+export function isValidLicenseKey(key: string): boolean {
+  return /^WIZZ-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/.test(key);
+}
+
+export function maskLicenseKey(key: string): string {
+  const clean = key.trim().toUpperCase();
+  const tail = clean.slice(-4);
+  return `WIZZ-••••-••••-${tail}`;
+}
+
+const KEY_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // Excludes 0, O, 1, I
+
+function randomChunk(len: number): string {
+  const buf = new Uint8Array(len);
+  crypto.getRandomValues(buf);
+  let out = "";
+  for (let i = 0; i < len; i++) {
+    out += KEY_ALPHABET[buf[i] % KEY_ALPHABET.length];
+  }
+  return out;
+}
+
+export function generateLicenseKey(tag?: string): string {
+  const cleanTag = (tag ?? "")
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, "")
+    .slice(0, 4);
+  const seg2 = cleanTag.length === 4 ? cleanTag : randomChunk(4);
+  return `WIZZ-${seg2}-${randomChunk(4)}-${randomChunk(4)}`;
+}
+
+export async function hashIpOptional(req: Request): Promise<string | null> {
+  const ip =
+    req.headers.get("CF-Connecting-IP") ||
+    req.headers.get("X-Forwarded-For")?.split(",")[0]?.trim() ||
+    "";
+  if (!ip) return null;
+  const digest = await crypto.subtle.digest(
+    "SHA-256",
+    new TextEncoder().encode(`wizzly-ip:${ip}`)
+  );
+  return base64UrlEncode(new Uint8Array(digest)).slice(0, 22);
+}
+
+export function constantTimeEqual(a: string, b: string): boolean {
+  const ab = new TextEncoder().encode(a);
+  const bb = new TextEncoder().encode(b);
+  if (ab.length !== bb.length) return false;
+  let diff = 0;
+  for (let i = 0; i < ab.length; i++) {
+    diff |= ab[i] ^ bb[i];
+  }
+  return diff === 0;
+}
+
+export const CORS_HEADERS: Record<string, string> = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization",
+};
+
+export function jsonResponse(body: unknown, status = 200): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store",
+      ...CORS_HEADERS,
+    },
+  });
+}
+
+export function handleOptions(): Response {
+  return new Response(null, { status: 204, headers: CORS_HEADERS });
+}
+
+export async function readJsonBody<T = Record<string, unknown>>(
+  req: Request
+): Promise<T | null> {
+  try {
+    return (await req.json()) as T;
+  } catch {
+    return null;
+  }
+}
