@@ -555,7 +555,7 @@ export function BugReportManager({
                                   [row.id]: e.target.value,
                                 }))
                               }
-                              placeholder="v0.1.5"
+                              placeholder="v0.1.6"
                               className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3 py-2 font-mono text-xs text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none"
                             />
                           </div>

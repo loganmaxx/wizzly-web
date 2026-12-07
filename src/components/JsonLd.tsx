@@ -25,10 +25,10 @@ export function JsonLd() {
       priceCurrency: "USD",
     },
     featureList: [
-      "macOS-style Auto-Adaptive Dock with Direct3D11 VSync Genie Effect, Multi-Profile Browser Separation, Spaces Virtual Desktops Switcher (Win+D), Start Quick Link (Win+X), Smooth Slide Auto-Hide & Click-to-Minimize",
+      "macOS-style Auto-Adaptive Dock (Left, Bottom, or Right) with Direct3D11 VSync Genie Effect, Real-Time Internet Speed Indicator, Multi-Profile Browser Separation, Spaces Virtual Desktops Switcher (Win+D), Start Quick Link (Win+X), Smooth Slide Auto-Hide & Click-to-Minimize",
       "4 Native Win32 Direct2D Desktop Widgets: Depth Clock, Vinyl Turntable, Calendar with iCal (.ics) sync & Sticky Memo To-Do with Magnetic Snap",
-      "Dynamic Island Notch with Media Player (incl. Winamp & Amazon Music), Manual Lyrics Picker, Floating Karaoke Lyrics Window, Prayer Times & Adhan Reminders, Live Mic/Camera Privacy Indicators, File Shelf, Clipboard History & Pomodoro Timer",
-      "Alt + Space Spotlight Launcher, optional Win-Key Launchpad trigger, Per-App Volume Mixer & Real-Time Do Not Disturb Sync",
+      "Dynamic Island Notch with Custom Tab Order, Media Player (incl. Winamp, Spotify & Amazon Music), Manual Lyrics Picker, Floating Karaoke Lyrics Window, Prayer Times & Adhan Reminders, Live Mic Mute OSD & Camera/Mic Privacy Indicators, File Shelf, Clipboard History & Pomodoro Timer",
+      "Alt + Space Spotlight Launcher, Control Center with Native Multi-Monitor Brightness (WMI + DDC/CI), Quick Energy Saver Toggle & Native Wi-Fi Radio Toggle, Dedicated Alerts & OSD Per-Category Toggles, optional Win-Key Launchpad trigger, Per-App Volume Mixer & Real-Time Do Not Disturb Sync",
       "11 Built-in Languages (EN, ID, MS, TR, 简体中文, 繁體中文, ES, PT-BR, UK, PL, VI) + Community Locales (locales/*.json), Dedicated Compact & Fullscreen Launchpad, Multi-Monitor Desktop Widgets, Notch & Dock Screen Space Reservation (AppBar), 120Hz–240Hz Dock Magnification & Win+1..0 Shortcuts",
     ],
   };

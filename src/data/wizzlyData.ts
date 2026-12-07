@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.5",
-  releaseDate: "2026-12-05",
-  installerFile: "Wizzly_0.1.5_x64-setup.exe",
-  installerSize: "6.2 MB",
-  binarySize: "7.4 MB",
-  sha256: "76eb09a9f06013f1d0061883db66a5193d25164ac6fe92e6b1aba6e053cbc785",
+  version: "0.1.6",
+  releaseDate: "2026-12-07",
+  installerFile: "Wizzly_0.1.6_x64-setup.exe",
+  installerSize: "6.4 MB",
+  binarySize: "7.6 MB",
+  sha256: "9db5c44af24e5f982760e780cf03caf9e8c33172f5ebd21b858c28c025661e77",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.5/Wizzly_0.1.5_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.6/Wizzly_0.1.6_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.5",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.6",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -232,6 +232,231 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V016: ReleaseNotes = {
+  version: "0.1.6",
+  date: "2026-12-07",
+  summary: {
+    id: "Posisi Dock vertikal Kiri/Bawah/Kanan, indikator kecepatan internet real-time di Dock, tab Alerts & OSD dengan toggle per-kategori, pengaturan urutan tab Notch & OSD Mic Mute, kecerahan multi-monitor (WMI + DDC/CI), tombol cepat Energy Saver, dropdown kustom macOS Sequoia, panel Wi-Fi native lebih halus, serta 9 perbaikan stabilitas multi-monitor, browser & widget.",
+    en: "Adds Left/Bottom/Right Dock screen position, real-time Internet Speed indicator in Dock, dedicated Alerts & OSD sidebar tab with per-category toggles, customizable Notch tab order & live Mic Mute OSD, native multi-monitor brightness (WMI + DDC/CI), quick Energy Saver toggle, macOS Sequoia custom dropdowns, smoother native Wi-Fi panel, and 9 multi-monitor, browser & widget stability fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Pilihan Posisi Dock di Layar (Left | Bottom | Right)",
+        en: "Dock Screen Position (Left | Bottom | Right)",
+      },
+      detail: {
+        id: "Mendukung penuh Dock vertikal di sisi Kiri dan Kanan layar: reservasi AppBar ABE_LEFT/ABE_RIGHT, magnifikasi sumbu-Y ke dalam, drag-reorder & tarik ke dalam untuk unpin, Status Pill vertikal ringkas, popover menyamping tanpa terpotong, animasi auto-hide horizontal, dan Live Mini Dock Preview di Settings → Dock → General (11 bahasa).",
+        en: "Full vertical Dock support on the Left and Right edges with native ABE_LEFT/ABE_RIGHT AppBar reservation, Y-axis inward magnification, Y-axis drag-reorder & drag-inward unpin, compact vertical Status Pill, side-opening popovers without clipping, horizontal auto-hide slide, and an updated Live Mini Dock Preview in Settings → Dock → General across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Indikator Kecepatan Internet Real-Time di Dock (Default OFF)",
+        en: "Real-Time Internet Speed Indicator in Dock (Default OFF)",
+      },
+      detail: {
+        id: "Pill ringkas 2 baris (↓ unduh & ↑ unggah, update tiap 1 detik saat aktif dan 0 polling saat nonaktif) dengan angka tabular anti-geser, mendukung tema Gelap/Terang dan Dock Vertikal — klik untuk buka System Monitor. Toggle tersedia di Settings → Overview & Settings → Dock → Extras.",
+        en: "Compact 2-line speed pill (↓ download & ↑ upload, updating every 1s when enabled with zero polling when disabled) using fixed-width tabular numbers, supporting Dark/Light themes and Vertical Dock — clicking opens System Monitor. Toggles available in Settings → Overview and Settings → Dock → Extras.",
+      },
+    },
+    {
+      title: {
+        id: "Menu Sidebar Khusus Alerts & OSD + Toggle Per-Kategori",
+        en: "Dedicated Alerts & OSD Sidebar Tab + Per-Category Toggles",
+      },
+      detail: {
+        id: "Memindahkan System Alerts & OSD ke tab sidebar tersendiri dengan toggle individual untuk 11 kategori Live Notifikasi dan 3 kategori OSD (Volume, Brightness, Mic Mute), lengkap dengan master switch, penghitung aktif (X / 11, X / 3), dan tombol Aktifkan/Matikan Semua di 11 bahasa.",
+        en: "Moved System Alerts & OSD into its own Alerts & OSD sidebar tab with individual switches for 11 Live Notification categories and 3 OSD categories (Volume, Brightness, Mic Mute), master switches, active counters (X / 11, X / 3), and Enable All / Disable All actions across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Pengaturan Urutan Tab Notch & Toggle Penuh Media Player di Notch",
+        en: "Custom Notch Tab Order & Full Media Player Toggle in Notch",
+      },
+      detail: {
+        id: "Susun ulang urutan tab Notch (Media, Shelf, Focus, Clip, Prayer) lewat drag-and-drop langsung di bar tab Notch atau daftar seret & tombol ↑ / ↓ + Reset di Settings → Dynamic Island → Content. Mematikan Media Player kini menyembunyikan tab Media, alert ganti lagu, dan lirik.",
+        en: "Reorder Notch tabs (Media, Shelf, Focus, Clip, Prayer) via direct drag-and-drop on the Notch tab bar or the drag list, ↑ / ↓ buttons, and Reset in Settings → Dynamic Island → Content — opening the leftmost enabled tab by default. Disabling Media Player now hides the Media tab, track alerts, and lyrics.",
+      },
+    },
+    {
+      title: {
+        id: "Notifikasi Live Mic Mute / Unmute (OSD) di Notch",
+        en: "Live Mic Mute / Unmute Notification (OSD) in Notch",
+      },
+      detail: {
+        id: "Memantau status mute mikrofon default Windows lewat WASAPI native dan menampilkan pill OSD animasi Mic Muted / Mic Active di WebView Notch maupun Native Notch lengkap dengan ikon mikrofon, nama perangkat input, dan lencana status di seluruh 11 bahasa.",
+        en: "Monitors the default Windows audio input mute state via native WASAPI and displays an animated Mic Muted / Mic Active OSD pill in both WebView Notch and Native Notch with microphone icon, input device name, and localized status badges across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Pengaturan Kecerahan Multi-Monitor Native (WMI + DDC/CI)",
+        en: "Native Multi-Monitor Brightness Control (WMI + DDC/CI)",
+      },
+      detail: {
+        id: "Menggabungkan WMI untuk layar internal laptop dan DDC/CI untuk monitor eksternal lengkap dengan nama monitor, menampilkan slider kecerahan per-monitor yang mulus di kartu Display Control Center (WebView Dock maupun Native Dock).",
+        en: "Combines WMI for built-in laptop panels and DDC/CI for external monitors with display names, presenting smooth per-monitor brightness sliders in Control Center's Display card across both WebView Dock and Native Dock.",
+      },
+    },
+    {
+      title: {
+        id: "Tombol Cepat Energy Saver di Halaman Utama Control Center",
+        en: "Quick Energy Saver Toggle on Control Center Main Page",
+      },
+      detail: {
+        id: "Kartu quick toggle Energy Saver satu klik langsung di halaman utama Control Center dengan ikon daun & status aktif amber, sinkron real-time dengan sub-menu Battery dan Status Pill, serta status nonaktif saat tidak didukung di daya AC.",
+        en: "One-click Energy Saver tile right on the Control Center main page with leaf icon and amber active state, synced live with the Battery sub-menu and Dock Status Pill, plus disabled handling when unsupported on AC power.",
+      },
+    },
+    {
+      title: {
+        id: "Banner & Pemeriksaan Pembaruan Microsoft Store Native (MSIX)",
+        en: "Native Microsoft Store Update Check & Banner (MSIX)",
+      },
+      detail: {
+        id: "Pemeriksaan pembaruan paket Microsoft Store otomatis dan manual lengkap dengan banner di Settings (Update Now, Open Store, Later) serta tombol cek manual di Settings → About.",
+        en: "Automatic and manual Microsoft Store package update checks with an in-Settings update banner (Update Now, Open Store, Later) and a manual check button in Settings → About.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Panel Wi-Fi Control Center Lebih Halus & Toggle Radio Wi-Fi Native",
+        en: "Smoother Control Center Wi-Fi Panel & Native Wi-Fi Radio Toggle",
+      },
+      detail: {
+        id: "In-place sub-view (‹ kembali) tanpa membongkar ulang popup kaca, pre-warm cache, pemindaian ulang otomatis pasca WlanScan, pemisahan Known vs Available Networks, animasi expand dengan spinner koneksi, dan toggle radio Wi-Fi native Windows.",
+        en: "Upgraded to an in-place sub-view (‹ back) without rebuilding the glass popup, featuring pre-warmed caching, post-scan auto re-fetching, separate Known vs Available Networks sections, smooth expand animations with live connection spinner, and a native Windows Wi-Fi radio toggle.",
+      },
+    },
+    {
+      title: {
+        id: "Perapihan Navigasi & Tata Letak Wizzly Settings",
+        en: "Cleaner Settings Navigation & Layout",
+      },
+      detail: {
+        id: "Menggabungkan Dock & Taskbar, Dock Extras, dan Dock Apps menjadi 1 tab Dock dengan 3 segmen atas (General | Dock Extras | Dock Apps), memisahkan Prayer Times ke menu sidebar tersendiri, dan merombak Widgets menjadi galeri 4 kartu dengan navigasi ‹ Widgets.",
+        en: "Unified Dock & Taskbar, Dock Extras, and Dock Apps into a single Dock tab with 3 top segments (General | Dock Extras | Dock Apps), promoted Prayer Times to its own sidebar tab, and redesigned Widgets into a 4-card gallery with ‹ Widgets drill-down navigation.",
+      },
+    },
+    {
+      title: {
+        id: "Custom Dropdown Bergaya macOS Sequoia",
+        en: "macOS Sequoia-Style Custom Dropdown",
+      },
+      detail: {
+        id: "Mengganti seluruh <select> bawaan di Settings dengan dropdown kaca buram kustom: flip otomatis sesuai viewport, highlight biru macOS, centang aktif, sublabel resolusi & badge bahasa, tema Gelap/Terang, dan navigasi keyboard penuh.",
+        en: "Replaced all native <select> menus in Settings with custom frosted-glass dropdowns featuring automatic viewport flipping, macOS blue highlight, active checkmarks, resolution sublabels & language badges, Dark/Light themes, and full keyboard navigation.",
+      },
+    },
+    {
+      title: {
+        id: "Spotlight Search Lebih Bersih Tanpa Outer Drop Shadow",
+        en: "Cleaner Spotlight Search Without Outer Drop Shadow",
+      },
+      detail: {
+        id: "Menghapus bayangan luar (outer drop shadow) pada Spotlight di keempat gaya kaca agar tampil lebih bersih dan menyatu dengan desktop.",
+        en: "Removed outer drop shadows on Spotlight across all 4 glass styles for a cleaner blend with the desktop.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Desktop Clock & Widget Hilang Saat Menekan Win + D di Windows 11",
+        en: "Desktop Clock & Widgets Disappearing on Win + D on Windows 11",
+      },
+      detail: {
+        id: "Memperluas deteksi desktop terangkat di Windows 11 agar widget tetap tampil saat Win + D meski seluruh jendela di-minimize/cloak, dan langsung turun rapi saat ada jendela dibuka atau dipulihkan.",
+        en: "Expanded Windows 11 raised desktop-host detection so widgets stay visible during Win + D even when all windows are minimized or cloaked, and immediately lower behind apps when any window opens or restores.",
+      },
+    },
+    {
+      title: {
+        id: "Desktop Clock & Widget Sempat Menimpa Aplikasi Baru / Restored",
+        en: "Desktop Clock & Widgets Briefly Overlapping Newly Opened / Restored Apps",
+      },
+      detail: {
+        id: "Menyempurnakan Z-order desktop agar widget hanya naik saat benar-benar dalam mode Win + D, selalu mengalah pada jendela baru/splash/topmost, serta tetap di belakang aplikasi Administrator (UIPI).",
+        en: "Refined desktop layer Z-order so widgets are only promoted during genuine Win + D, yield properly to newly launching/splash/topmost windows, and remain behind Administrator windows under UIPI.",
+      },
+    },
+    {
+      title: {
+        id: "Buka Jendela ke-2/ke-3 Edge & Browser Lain di Profil Sama + Perbaikan PWA Edge",
+        en: "Opening 2nd/3rd Windows in Edge & Chromium/Gecko Browsers + Edge PWA Fixes",
+      },
+      detail: {
+        id: "Mempertahankan --profile-directory dengan --new-window / -new-window, menambahkan Middle-click & Shift + Left-click pada ikon Dock serta Open New Window untuk aplikasi berjalan, preset Microsoft Edge, dan perbaikan deteksi/ikon/peluncuran PWA MSIX Edge.",
+        en: "Preserves --profile-directory with --new-window / -new-window, adds Middle-click & Shift + Left-click on Dock icons plus Open New Window for unpinned running apps, adds Microsoft Edge preset, and fixes Edge MSIX PWA detection, naming, icons, and launching.",
+      },
+    },
+    {
+      title: {
+        id: "Sinkronisasi Baterai, Media, Volume, Kecerahan & Active Dots Macet + Deteksi Spotify",
+        en: "Battery, Media, Volume, Brightness & Active Dots Stalling + Spotify Detection",
+      },
+      detail: {
+        id: "Memperbaiki konflik COM apartment dengan timeout ketat WinRT/WMI agar status tak pernah macet pasca sleep/wake, grace cache SMTC 2.5s + fallback jendela desktop Spotify, serta event resync daya/bangun instan.",
+        en: "Fixed COM apartment conflicts and added strict WinRT/WMI timeouts so updates never stall after sleep/wake or long uptime, added a 2.5s SMTC grace cache plus Spotify desktop window fallback, and added instant power/resume resync events.",
+      },
+    },
+    {
+      title: {
+        id: "Flyout Pihak Ketiga (Twinkle Tray, Monitorian) & Quick Settings Tertutup Dock",
+        en: "Third-Party Tray Flyouts & Quick Settings Covered or Unclickable Over Dock",
+      },
+      detail: {
+        id: "Dock kini otomatis turun di bawah Z-order flyout aktif yang beririsan, menonaktifkan edge-reveal selama kursor berada di dalam flyout, dan meneruskan klik sepenuhnya.",
+        en: "Dock now automatically lowers beneath intersecting foreground flyouts, suppresses edge-reveal while the cursor is inside the flyout, and passes clicks straight through.",
+      },
+    },
+    {
+      title: {
+        id: "Jendela di Monitor Kedua Tertarik ke Monitor Utama Saat Fullscreen (Dual Monitor)",
+        en: "Secondary-Monitor Windows Pulled to Primary When Entering Fullscreen",
+      },
+      detail: {
+        id: "Membatasi penyegaran jendela maximized ketat pada monitor target, mengecualikan jendela fullscreen aktif (termasuk F11/video & UWP), dan mengamankan pemulihan work-area saat perubahan fullscreen.",
+        en: "Scoped maximized-window refreshes strictly to the target monitor, excluded active fullscreen windows (including F11/video and UWP), and guarded Explorer/work-area recovery during fullscreen display changes.",
+      },
+    },
+    {
+      title: {
+        id: "Stabilitas Smart Auto-Hide, Penyembunyian Taskbar Win 11 & Fullscreen Per-Monitor",
+        en: "Smart Auto-Hide, Windows 11 Taskbar Hiding & Per-Monitor Fullscreen Stability",
+      },
+      detail: {
+        id: "Meningkatkan stabilitas penyembunyian taskbar Windows 11 & re-entrancy AppBar, memperbaiki glitch Smart Auto-Hide di atas jendela maximized saat klik desktop monitor lain, serta deteksi fullscreen per-monitor.",
+        en: "Improved Windows 11 taskbar hiding & AppBar re-entrancy stability, fixed Smart Auto-Hide flickering over maximized windows when clicking the desktop on another monitor, and improved per-monitor fullscreen detection.",
+      },
+    },
+    {
+      title: {
+        id: "Auto-Hide, Polling & Transisi DPI di Multi-Monitor Vertikal / Beda Scaling",
+        en: "Auto-Hide, Polling & DPI Transitions on Vertical or Mixed-Scaling Multi-Monitor",
+      },
+      detail: {
+        id: "Membatasi deteksi tepi Dock & Notch ketat pada koordinat monitor aktif (mencegah false trigger pada monitor bertumpuk vertikal) dan memperbaiki urutan move-before-resize lintas monitor beda DPI (150% ↔ 100%).",
+        en: "Clamped Dock & Notch edge detection strictly to active monitor bounds (eliminating false triggers on vertically stacked monitors) and fixed move-before-resize ordering across mixed-DPI displays (e.g., 150% ↔ 100%) in Follow Cursor mode.",
+      },
+    },
+    {
+      title: {
+        id: "Checkbox Halaman Akhir Installer NSIS Kosong (PL/ID/MS) + Paritas Terjemahan Widget",
+        en: "NSIS Finish Page Blank Checkbox (PL/ID/MS) + Widget Translation Parity",
+      },
+      detail: {
+        id: "Menambahkan file bahasa kustom NSIS UTF-8 lengkap untuk Polski, Indonesia, dan Melayu agar checkbox pintasan desktop & semua dialog tampil utuh, serta 100% paritas key ukuran widget di seluruh 11 bahasa.",
+        en: "Added complete custom UTF-8 NSIS language files for Polish, Indonesian, and Malay so the Finish Page desktop shortcut checkbox and installer dialogs render cleanly, and synced missing widget size keys to 100% parity across all 11 languages.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V015: ReleaseNotes = {
   version: "0.1.5",
@@ -986,12 +1211,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.5",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.5",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.6",
+      en: "v0.1.2 Withdrawn — Please Update to v0.1.6",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.5 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.5 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.6 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.6 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -1302,6 +1527,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V016,
   RELEASE_NOTES_V015,
   RELEASE_NOTES_V014,
   RELEASE_NOTES_V013,
@@ -1623,6 +1849,13 @@ export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
     title: {
       id: "Multi-Monitor Widgets, Screen Space Reservation & Launchpad",
       en: "Multi-Monitor Widgets, Screen Space Reservation & Launchpad",
+    },
+  },
+  {
+    done: true,
+    title: {
+      id: "Posisi Dock Kiri/Bawah/Kanan, Speed Internet & Kecerahan Multi-Monitor",
+      en: "Left/Bottom/Right Dock, Internet Speed Pill & Multi-Monitor Brightness",
     },
   },
   {
