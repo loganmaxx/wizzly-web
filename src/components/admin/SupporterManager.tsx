@@ -525,7 +525,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   type="text"
                   value={form.dev_reply_message}
                   onChange={(e) => setForm({ ...form, dev_reply_message: e.target.value })}
-                  placeholder="Terima kasih! Fitur ini masuk antrean v0.1.6..."
+                  placeholder="Terima kasih! Fitur ini masuk antrean v0.1.7..."
                   className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
                 />
               </div>

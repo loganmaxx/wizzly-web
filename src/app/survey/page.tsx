@@ -4,7 +4,7 @@ import { SurveyPage } from "@/components/SurveyPage";
 export const metadata: Metadata = {
   title: "Wizzly Pro Survey",
   description:
-    "Help shape Wizzly Pro (Dual-Monitor Dock & Notch, ~$3.99 Lifetime for 2 devices) while keeping current v0.1.6 features free forever.",
+    "Help shape Wizzly Pro (Dual-Monitor Dock & Notch, ~$3.99 Lifetime for 2 devices) while keeping current v0.1.7 features free forever.",
 };
 
 export default function SurveyRoutePage() {

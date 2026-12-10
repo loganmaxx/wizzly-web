@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.6",
-  releaseDate: "2026-12-07",
-  installerFile: "Wizzly_0.1.6_x64-setup.exe",
-  installerSize: "6.4 MB",
-  binarySize: "7.6 MB",
-  sha256: "9db5c44af24e5f982760e780cf03caf9e8c33172f5ebd21b858c28c025661e77",
+  version: "0.1.7",
+  releaseDate: "2026-12-10",
+  installerFile: "Wizzly_0.1.7_x64-setup.exe",
+  installerSize: "7.2 MB",
+  binarySize: "8.4 MB",
+  sha256: "c8bb39897b9e4c1b3e992750a48338d72f02fef1c978f4da58fa2c5916a05e48",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.6/Wizzly_0.1.6_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.7/Wizzly_0.1.7_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.6",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.7",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -232,6 +232,281 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V017: ReleaseNotes = {
+  version: "0.1.7",
+  date: "2026-12-10",
+  summary: {
+    id: "Kalender Terpadu v2 (Multi-ICS, Hari Libur Nasional 16 negara, Hijriah offline, Event Editor & panel Notch), Pemutar Audio Adzan gratis (Reguler, Subuh & Custom), Pengingat Kesehatan (Wellness Reminders), upgrade Pomodoro + Auto-DND, OSD Caps/Num Lock & slider OSD interaktif, Context Menu aplikasi penuh, Auto-Fit Reserve Dock Space, optimasi besar RAM/CPU/GPU idle, serta 16 perbaikan stabilitas.",
+    en: "Introduces Unified Calendar v2 (Multi-ICS, 16-country National Holidays, offline Hijri dates, modern Event Editor & Notch side panel), free Adhan Audio Player (Regular, Fajr & Custom upload), Wellness Reminders, upgraded Pomodoro with Auto-DND, Caps/Num Lock OSD & interactive OSD sliders, Full App Context Menu, Auto-Fit Reserve Dock Space, major RAM/CPU/GPU idle optimizations, and 16 stability fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Kalender Terpadu v2 (Multi-ICS, Hari Libur 16 Negara, Hijriah & Panel Notch)",
+        en: "Unified Calendar v2 (Multi-ICS, 16-Country Holidays, Hijri & Notch Panel)",
+      },
+      detail: {
+        id: "Mesin kalender Rust dengan pengulangan RFC 5545, deteksi link rapat 1-Click Join, Tanggal Hijriah offline, preset Hari Libur Nasional 16 negara, Dock Calendar Popover & Desktop Widget interaktif, Mini Calendar Side Panel + Up Next Pill di Notch, Wizzly Event Editor & Manager modern, serta tab sidebar Kalender di Settings (11 bahasa).",
+        en: "Centralized Rust calendar engine with full RFC 5545 recurrence, 1-Click Join meeting detection, offline Hijri dates, 16-country National Holiday presets, upgraded Dock Calendar Popover & Direct2D Desktop Widget, Mini Calendar Side Panel + Up Next countdown pill in Notch, redesigned Event Editor & Manager, and a dedicated Calendar sidebar tab across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Pemutar Audio Adzan di Prayer Times (Reguler, Subuh & Custom Audio, Gratis)",
+        en: "Adhan Audio Player in Prayer Times (Regular, Fajr & Custom Audio, Free)",
+      },
+      detail: {
+        id: "Dua audio Adzan bawaan (Reguler & Subuh) plus Custom Audio Upload (.mp3/.ogg/.wav/.m4a), mode Senyap/Nada Lembut/Adzan, slider Volume, tombol Tes/Stop, 3 opsi pintar (Mute Saat Mic Aktif, Mute Fullscreen, Auto-Pause Media), serta Live Adhan Banner dengan sinkronisasi multi-monitor.",
+        en: "Two built-in Adhan tracks (Regular & Fajr) plus separate Custom Audio Upload (.mp3/.ogg/.wav/.m4a), Silent/Gentle Chime/Adhan modes, real-time Volume slider, Test/Stop controls, 3 smart audio options (Mute When Mic Active, Mute in Fullscreen, Auto-Pause Media), and a multi-monitor synced Live Adhan Banner in Dynamic Island.",
+      },
+    },
+    {
+      title: {
+        id: "Pengingat Kesehatan (Wellness Reminders: Stretch, Minum Air, 20-20-20) + Tab Notch",
+        en: "Wellness Reminders (Stretch, Drink Water & 20-20-20 Eye Rest) + Notch Tab",
+      },
+      detail: {
+        id: "Penjadwal nol-polling dengan target 8 gelas air harian, jeda otomatis saat fullscreen/game atau Pomodoro Focus, banner interaktif (hitung mundur SVG 20 detik, Snooze 10m), tab Wellness yang bisa diurutkan di Notch, dan preset interval + Live Preview di Settings.",
+        en: "Zero-polling scheduler with 8-glass daily hydration tracking, automatic pause during fullscreen/games or Pomodoro Focus, interactive Dynamic Island banners (live 20s SVG countdown, 10m Snooze), reorderable Wellness Notch tab, and interval presets + Live Preview in Settings.",
+      },
+    },
+    {
+      title: {
+        id: "Upgrade Pomodoro Timer di Dynamic Island (Siklus Lengkap, Auto-DND & Hemat RAM)",
+        en: "Upgraded Pomodoro Timer in Dynamic Island (Full Cycles, Auto-DND & Low CPU/RAM)",
+      },
+      detail: {
+        id: "Siklus penuh Focus → Short Break → Long Break (2–8 sesi) dengan persistensi & sync multi-monitor, pemilih fase, Skip Phase, Auto-next & Auto-DND (otomatis aktif/pulihkan Windows DND saat Focus), ring progres SVG, serta timer 1 detik nol-polling saat idle.",
+        en: "Full Focus → Short Break → Long Break cycles (2–8 sessions) with persistence and multi-monitor sync, phase switcher, Skip Phase, Auto-next & Auto-DND (toggles Windows DND cleanly during Focus), compact SVG progress ring, and a 1-second timer with zero idle polling.",
+      },
+    },
+    {
+      title: {
+        id: "Notifikasi OSD Caps Lock & Num Lock di Dynamic Island + Sembunyikan OSD OEM",
+        en: "Caps Lock & Num Lock OSD in Dynamic Island + Built-in OEM OSD Hiding",
+      },
+      detail: {
+        id: "Notifikasi instan status Caps Lock (⇪) & Num Lock (1) di Dynamic Island lengkap dengan toggle individual di Settings → Dynamic Island → Notifications & Alerts, serta penyembunyian otomatis popup OSD Lenovo/OEM (tpnumlkd.exe).",
+        en: "Instant Caps Lock (⇪) and Num Lock (1) status notifications in Dynamic Island with an individual toggle in Settings → Dynamic Island → Notifications & Alerts, plus automatic suppression of Lenovo/OEM tpnumlkd.exe popups.",
+      },
+    },
+    {
+      title: {
+        id: "Context Menu Lengkap Aplikasi di Start / Launchpad, Dock, & Spotlight (Gratis)",
+        en: "Full App Context Menu in Start / Launchpad, Dock & Spotlight (Free)",
+      },
+      detail: {
+        id: "Menu klik kanan kaca bersama (Run as Administrator, Open File Location, Pin/Unpin, Copy Path, Uninstall) di Start, Compact & Fullscreen Launchpad, Spotlight (plus Ctrl+Shift+Enter), dan Dock lengkap dengan resolusi target .lnk di seluruh 11 bahasa.",
+        en: "Shared frosted-glass right-click menu (Run as Administrator, Open File Location, Pin/Unpin, Copy Path, Uninstall) across Start, Launchpad, Spotlight (plus Ctrl+Shift+Enter), and Dock with .lnk target resolution across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Auto-Fit Reserve Dock Space & Preset Jarak (Tight / Balanced / Roomy)",
+        en: "Auto-Fit Reserve Dock Space & Spacing Presets (Tight / Balanced / Roomy)",
+      },
+      detail: {
+        id: "Kalkulasi AppBar otomatis menyesuaikan ukuran aktual Dock pasca auto-shrink agar layar laptop kecil tidak kehilangan ruang berlebih, ditambah pemilih Reserve Space Fit (Tight/Balanced/Roomy) di Settings → Dock → Behavior.",
+        en: "AppBar screen-space reservation now automatically fits the Dock's actual post-shrink size so smaller laptops don't lose excess workspace, plus a Reserve Space Fit selector (Tight / Balanced / Roomy) in Settings → Dock → Behavior.",
+      },
+    },
+    {
+      title: {
+        id: "Fokus Langsung ke Jendela Terakhir Aktif (MRU) & Cycle Stabil Multi-Jendela",
+        en: "Direct Focus to Last Active Window (MRU) & Stable Multi-Window Cycling",
+      },
+      detail: {
+        id: "Klik pertama ikon aplikasi multi-jendela di Dock langsung memulihkan jendela terakhir aktif (MRU), klik berikutnya melakukan cycle stabil ke seluruh jendela, dengan opsi Multi-Window App Click (Last Active / Previews) di Settings → Dock.",
+        en: "Tracks OS foreground order (MRU) so the first Dock click restores the most recently active window and subsequent clicks deterministically cycle all windows, configurable via Multi-Window App Click (Last Active / Previews) in Settings → Dock.",
+      },
+    },
+    {
+      title: {
+        id: "Sub-View Khusus Displays di Control Center untuk Multi-Monitor (3+ Layar)",
+        en: "Dedicated Displays Sub-View in Control Center for Multi-Monitor (3+ Displays)",
+      },
+      detail: {
+        id: "Menjaga kartu Display tetap ringkas (maks. 2 monitor) dengan tombol Show {count} more › saat 3+ layar terhubung yang membuka sub-view ‹ Display berisi seluruh slider kecerahan monitor.",
+        en: "Keeps the main Control Center Display card compact (max 2 monitors) with a Show {count} more › button when 3+ displays are connected, opening a dedicated ‹ Display sub-view with all brightness sliders.",
+      },
+    },
+    {
+      title: {
+        id: "Tab Sidebar Khusus Displays / Multi-Monitor di Wizzly Settings",
+        en: "Dedicated Displays / Multi-Monitor Sidebar Tab in Wizzly Settings",
+      },
+      detail: {
+        id: "Memusatkan kontrol Target Display (Primary / Follow Cursor / Pilih Layar) ke tab sidebar baru Displays / Multi-Monitor lengkap dengan pintasan 1-klik dari tab Dock dan Notch di seluruh 11 bahasa.",
+        en: "Centralized Target Display controls (Primary / Follow Cursor / Choose Display) into a new Displays / Multi-Monitor sidebar tab with 1-click shortcuts from Dock and Notch tabs across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Slider Kecepatan Animasi Hide & Hover Notch (150–700 ms)",
+        en: "Notch Hide & Hover Animation Speed Sliders (150–700 ms)",
+      },
+      detail: {
+        id: "Menambahkan slider Kecepatan Animasi Hide (default 380 ms) dan Kecepatan Animasi Hover (default 400 ms) di Settings → Dynamic Island → General di seluruh 11 bahasa.",
+        en: "Added Hide Animation Speed (150–700 ms, default 380 ms) and Hover Animation Speed (150–700 ms, default 400 ms) sliders under Settings → Dynamic Island → General across all 11 languages.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Optimasi Besar Performa, RAM, CPU, & GPU Idle (Backend, WebView2, CSS Split & Aset)",
+        en: "Major Performance, RAM, CPU & Idle GPU Optimizations (Backend, WebView2, CSS Split & Assets)",
+      },
+      detail: {
+        id: "Genie Effect & watcher OS kini murni event-driven, WebView2 TrySuspend/Resume aktif untuk Spotlight & Launchpad tersembunyi, pemecahan CSS global per jendela (−99,4%, 181,9 KB → 1,09 KB), kompresi aset −1,71 MB, cache Direct2D, dan auto-pause Desktop Vinyl 30fps saat tertutup jendela.",
+        en: "Made Genie Effect and OS watchers purely event-driven, enabled WebView2 TrySuspend/Resume for hidden Spotlight & Launchpad, split global CSS per window (−99.4%, 181.9 KB → 1.09 KB), trimmed 1.71 MB of assets, cached Direct2D resources, and auto-paused 30fps Desktop Vinyl when covered.",
+      },
+    },
+    {
+      title: {
+        id: "Pemilih Lokasi Prayer & Weather Lebih Akurat (Autocomplete, Geocoding & Sync 1-Klik)",
+        en: "More Accurate Prayer & Weather Location Picker (Autocomplete, Geocoding & 1-Click Sync)",
+      },
+      detail: {
+        id: "70+ preset kota Indonesia & global + alias populer (jogja, sby, bdg, tangsel, dll.), tempel koordinat/link Google Maps, dual geocoding (Open-Meteo + OSM Nominatim), Auto-Detect bertingkat, riwayat lokasi, dan sinkronisasi 1-klik dua arah Weather ↔ Prayer.",
+        en: "70+ Indonesian & global city presets + popular aliases, coordinate & Google Maps link parsing, dual geocoding (Open-Meteo + OSM Nominatim), multi-tier Auto-Detect, recent locations, and two-way 1-click Sync between Weather and Prayer across all 11 languages.",
+      },
+    },
+    {
+      title: {
+        id: "Penyatuan & Peningkatan Mesin Pencarian Cerdas Start / Launchpad & Spotlight",
+        en: "Unified & Smarter App Search Across Start / Launchpad & Spotlight",
+      },
+      detail: {
+        id: "Fuzzy subsequence berbobot kedekatan, pencocokan akronim (vsc → Visual Studio Code, tm → Task Manager), kueri multi-kata, alias executable (cmd, wt, calc, taskmgr), serta navigasi keyboard ↑ / ↓ / Enter & Ctrl+Shift+Enter.",
+        en: "Unified scoring with proximity-weighted fuzzy subsequence matching, acronym matching (vsc → Visual Studio Code, tm → Task Manager), multi-word queries, executable aliases (cmd, wt, calc, taskmgr), and full keyboard navigation including Ctrl+Shift+Enter.",
+      },
+    },
+    {
+      title: {
+        id: "Munculkan Dock Otomatis Saat Tombol Start / Windows Ditekan (Fullscreen & Auto-Hide)",
+        en: "Auto-Reveal Dock When Pressing the Start / Windows Key (Fullscreen & Auto-Hide)",
+      },
+      detail: {
+        id: "Menekan tombol Start / Windows kini otomatis memunculkan Dock di atas jendela fullscreen maupun mode auto-hide tanpa mencuri fokus Start Menu, lengkap dengan masa tenggang Windows Search & penahanan hover.",
+        en: "Pressing the Start / Windows key automatically surfaces the Dock above fullscreen apps or while hidden without stealing Start Menu focus, with a Windows Search grace period and cursor hover retention.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Disk Write Tinggi WpnUserService (svchost.exe / wpndatabase.db-wal) Saat Idle",
+        en: "High WpnUserService (svchost.exe / wpndatabase.db-wal) Disk Writes While Active",
+      },
+      detail: {
+        id: "Mengganti polling notifikasi 2,4 detik menjadi watcher direktori event-driven, cache single-flight, backoff adaptif, dan query DND ringan — memangkas panggilan ke WpnUserService hingga >99% saat idle.",
+        en: "Replaced continuous 2.4s notification polling with an event-driven directory watcher, single-flight caching, adaptive backoff, and lightweight DND queries — cutting WpnUserService calls by >99% at idle.",
+      },
+    },
+    {
+      title: {
+        id: "Slider OSD Volume & Brightness Interaktif + Anti-Ganggu Hover Auto-Expand Notch",
+        en: "Interactive Volume & Brightness OSD Sliders + Notch Hover Auto-Expand Protection",
+      },
+      detail: {
+        id: "Menahan hover auto-expand saat Live Adhan Banner, OSD, atau banner interaktif tampil, sekaligus membuat bar OSD Volume & Brightness di Notch dapat diklik/geser langsung, scroll ±5%, dan klik ikon speaker untuk Mute/Unmute.",
+        en: "Suppressed hover auto-expand while Live Adhan, OSD, or interactive banners are showing, and made Notch Volume & Brightness OSD bars interactive sliders (drag, ±5% scroll wheel on Brightness, click speaker to Mute/Unmute).",
+      },
+    },
+    {
+      title: {
+        id: "Notifikasi Mute Mic di Notch & Penyembunyian OSD Hardware ThinkPad/OEM (tposd.exe)",
+        en: "Missing Mic Mute Notification & ThinkPad/OEM Hardware OSD (tposd.exe) Still Showing",
+      },
+      detail: {
+        id: "Memperluas deteksi mute mikrofon WASAPI ke semua perangkat input (internal, Bluetooth, USB) + mute hardware ThinkPad, serta menyembunyikan otomatis OSD OEM (tposd.exe, osdui.exe, asusosd.exe, dellosd.exe) saat Notch OSD aktif.",
+        en: "Expanded WASAPI mic mute detection across all active input devices (built-in, Bluetooth, USB) plus ThinkPad hardware mute, and auto-hides OEM hardware OSDs (tposd.exe, osdui.exe, asusosd.exe, dellosd.exe) while Notch OSD is enabled.",
+      },
+    },
+    {
+      title: {
+        id: "Angka Badge Notifikasi Bocor / Duplikat Antara Aplikasi Desktop & Web PWA",
+        en: "Notification Badge Counts Leaking Between Desktop Apps & Web PWAs",
+      },
+      detail: {
+        id: "Pencocokan notifikasi berbasis isolasi identitas & tiered best-match antara PWA, profil browser, aplikasi UWP/Store, dan Win32 agar tiap notifikasi (mis. WhatsApp Desktop vs Web) hanya tampil di 1 ikon Dock terbaik.",
+        en: "Added identity-isolated tiered notification matching across PWAs, browser profiles, UWP/Store, and Win32 apps so badges (e.g., WhatsApp Desktop vs WhatsApp Web) strictly appear on a single best-matching Dock icon.",
+      },
+    },
+    {
+      title: {
+        id: "Photo Mechanic Nge-blink / Panel Putih Polos & Deteksi Palsu Fullscreen CorelDRAW",
+        en: "Photo Mechanic Flickering/Blank Panels & CorelDRAW False Borderless Fullscreen",
+      },
+      detail: {
+        id: "Mengecualikan Photo Mechanic dari suntikan PrintWindow & WS_EX_LAYERED Genie, serta mengecualikan CorelDRAW dari deteksi palsu borderless fullscreen sambil tetap mendukung mode F9 Full-Screen Preview.",
+        en: "Excluded Photo Mechanic from PrintWindow and WS_EX_LAYERED Genie injections with clean child redraws, and excluded CorelDRAW from false borderless fullscreen detection while keeping F9 Full-Screen Preview working properly.",
+      },
+    },
+    {
+      title: {
+        id: "Ikon Kecil Berbingkai 1px di Dalam Squircle & Duplikasi Shortcut Start Menu",
+        en: "Small App Icons Showing 1px Outer Box Inside Squircles & Duplicate Start Shortcuts",
+      },
+      detail: {
+        id: "Otomatis mendeteksi dan membuang bingkai 1–2px Windows Shell pada ikon kecil lawas, mempertahankan indeks ikon .lnk (OneDrive/Office), serta menyempurnakan deduplikasi Start Menu (mis. Magnifier/Magnify).",
+        en: "Automatically strips hollow 1–2px Windows Shell frames from legacy small icons (including cached icons), preserves .lnk icon indexes (OneDrive/Office), and improves Start Menu deduplication (e.g., Magnifier/Magnify).",
+      },
+    },
+    {
+      title: {
+        id: "Posisi Popover Control Center, Wi-Fi, Sound & Pemotongan di Multi-Monitor (3+ Layar)",
+        en: "Control Center, Wi-Fi & Sound Popover Shifting and Top Clipping on 3+ Monitors",
+      },
+      detail: {
+        id: "Menjangkarkan popover akurat di atas cluster Control Center/Wi-Fi/Sound saat indikator RAM/CPU atau Speed aktif, serta menaikkan tinggi permukaan Dock (540 → 620 px) dengan scroll aman viewport.",
+        en: "Anchored popovers accurately above the Control Center / Wi-Fi / Sound cluster when RAM/CPU or Speed indicators are enabled, and raised Dock surface height (540 → 620 px) with viewport-safe scrolling.",
+      },
+    },
+    {
+      title: {
+        id: "Kontras Tema Glass Desktop Calendar Widget & Deadlock WebView2 Event Editor",
+        en: "Desktop Calendar Widget Glass Theme Contrast & Event Editor WebView2 Deadlock",
+      },
+      detail: {
+        id: "Tema Glass kini membaca luminansi wallpaper secara live untuk beralih otomatis antara Light Frosted & Smoked Dark Glass, serta merombak jendela Event Editor menjadi WebView2 reusable non-blocking.",
+        en: "Samples live wallpaper luminance under the widget so Glass automatically switches between Light Frosted and Smoked Dark Glass, and rebuilt the Event Editor as a reusable non-blocking WebView2 window.",
+      },
+    },
+    {
+      title: {
+        id: "Tab Clip Notch Gagal Copy Setelah Lama Aktif & Tab Wellness Tetap Muncul Saat Nonaktif",
+        en: "Dynamic Island Clip Tab Copy Failure After Long Uptime & Wellness Tab Visibility",
+      },
+      detail: {
+        id: "Memperbaiki kontrak handle OpenClipboard Win32 dengan retry & pemulihan pasca sleep (Copied ✓ hanya tampil jika sukses), serta otomatis menyembunyikan tab Wellness saat dimatikan.",
+        en: "Fixed the Win32 OpenClipboard owner contract with serialized retries and post-sleep self-healing (Copied ✓ only shows on real success), and properly hides the Wellness tab when disabled.",
+      },
+    },
+    {
+      title: {
+        id: "Kalkulator Spotlight: Desimal Koma Indonesia & Prioritas Pangkat Negatif (-2^2)",
+        en: "Spotlight Calculator: Indonesian Comma Decimals & Negative Exponent Precedence (-2^2)",
+      },
+      detail: {
+        id: "Menulis ulang evaluator kalkulator agar mengenali format Indonesia/Eropa (2,5*5 = 12,5; 1.000,5*2 = 2.001), format US, operator Unicode (×, ÷, −), serta prioritas minus unary vs pangkat (-2^2 = -4, 2^3^2 = 512).",
+        en: "Rewrote the calculator evaluator for Indonesian/European (2,5*5 = 12,5; 1.000,5*2 = 2.001) and US number formats plus Unicode operators (×, ÷, −), and fixed unary minus vs exponent precedence (-2^2 = -4, 2^3^2 = 512).",
+      },
+    },
+    {
+      title: {
+        id: "Duplikasi Ikon & Tombol Quit Quick Tray, Kaca Compact Launchpad, & Kebocoran HWND",
+        en: "Quick Tray Duplicates & Quit Button, Compact Launchpad Glass & Hidden HWND Leaks",
+      },
+      detail: {
+        id: "Menyempurnakan deduplikasi Quick Tray (mis. SteelSeries Sonar) & penutupan proses WM_CLOSE yang andal, memulihkan material kaca Compact Launchpad pasca CSS split, serta membersihkan kebocoran hidden HWND & destroy Native Notch.",
+        en: "Improved Quick Tray deduplication (e.g., SteelSeries Sonar) and reliable WM_CLOSE quitting, restored Compact Launchpad glass materials after the CSS split, and fixed orphaned hidden HWND leaks & Native Notch destroy safety.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V016: ReleaseNotes = {
   version: "0.1.6",
@@ -1211,12 +1486,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.6",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.6",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.7",
+      en: "v0.1.2 Withdrawn — Please Update to v0.1.7",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.6 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.6 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.7 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.7 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -1527,6 +1802,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V017,
   RELEASE_NOTES_V016,
   RELEASE_NOTES_V015,
   RELEASE_NOTES_V014,
@@ -1856,6 +2132,13 @@ export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
     title: {
       id: "Posisi Dock Kiri/Bawah/Kanan, Speed Internet & Kecerahan Multi-Monitor",
       en: "Left/Bottom/Right Dock, Internet Speed Pill & Multi-Monitor Brightness",
+    },
+  },
+  {
+    done: true,
+    title: {
+      id: "Kalender Terpadu v2, Pemutar Audio Adzan, Wellness & Optimasi RAM/CPU",
+      en: "Unified Calendar v2, Adhan Audio Player, Wellness & RAM/CPU Optimizations",
     },
   },
   {
