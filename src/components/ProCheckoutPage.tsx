@@ -11,6 +11,7 @@ import {
   Clock,
   Copy,
   CreditCard,
+  Download,
   ExternalLink,
   FolderKanban,
   KeyRound,
@@ -20,6 +21,7 @@ import {
   Monitor,
   PanelTop,
   RefreshCw,
+  Search,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
@@ -87,6 +89,58 @@ interface OrderStatusData {
   redirectUrl: string | null;
   snapToken: string | null;
   isSandbox: boolean;
+}
+
+interface RecoveredLicenseData {
+  orderId: string;
+  email: string;
+  status: OrderStatus;
+  amountIdr: number;
+  currency: string;
+  paymentType: string | null;
+  paidAt: number | null;
+  licenseKey: string | null;
+  licenseStatus: string | null;
+  devicesUsed: number;
+  maxDevices: number;
+  redirectUrl: string | null;
+}
+
+function downloadLicenseBackupFile(params: {
+  licenseKey: string;
+  orderId: string;
+  email: string;
+  amountIdr: number;
+}) {
+  const lines = [
+    "========================================",
+    "       WIZZLY PRO LIFETIME LICENSE      ",
+    "========================================",
+    "",
+    `License Key : ${params.licenseKey}`,
+    `Order ID    : ${params.orderId}`,
+    `Email       : ${params.email}`,
+    `Amount Paid : Rp ${params.amountIdr.toLocaleString("id-ID")}`,
+    `Quota       : Up to 2 Windows PCs (Lifetime)`,
+    "",
+    "How to Activate / Cara Aktivasi:",
+    "1. Open Wizzly on Windows.",
+    "2. Go to Settings -> Wizzly Pro.",
+    "3. Paste the License Key into 'Redeem License Key' and click Redeem Key.",
+    "",
+    "Need to look up your key again later?",
+    "Visit https://wizzly.web.id/pro/ -> Find My License (Email + Order ID).",
+    "",
+  ];
+  const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `wizzly-pro-license-${params.orderId}.txt`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 const DEFAULT_PRICE_IDR = 39_000;
@@ -248,6 +302,14 @@ export function ProCheckoutPage() {
 
   const [resendingEmail, setResendingEmail] = useState(false);
   const [resendNotice, setResendNotice] = useState<string | null>(null);
+
+  const [cardMode, setCardMode] = useState<"buy" | "recover">("buy");
+  const [recoverEmail, setRecoverEmail] = useState("");
+  const [recoverOrderId, setRecoverOrderId] = useState("");
+  const [recovering, setRecovering] = useState(false);
+  const [recoverError, setRecoverError] = useState<string | null>(null);
+  const [recoveredData, setRecoveredData] = useState<RecoveredLicenseData | null>(null);
+  const [copiedRecoveredKey, setCopiedRecoveredKey] = useState(false);
 
   const pollTimerRef = useRef<number | null>(null);
   const pollCountRef = useRef(0);
@@ -572,6 +634,74 @@ export function ProCheckoutPage() {
     }
   };
 
+  const handleCopyRecoveredKey = async () => {
+    if (!recoveredData?.licenseKey) return;
+    try {
+      await navigator.clipboard.writeText(recoveredData.licenseKey);
+      setCopiedRecoveredKey(true);
+      window.setTimeout(() => setCopiedRecoveredKey(false), 2200);
+    } catch {
+      // ignore
+    }
+  };
+
+  const handleRecoverSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setRecoverError(null);
+    setRecoveredData(null);
+
+    const cleanEmail = recoverEmail.trim().toLowerCase();
+    const cleanOrderId = recoverOrderId.trim().toUpperCase().replace(/\s+/g, "");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setRecoverError(
+        isId
+          ? "Masukkan alamat email yang kamu gunakan saat pembelian."
+          : "Please enter the email address you used during purchase."
+      );
+      return;
+    }
+    if (!/^WIZZ-[A-Z0-9-]{6,32}$/.test(cleanOrderId)) {
+      setRecoverError(
+        isId
+          ? "Masukkan Order ID yang valid (contoh: WIZZ-20261213-XXXXXX dari bukti bayar Midtrans)."
+          : "Please enter a valid Order ID (e.g. WIZZ-20261213-XXXXXX from your Midtrans receipt)."
+      );
+      return;
+    }
+
+    setRecovering(true);
+    try {
+      const res = await fetch("/api/license/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: cleanEmail, orderId: cleanOrderId }),
+      });
+      const data = (await res.json().catch(() => null)) as
+        | (RecoveredLicenseData & { ok?: boolean; message?: string })
+        | null;
+
+      if (!res.ok || !data?.ok) {
+        setRecoverError(
+          data?.message ||
+            (isId
+              ? "Order ID dan email tidak ditemukan atau tidak cocok."
+              : "Order ID and email do not match any purchase.")
+        );
+        return;
+      }
+
+      setRecoveredData(data);
+    } catch {
+      setRecoverError(
+        isId
+          ? "Gagal menghubungi server Wizzly. Periksa koneksi internet kamu."
+          : "Could not reach Wizzly server. Please check your internet connection."
+      );
+    } finally {
+      setRecovering(false);
+    }
+  };
+
   const handleResendEmail = async () => {
     if (!activeSession) return;
     setResendingEmail(true);
@@ -725,7 +855,237 @@ export function ProCheckoutPage() {
           {/* Left column: Checkout / Order Status Card */}
           <div className="lg:col-span-6 lg:order-2">
             <section className="surface-card rounded-3xl p-6 sm:p-7">
-              {!activeSession || !orderStatus ? (
+              {(!activeSession || !orderStatus) && (
+                <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
+                  <button
+                    type="button"
+                    onClick={() => setCardMode("buy")}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      cardMode === "buy"
+                        ? "bg-[#2878FF] text-white shadow-sm"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <CreditCard className="h-3.5 w-3.5" />
+                    {isId ? "Beli Wizzly Pro" : "Buy Wizzly Pro"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCardMode("recover")}
+                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                      cardMode === "recover"
+                        ? "bg-[#2878FF] text-white shadow-sm"
+                        : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    <Search className="h-3.5 w-3.5" />
+                    {isId ? "Cek / Pulihkan Key" : "Find My License"}
+                  </button>
+                </div>
+              )}
+
+              {(!activeSession || !orderStatus) && cardMode === "recover" ? (
+                <div>
+                  <div className="border-b border-[var(--border-hairline)] pb-4">
+                    <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                      {isId ? "Cek / Pulihkan License Key" : "Find or Recover Your License Key"}
+                    </h2>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      {isId
+                        ? "Sudah pernah beli Wizzly Pro? Masukkan email dan Order ID dari bukti pembayaran Midtrans untuk menampilkan kode lisensi dan sisa slot PC kamu."
+                        : "Already purchased Wizzly Pro? Enter your purchase email and Order ID from your Midtrans receipt to view your license key and active device slots."}
+                    </p>
+                  </div>
+
+                  <form onSubmit={handleRecoverSubmit} className="mt-4 space-y-3.5">
+                    <div>
+                      <label
+                        htmlFor="recover-email"
+                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                      >
+                        {isId ? "Email Pembelian" : "Purchase Email"}
+                      </label>
+                      <input
+                        id="recover-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={recoverEmail}
+                        onChange={(e) => setRecoverEmail(e.target.value)}
+                        placeholder="nama@email.com"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                      />
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="recover-order-id"
+                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                      >
+                        Order ID Midtrans
+                      </label>
+                      <input
+                        id="recover-order-id"
+                        type="text"
+                        required
+                        value={recoverOrderId}
+                        onChange={(e) => setRecoverOrderId(e.target.value.toUpperCase())}
+                        placeholder="WIZZ-20261213-XXXXXX"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm uppercase text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                      />
+                      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                        {isId
+                          ? "Order ID tertera di bukti bayar Midtrans (format WIZZ-YYYYMMDD-XXXXXX)."
+                          : "Find your Order ID on your Midtrans payment receipt (format WIZZ-YYYYMMDD-XXXXXX)."}
+                      </p>
+                    </div>
+
+                    {recoverError && (
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{recoverError}</span>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={recovering}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.28)] transition hover:bg-[#1E68E6] disabled:opacity-55"
+                    >
+                      {recovering ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {isId ? "Mencari Pesanan…" : "Looking Up Order…"}
+                        </>
+                      ) : (
+                        <>
+                          <KeyRound className="h-4 w-4" />
+                          {isId ? "Tampilkan License Key" : "Find My License Key"}
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  {recoveredData && (
+                    <div className="mt-5 border-t border-[var(--border-hairline)] pt-5">
+                      {recoveredData.status === "paid" && recoveredData.licenseKey ? (
+                        <>
+                          <div className="rounded-2xl border border-[#2878FF]/35 bg-[#2878FF]/8 p-4 dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/10">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:text-[#31C8FF]">
+                                <KeyRound className="h-3.5 w-3.5" />
+                                Wizzly Pro License Key
+                              </span>
+                              <span
+                                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                                  recoveredData.licenseStatus === "revoked"
+                                    ? "bg-rose-500/15 text-rose-500"
+                                    : "bg-[#159B68]/15 text-[#159B68] dark:text-[#38D996]"
+                                }`}
+                              >
+                                {recoveredData.licenseStatus === "revoked"
+                                  ? isId
+                                    ? "Dicabut"
+                                    : "Revoked"
+                                  : `${recoveredData.devicesUsed}/${recoveredData.maxDevices} PCs`}
+                              </span>
+                            </div>
+
+                            <code className="mt-2.5 block select-all break-all font-mono text-lg font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-xl">
+                              {recoveredData.licenseKey}
+                            </code>
+
+                            <div className="mt-3 flex flex-wrap gap-2">
+                              <button
+                                type="button"
+                                onClick={handleCopyRecoveredKey}
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                              >
+                                {copiedRecoveredKey ? (
+                                  <>
+                                    <Check className="h-3.5 w-3.5" />
+                                    {isId ? "Tersalin!" : "Copied!"}
+                                  </>
+                                ) : (
+                                  <>
+                                    <Copy className="h-3.5 w-3.5" />
+                                    {isId ? "Salin Kode" : "Copy Key"}
+                                  </>
+                                )}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  downloadLicenseBackupFile({
+                                    licenseKey: recoveredData.licenseKey!,
+                                    orderId: recoveredData.orderId,
+                                    email: recoveredData.email,
+                                    amountIdr: recoveredData.amountIdr,
+                                  })
+                                }
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
+                              >
+                                <Download className="h-3.5 w-3.5" />
+                                {isId ? "Simpan .txt" : "Save .txt"}
+                              </button>
+                            </div>
+                          </div>
+
+                          <dl className="mt-3 space-y-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs">
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-[var(--text-secondary)]">Order ID</dt>
+                              <dd className="font-mono font-semibold text-[var(--text-primary)]">
+                                {recoveredData.orderId}
+                              </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-[var(--text-secondary)]">
+                                {isId ? "Perangkat Aktif" : "Active Devices"}
+                              </dt>
+                              <dd className="font-mono font-semibold text-[var(--text-primary)]">
+                                {recoveredData.devicesUsed} / {recoveredData.maxDevices} PCs
+                              </dd>
+                            </div>
+                            <div className="flex items-center justify-between gap-2">
+                              <dt className="text-[var(--text-secondary)]">
+                                {isId ? "Metode" : "Method"}
+                              </dt>
+                              <dd className="font-medium text-[var(--text-primary)]">
+                                {formatPaymentType(recoveredData.paymentType, isId)}
+                              </dd>
+                            </div>
+                          </dl>
+                        </>
+                      ) : recoveredData.status === "pending" ? (
+                        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-300">
+                          <div className="font-semibold">
+                            {isId
+                              ? `Pesanan ${recoveredData.orderId} masih menunggu pembayaran.`
+                              : `Order ${recoveredData.orderId} is still pending payment.`}
+                          </div>
+                          {recoveredData.redirectUrl && (
+                            <a
+                              href={recoveredData.redirectUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="mt-2 inline-flex items-center gap-1 font-semibold underline"
+                            >
+                              {isId ? "Lanjutkan pembayaran di Midtrans" : "Continue payment in Midtrans"}
+                              <ExternalLink className="h-3 w-3" />
+                            </a>
+                          )}
+                        </div>
+                      ) : (
+                        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-600 dark:text-rose-300">
+                          {isId
+                            ? `Pesanan ${recoveredData.orderId} berstatus "${recoveredData.status}" dan tidak memiliki lisensi aktif.`
+                            : `Order ${recoveredData.orderId} has status "${recoveredData.status}" and no active license.`}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ) : !activeSession || !orderStatus ? (
                 <>
                   <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                     <div>
@@ -936,23 +1296,41 @@ export function ProCheckoutPage() {
                       <code className="select-all break-all font-mono text-lg font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-xl">
                         {orderStatus.licenseKey}
                       </code>
-                      <button
-                        type="button"
-                        onClick={handleCopyLicense}
-                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
-                      >
-                        {copiedKey ? (
-                          <>
-                            <Check className="h-3.5 w-3.5" />
-                            {isId ? "Tersalin!" : "Copied!"}
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="h-3.5 w-3.5" />
-                            {isId ? "Salin Kode" : "Copy Key"}
-                          </>
-                        )}
-                      </button>
+                      <div className="flex shrink-0 items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={handleCopyLicense}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                        >
+                          {copiedKey ? (
+                            <>
+                              <Check className="h-3.5 w-3.5" />
+                              {isId ? "Tersalin!" : "Copied!"}
+                            </>
+                          ) : (
+                            <>
+                              <Copy className="h-3.5 w-3.5" />
+                              {isId ? "Salin Kode" : "Copy Key"}
+                            </>
+                          )}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            downloadLicenseBackupFile({
+                              licenseKey: orderStatus.licenseKey!,
+                              orderId: orderStatus.orderId,
+                              email: orderStatus.email,
+                              amountIdr: orderStatus.amountIdr,
+                            })
+                          }
+                          title={isId ? "Unduh cadangan .txt" : "Download .txt backup"}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
+                        >
+                          <Download className="h-3.5 w-3.5" />
+                          <span>.txt</span>
+                        </button>
+                      </div>
                     </div>
                   </div>
 

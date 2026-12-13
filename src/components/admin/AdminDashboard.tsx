@@ -11,6 +11,7 @@ import {
   Check,
   Copy,
   ExternalLink,
+  KeyRound,
   ListChecks,
   Loader2,
   Lock,
@@ -32,12 +33,20 @@ import {
 import { WizzlyIcon, WizzlyLogo } from "@/components/WizzlyBrand";
 import { BugReportManager } from "@/components/admin/BugReportManager";
 import { MilestoneEditor } from "@/components/admin/MilestoneEditor";
+import { ProLicenseManager } from "@/components/admin/ProLicenseManager";
 import { ProPricingManager } from "@/components/admin/ProPricingManager";
 import { ProSurveyManager } from "@/components/admin/ProSurveyManager";
 import { RoadmapManager } from "@/components/admin/RoadmapManager";
 import { SupporterManager } from "@/components/admin/SupporterManager";
 
-type AdminTab = "bugs" | "survey" | "pro-pricing" | "milestone" | "supporters" | "roadmap";
+type AdminTab =
+  | "bugs"
+  | "survey"
+  | "pro-pricing"
+  | "pro-licenses"
+  | "milestone"
+  | "supporters"
+  | "roadmap";
 
 export function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -513,6 +522,11 @@ export function AdminDashboard() {
                 label: "Pro & Promo",
                 icon: Tag,
               },
+              {
+                id: "pro-licenses",
+                label: "Lisensi Pro",
+                icon: KeyRound,
+              },
               { id: "milestone", label: "Milestone Dukungan", icon: ShieldCheck },
               {
                 id: "supporters",
@@ -562,6 +576,7 @@ export function AdminDashboard() {
             />
           )}
           {activeTab === "pro-pricing" && <ProPricingManager />}
+          {activeTab === "pro-licenses" && <ProLicenseManager />}
           {activeTab === "milestone" && (
             <MilestoneEditor
               settings={settings}
