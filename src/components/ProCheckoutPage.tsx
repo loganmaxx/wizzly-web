@@ -134,22 +134,47 @@ function formatIdr(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
 }
 
+let cachedSnapLoadPromise: Promise<boolean> | null = null;
+let cachedSnapScriptSrc: string | null = null;
+
 function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<boolean> {
   if (typeof window === "undefined") return Promise.resolve(false);
   if (window.snap?.pay) return Promise.resolve(true);
 
-  return new Promise((resolve) => {
+  if (cachedSnapLoadPromise && cachedSnapScriptSrc === snapJsUrl) {
+    return cachedSnapLoadPromise;
+  }
+
+  cachedSnapScriptSrc = snapJsUrl;
+  cachedSnapLoadPromise = new Promise<boolean>((resolve) => {
+    let settled = false;
+    const finish = (ok: boolean) => {
+      if (settled) return;
+      settled = true;
+      window.clearTimeout(timer);
+      if (!ok) {
+        cachedSnapLoadPromise = null;
+      }
+      resolve(ok);
+    };
+
+    const timer = window.setTimeout(() => finish(Boolean(window.snap?.pay)), 6000);
+
     const existing = document.querySelector<HTMLScriptElement>(
       `script[data-wizzly-midtrans-snap="true"]`
     );
     if (existing) {
-      if (window.snap?.pay) {
-        resolve(true);
+      if (existing.dataset.loaded === "true") {
+        finish(Boolean(window.snap?.pay));
         return;
       }
-      existing.addEventListener("load", () => resolve(Boolean(window.snap?.pay)), { once: true });
-      existing.addEventListener("error", () => resolve(false), { once: true });
-      return;
+      if (existing.dataset.loaded === "error") {
+        existing.remove();
+      } else {
+        existing.addEventListener("load", () => finish(Boolean(window.snap?.pay)), { once: true });
+        existing.addEventListener("error", () => finish(false), { once: true });
+        return;
+      }
     }
 
     const script = document.createElement("script");
@@ -157,10 +182,18 @@ function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<boolean> 
     script.async = true;
     script.dataset.clientKey = clientKey;
     script.dataset.wizzlyMidtransSnap = "true";
-    script.onload = () => resolve(Boolean(window.snap?.pay));
-    script.onerror = () => resolve(false);
+    script.onload = () => {
+      script.dataset.loaded = "true";
+      finish(Boolean(window.snap?.pay));
+    };
+    script.onerror = () => {
+      script.dataset.loaded = "error";
+      finish(false);
+    };
     document.head.appendChild(script);
   });
+
+  return cachedSnapLoadPromise;
 }
 
 function formatPaymentType(raw: string | null, isId: boolean): string {
@@ -210,6 +243,7 @@ export function ProCheckoutPage() {
   const [savedLastOrder, setSavedLastOrder] = useState<StoredOrderSession | null>(null);
   const [orderStatus, setOrderStatus] = useState<OrderStatusData | null>(null);
   const [checkingStatus, setCheckingStatus] = useState(false);
+  const [openingSnap, setOpeningSnap] = useState(false);
   const [copiedKey, setCopiedKey] = useState(false);
 
   const [resendingEmail, setResendingEmail] = useState(false);
@@ -328,6 +362,13 @@ export function ProCheckoutPage() {
             snapJsUrl: data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js",
             emailConfigured: Boolean(data.emailConfigured),
           });
+          // Preload Midtrans Snap.js early so popup opens instantly when user clicks Pay / Continue
+          if (data.clientKey && (data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js")) {
+            void loadSnapScript(
+              data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js",
+              data.clientKey
+            );
+          }
         }
       } catch {
         // Keep fallback UI defaults
@@ -371,34 +412,47 @@ export function ProCheckoutPage() {
       clientKey: string | null | undefined,
       snapJsUrl: string | null | undefined
     ) => {
-      if (snapToken && clientKey && snapJsUrl) {
-        const loaded = await loadSnapScript(snapJsUrl, clientKey);
-        if (loaded && window.snap?.pay) {
-          window.snap.pay(snapToken, {
-            onSuccess: () => {
-              startPollingOrder(session);
-            },
-            onPending: () => {
-              startPollingOrder(session);
-            },
-            onError: () => {
-              setErrorMsg(
-                isId
-                  ? "Pembayaran gagal diproses di Midtrans. Kamu bisa mencoba lagi."
-                  : "Payment failed in Midtrans. You can try again."
-              );
-              void fetchOrderStatus(session);
-            },
-            onClose: () => {
-              void fetchOrderStatus(session);
-            },
-          });
+      setOpeningSnap(true);
+      setErrorMsg(null);
+      try {
+        if (snapToken && clientKey && snapJsUrl) {
+          const loaded = await loadSnapScript(snapJsUrl, clientKey);
+          if (loaded && window.snap?.pay) {
+            window.snap.pay(snapToken, {
+              onSuccess: () => {
+                setOpeningSnap(false);
+                startPollingOrder(session);
+              },
+              onPending: () => {
+                setOpeningSnap(false);
+                startPollingOrder(session);
+              },
+              onError: () => {
+                setOpeningSnap(false);
+                setErrorMsg(
+                  isId
+                    ? "Pembayaran gagal diproses di Midtrans. Kamu bisa mencoba lagi."
+                    : "Payment failed in Midtrans. You can try again."
+                );
+                void fetchOrderStatus(session);
+              },
+              onClose: () => {
+                setOpeningSnap(false);
+                void fetchOrderStatus(session);
+              },
+            });
+            // Midtrans Snap renders an overlay iframe asynchronously; re-enable button shortly after
+            window.setTimeout(() => setOpeningSnap(false), 1800);
+            return;
+          }
+        }
+
+        if (redirectUrl) {
+          window.location.href = redirectUrl;
           return;
         }
-      }
-
-      if (redirectUrl) {
-        window.location.href = redirectUrl;
+      } finally {
+        window.setTimeout(() => setOpeningSnap(false), 2000);
       }
     },
     [fetchOrderStatus, isId, startPollingOrder]
@@ -1080,6 +1134,7 @@ export function ProCheckoutPage() {
                     {(orderStatus.snapToken || orderStatus.redirectUrl) && (
                       <button
                         type="button"
+                        disabled={openingSnap}
                         onClick={() =>
                           void openSnapOrRedirect(
                             activeSession,
@@ -1089,10 +1144,19 @@ export function ProCheckoutPage() {
                             config.snapJsUrl
                           )
                         }
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#1E68E6] disabled:cursor-wait disabled:opacity-65"
                       >
-                        <CreditCard className="h-4 w-4" />
-                        {isId ? "Lanjutkan Pembayaran" : "Continue Payment"}
+                        {openingSnap ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {isId ? "Membuka Midtrans…" : "Opening Midtrans…"}
+                          </>
+                        ) : (
+                          <>
+                            <CreditCard className="h-4 w-4" />
+                            {isId ? "Lanjutkan Pembayaran" : "Continue Payment"}
+                          </>
+                        )}
                       </button>
                     )}
                     <button
@@ -1107,6 +1171,22 @@ export function ProCheckoutPage() {
                       {isId ? "Cek Status Sekarang" : "Check Status Now"}
                     </button>
                   </div>
+
+                  {(orderStatus.redirectUrl ?? activeSession.redirectUrl) && (
+                    <div className="mt-3 text-center">
+                      <a
+                        href={orderStatus.redirectUrl ?? activeSession.redirectUrl ?? "#"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2878FF] hover:underline dark:text-[#31C8FF]"
+                      >
+                        {isId
+                          ? "Popup tidak muncul? Buka halaman pembayaran Midtrans"
+                          : "Popup didn't open? Open Midtrans payment page directly"}
+                        <ExternalLink className="h-3 w-3" />
+                      </a>
+                    </div>
+                  )}
 
                   <button
                     type="button"
