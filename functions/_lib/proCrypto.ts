@@ -19,6 +19,23 @@ export interface ProApiEnv {
   WIZZLY_PRO_PRIVATE_KEY_B64: string;
   /** Admin bearer token for POST /api/admin/create-key */
   WIZZLY_ADMIN_SECRET?: string;
+  /** Midtrans Server Key (Sandbox: SB-Mid-server-..., Production: Mid-server-...) */
+  MIDTRANS_SERVER_KEY?: string;
+  /** Midtrans Client Key (Sandbox: SB-Mid-client-..., Production: Mid-client-...) */
+  MIDTRANS_CLIENT_KEY?: string;
+  /** Set to "true" to use Midtrans Production API (ignored if server key starts with SB-Mid-) */
+  MIDTRANS_IS_PRODUCTION?: string;
+  /** Override Wizzly Pro IDR checkout price (default: 39000) */
+  PRO_PRICE_IDR?: string;
+  /** Public website base URL used in Snap callbacks (default: https://wizzly.web.id) */
+  PRO_SITE_URL?: string;
+  /** Optional Resend API key for automatic license delivery emails */
+  RESEND_API_KEY?: string;
+  /** Optional Resend sender header, e.g. "Wizzly Pro <license@wizzly.web.id>" */
+  RESEND_FROM_EMAIL?: string;
+  /** Optional Supabase overrides for verifying /admin JWTs against public.wizzly_admins */
+  SUPABASE_URL?: string;
+  SUPABASE_PUBLISHABLE_KEY?: string;
 }
 
 export interface PagesContext {
@@ -181,7 +198,7 @@ export function constantTimeEqual(a: string, b: string): boolean {
 
 export const CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
 };
 
@@ -226,5 +243,64 @@ export async function readJsonBody<T = Record<string, unknown>>(
     return (await req.json()) as T;
   } catch {
     return null;
+  }
+}
+
+const DEFAULT_SUPABASE_URL = "https://bimhoedwfukbsovesolt.supabase.co";
+const DEFAULT_SUPABASE_PUBLISHABLE_KEY = "sb_publishable_dNytcduRosYOqohjKTFigg_kRiuP--L";
+
+/**
+ * Verifies admin authorization via either:
+ *  1) Static Bearer token matching `WIZZLY_ADMIN_SECRET` (for CLI/scripts), OR
+ *  2) Logged-in Supabase Admin JWT verified against Supabase Auth + `public.wizzly_admins`
+ *     (for seamless `/admin` dashboard integration without pasting secrets in the browser).
+ */
+export async function verifyAdminRequest(
+  request: Request,
+  env: Partial<ProApiEnv>
+): Promise<boolean> {
+  const auth = request.headers.get("Authorization") ?? "";
+  const prefix = "Bearer ";
+  const provided = auth.startsWith(prefix) ? auth.slice(prefix.length).trim() : "";
+  if (!provided) return false;
+
+  if (env.WIZZLY_ADMIN_SECRET && constantTimeEqual(provided, env.WIZZLY_ADMIN_SECRET.trim())) {
+    return true;
+  }
+
+  // Fallback: verify Supabase user JWT and check membership in public.wizzly_admins
+  const supabaseUrl = (env.SUPABASE_URL ?? DEFAULT_SUPABASE_URL).trim().replace(/\/+$/, "");
+  const supabaseKey = (env.SUPABASE_PUBLISHABLE_KEY ?? DEFAULT_SUPABASE_PUBLISHABLE_KEY).trim();
+  if (!supabaseUrl || !supabaseKey) return false;
+
+  try {
+    const userRes = await fetch(`${supabaseUrl}/auth/v1/user`, {
+      method: "GET",
+      headers: {
+        Authorization: `Bearer ${provided}`,
+        apikey: supabaseKey,
+      },
+    });
+    if (!userRes.ok) return false;
+    const userData = (await userRes.json().catch(() => null)) as { id?: string } | null;
+    const userId = typeof userData?.id === "string" ? userData.id.trim() : "";
+    if (!userId) return false;
+
+    const adminRes = await fetch(
+      `${supabaseUrl}/rest/v1/wizzly_admins?user_id=eq.${encodeURIComponent(userId)}&select=user_id&limit=1`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${provided}`,
+          apikey: supabaseKey,
+          Accept: "application/json",
+        },
+      }
+    );
+    if (!adminRes.ok) return false;
+    const rows = (await adminRes.json().catch(() => null)) as Array<{ user_id?: string }> | null;
+    return Array.isArray(rows) && rows.some((r) => r.user_id === userId);
+  } catch {
+    return false;
   }
 }

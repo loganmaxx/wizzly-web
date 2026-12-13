@@ -83,3 +83,52 @@ $env:WIZZLY_PRO_API_URL="https://wizzly.web.id"
 ```
 
 Lalu jalankan build Tauri dengan `--features pro`.
+
+---
+
+## 6. Setup Checkout Midtrans (QRIS, GoPay, Virtual Account)
+
+### A. Jalankan Migrasi Tabel `orders` & `pro_pricing` di Cloudflare D1
+Jalankan sekali untuk menambahkan tabel `orders` dan `pro_pricing` (default: harga normal Rp 49.000, Launch Promo Rp 39.000 — bisa diubah kapan saja lewat `/admin` → tab **Pro & Promo**) ke database `wizzly-pro-db` yang sudah ada (aman — tidak menyentuh `trials`, `licenses`, atau `activations`):
+
+```powershell
+npx wrangler d1 execute wizzly-pro-db --remote --file=./d1/migrations/002_checkout_orders.sql
+```
+
+*(Atau salin isi `d1/migrations/002_checkout_orders.sql` ke **Cloudflare Dashboard → D1 → `wizzly-pro-db` → Console**).*
+
+### B. Tambahkan Environment Variables di Cloudflare Pages
+Di **Workers & Pages → `wizzly-web` → Settings → Variables and Secrets**, tambahkan:
+
+| Variable | Tipe | Contoh Nilai | Keterangan |
+|---|---|---|---|
+| `MIDTRANS_SERVER_KEY` | **Secret** | `SB-Mid-server-...` *(Sandbox)* / `Mid-server-...` *(Prod)* | Kunci server Midtrans untuk Snap API & verifikasi SHA-512 webhook |
+| `MIDTRANS_CLIENT_KEY` | Plaintext | `SB-Mid-client-...` *(Sandbox)* / `Mid-client-...` *(Prod)* | Kunci publik untuk popup Snap.js di `/pro` |
+| `MIDTRANS_IS_PRODUCTION` | Plaintext | `false` *(Sandbox)* / `true` *(Production)* | Pengaman otomatis: kunci `SB-Mid-` selalu dipaksa ke Sandbox |
+| `PRO_PRICE_IDR` *(fallback)* | Plaintext | `39000` | Harga cadangan bila tabel `pro_pricing` belum dimigrasi; setelah migrasi, harga & promo diatur langsung dari `/admin` → **Pro & Promo** |
+| `PRO_SITE_URL` | Plaintext | `https://wizzly.web.id` | URL dasar untuk redirect selesai pembayaran |
+| `RESEND_API_KEY` *(opsional)* | **Secret** | `re_...` | Jika diisi, License Key otomatis dikirim ke email pembeli |
+| `RESEND_FROM_EMAIL` *(opsional)* | Plaintext | `Wizzly Pro <license@wizzly.web.id>` | Alamat pengirim email Resend (domain harus terverifikasi di Resend) |
+
+Endpoint checkout yang otomatis aktif setelah `git push`:
+- `GET /api/checkout` — konfigurasi publik harga, mode Sandbox/Prod, & Snap.js
+- `POST /api/checkout` — buat order D1 + transaksi Midtrans Snap
+- `POST /api/midtrans-webhook` — verifikasi `signature_key` (SHA-512), cek idempotency `order_id`, buat key `WIZZ-PRO-XXXX-XXXX`, & kirim email opsional
+- `POST /api/checkout/status` — cek status order + fallback query Midtrans Status API
+- `POST /api/checkout/resend` — kirim ulang email License Key (cooldown 60 detik)
+- `GET/POST /api/admin/pricing` — kelola harga normal, promo harga langsung/persen, label, & jadwal promo dari `/admin`
+- Halaman checkout & sukses: `https://wizzly.web.id/pro/`
+
+### C. Pengaturan di Dashboard Midtrans (Sandbox dulu, lalu Production)
+Di **Midtrans Dashboard → Settings → Configuration**:
+1. **Payment Notification URL:** `https://wizzly.web.id/api/midtrans-webhook`
+2. **Finish Redirect URL:** `https://wizzly.web.id/pro/`
+3. Klik **Test Notification URL** — endpoint akan membalas HTTP `200 OK` otomatis untuk ping `payment_notif_test_...`.
+
+### D. Uji End-to-End Midtrans Sandbox
+1. Uji cepat via skrip (menguji pembuatan order, penolakan signature palsu `401`, webhook settlement, idempotency 2× webhook, dan pengambilan License Key):
+   ```powershell
+   node scripts/test-midtrans-sandbox.mjs --url https://wizzly.web.id --server-key SB-Mid-server-XXXX --email kamu@email.com
+   ```
+2. Uji UI langsung di browser: buka `https://wizzly.web.id/pro/`, masukkan email, selesaikan pembayaran uji menggunakan [Midtrans Sandbox Payment Simulator](https://simulator.sandbox.midtrans.com/), lalu pastikan License Key `WIZZ-PRO-...` langsung tampil di layar dan bisa di-redeem di aplikasi Wizzly.
+3. Setelah semua uji Sandbox sukses, ganti `MIDTRANS_SERVER_KEY` & `MIDTRANS_CLIENT_KEY` ke kunci **Production**, ubah `MIDTRANS_IS_PRODUCTION` menjadi `true`, lalu redeploy!

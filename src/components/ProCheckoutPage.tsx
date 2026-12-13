@@ -1,0 +1,1213 @@
+"use client";
+
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { motion } from "framer-motion";
+import {
+  AlertCircle,
+  ArrowLeft,
+  Check,
+  CheckCircle2,
+  Clock,
+  Copy,
+  CreditCard,
+  ExternalLink,
+  FolderKanban,
+  KeyRound,
+  LayoutGrid,
+  Loader2,
+  Mail,
+  Monitor,
+  PanelTop,
+  RefreshCw,
+  ShieldCheck,
+  Sparkles,
+} from "lucide-react";
+import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { UI_COPY } from "@/data/translations/uiCopy";
+import { useSiteLang } from "@/lib/sitePreferences";
+
+declare global {
+  interface Window {
+    snap?: {
+      pay: (
+        snapToken: string,
+        callbacks?: {
+          onSuccess?: (result: unknown) => void;
+          onPending?: (result: unknown) => void;
+          onError?: (result: unknown) => void;
+          onClose?: () => void;
+        }
+      ) => void;
+    };
+  }
+}
+
+type OrderStatus = "pending" | "paid" | "failed" | "expired" | "refunded";
+
+interface CheckoutConfig {
+  configured: boolean;
+  isSandbox: boolean;
+  amountIdr: number;
+  basePriceIdr: number;
+  promoActive: boolean;
+  effectiveDiscountPercent: number;
+  savingsIdr: number;
+  promoLabel: string | null;
+  promoEndsAt: number | null;
+  currency: string;
+  maxDevices: number;
+  clientKey: string | null;
+  snapJsUrl: string;
+  emailConfigured: boolean;
+}
+
+interface StoredOrderSession {
+  orderId: string;
+  orderToken: string;
+  email: string;
+  amountIdr: number;
+  snapToken?: string | null;
+  redirectUrl?: string | null;
+  createdAt: number;
+}
+
+interface OrderStatusData {
+  orderId: string;
+  status: OrderStatus;
+  amountIdr: number;
+  currency: string;
+  email: string;
+  paymentType: string | null;
+  paidAt: number | null;
+  licenseKey: string | null;
+  emailConfigured: boolean;
+  emailSent: boolean;
+  emailError: string | null;
+  redirectUrl: string | null;
+  snapToken: string | null;
+  isSandbox: boolean;
+}
+
+const DEFAULT_PRICE_IDR = 39_000;
+const LAST_ORDER_STORAGE_KEY = "wizzly_pro_last_order_v1";
+
+function orderStorageKey(orderId: string): string {
+  return `wizzly_pro_order_v1_${orderId}`;
+}
+
+function saveOrderSession(session: StoredOrderSession) {
+  try {
+    const raw = JSON.stringify(session);
+    localStorage.setItem(orderStorageKey(session.orderId), raw);
+    localStorage.setItem(LAST_ORDER_STORAGE_KEY, raw);
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function readOrderSession(orderId?: string | null): StoredOrderSession | null {
+  try {
+    const raw = orderId
+      ? localStorage.getItem(orderStorageKey(orderId))
+      : localStorage.getItem(LAST_ORDER_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<StoredOrderSession>;
+    if (typeof parsed.orderId === "string" && typeof parsed.orderToken === "string") {
+      return {
+        orderId: parsed.orderId,
+        orderToken: parsed.orderToken,
+        email: typeof parsed.email === "string" ? parsed.email : "",
+        amountIdr: typeof parsed.amountIdr === "number" ? parsed.amountIdr : DEFAULT_PRICE_IDR,
+        snapToken: parsed.snapToken ?? null,
+        redirectUrl: parsed.redirectUrl ?? null,
+        createdAt: typeof parsed.createdAt === "number" ? parsed.createdAt : Date.now(),
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+function formatIdr(amount: number): string {
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<boolean> {
+  if (typeof window === "undefined") return Promise.resolve(false);
+  if (window.snap?.pay) return Promise.resolve(true);
+
+  return new Promise((resolve) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      `script[data-wizzly-midtrans-snap="true"]`
+    );
+    if (existing) {
+      if (window.snap?.pay) {
+        resolve(true);
+        return;
+      }
+      existing.addEventListener("load", () => resolve(Boolean(window.snap?.pay)), { once: true });
+      existing.addEventListener("error", () => resolve(false), { once: true });
+      return;
+    }
+
+    const script = document.createElement("script");
+    script.src = snapJsUrl;
+    script.async = true;
+    script.dataset.clientKey = clientKey;
+    script.dataset.wizzlyMidtransSnap = "true";
+    script.onload = () => resolve(Boolean(window.snap?.pay));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+}
+
+function formatPaymentType(raw: string | null, isId: boolean): string {
+  if (!raw) return isId ? "Menunggu pilihan metode" : "Awaiting method selection";
+  const map: Record<string, string> = {
+    qris: "QRIS",
+    gopay: "GoPay",
+    shopeepay: "ShopeePay",
+    bank_transfer: "Virtual Account",
+    echannel: "Mandiri Bill (VA)",
+    permata: "Permata VA",
+    credit_card: isId ? "Kartu Kredit / Debit" : "Credit / Debit Card",
+    cstore: "Alfamart / Indomaret",
+  };
+  return map[raw.toLowerCase()] ?? raw.replace(/_/g, " ").toUpperCase();
+}
+
+export function ProCheckoutPage() {
+  const { lang, setLang } = useSiteLang("en");
+  const isId = lang === "id";
+  const nav = UI_COPY[lang]?.nav ?? UI_COPY.en.nav;
+
+  const [config, setConfig] = useState<CheckoutConfig>({
+    configured: true,
+    isSandbox: false,
+    amountIdr: DEFAULT_PRICE_IDR,
+    basePriceIdr: 49_000,
+    promoActive: false,
+    effectiveDiscountPercent: 0,
+    savingsIdr: 0,
+    promoLabel: null,
+    promoEndsAt: null,
+    currency: "IDR",
+    maxDevices: 2,
+    clientKey: null,
+    snapJsUrl: "https://app.sandbox.midtrans.com/snap/snap.js",
+    emailConfigured: false,
+  });
+  const [configLoaded, setConfigLoaded] = useState(false);
+
+  const [email, setEmail] = useState("");
+  const [name, setName] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const [activeSession, setActiveSession] = useState<StoredOrderSession | null>(null);
+  const [savedLastOrder, setSavedLastOrder] = useState<StoredOrderSession | null>(null);
+  const [orderStatus, setOrderStatus] = useState<OrderStatusData | null>(null);
+  const [checkingStatus, setCheckingStatus] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(false);
+
+  const [resendingEmail, setResendingEmail] = useState(false);
+  const [resendNotice, setResendNotice] = useState<string | null>(null);
+
+  const pollTimerRef = useRef<number | null>(null);
+  const pollCountRef = useRef(0);
+
+  const stopPolling = useCallback(() => {
+    if (pollTimerRef.current !== null) {
+      window.clearTimeout(pollTimerRef.current);
+      pollTimerRef.current = null;
+    }
+  }, []);
+
+  const fetchOrderStatus = useCallback(
+    async (session: StoredOrderSession, opts?: { silent?: boolean }): Promise<OrderStatusData | null> => {
+      if (!opts?.silent) setCheckingStatus(true);
+      try {
+        const res = await fetch("/api/checkout/status", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            orderId: session.orderId,
+            orderToken: session.orderToken,
+          }),
+        });
+        const data = (await res.json().catch(() => null)) as
+          | (OrderStatusData & { ok?: boolean; message?: string })
+          | null;
+
+        if (!res.ok || !data?.ok) {
+          if (!opts?.silent) {
+            setErrorMsg(
+              data?.message ||
+                (isId ? "Gagal memeriksa status pembayaran." : "Could not check payment status.")
+            );
+          }
+          return null;
+        }
+
+        setErrorMsg(null);
+        setOrderStatus(data);
+        return data;
+      } catch {
+        if (!opts?.silent) {
+          setErrorMsg(
+            isId
+              ? "Tidak dapat terhubung ke server Wizzly. Periksa koneksi internet kamu."
+              : "Could not reach the Wizzly server. Please check your connection."
+          );
+        }
+        return null;
+      } finally {
+        if (!opts?.silent) setCheckingStatus(false);
+      }
+    },
+    [isId]
+  );
+
+  const startPollingOrder = useCallback(
+    (session: StoredOrderSession) => {
+      stopPolling();
+      pollCountRef.current = 0;
+
+      const tick = async () => {
+        const result = await fetchOrderStatus(session, { silent: pollCountRef.current > 0 });
+        if (result && result.status !== "pending") {
+          stopPolling();
+          return;
+        }
+        pollCountRef.current += 1;
+        if (pollCountRef.current < 40) {
+          pollTimerRef.current = window.setTimeout(tick, 3500);
+        }
+      };
+
+      void tick();
+    },
+    [fetchOrderStatus, stopPolling]
+  );
+
+  // Load live checkout config + detect redirect return (?order_id=...) or saved session
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch("/api/checkout", { method: "GET" });
+        const data = (await res.json().catch(() => null)) as
+          | (CheckoutConfig & { ok?: boolean })
+          | null;
+        if (!cancelled && res.ok && data?.ok) {
+          const amountIdr =
+            typeof data.amountIdr === "number" ? data.amountIdr : DEFAULT_PRICE_IDR;
+          const basePriceIdr =
+            typeof data.basePriceIdr === "number" ? data.basePriceIdr : amountIdr;
+          setConfig({
+            configured: Boolean(data.configured),
+            isSandbox: Boolean(data.isSandbox),
+            amountIdr,
+            basePriceIdr,
+            promoActive: Boolean(data.promoActive && basePriceIdr > amountIdr),
+            effectiveDiscountPercent:
+              typeof data.effectiveDiscountPercent === "number"
+                ? data.effectiveDiscountPercent
+                : 0,
+            savingsIdr:
+              typeof data.savingsIdr === "number"
+                ? data.savingsIdr
+                : Math.max(0, basePriceIdr - amountIdr),
+            promoLabel: typeof data.promoLabel === "string" ? data.promoLabel : null,
+            promoEndsAt: typeof data.promoEndsAt === "number" ? data.promoEndsAt : null,
+            currency: data.currency || "IDR",
+            maxDevices: typeof data.maxDevices === "number" ? data.maxDevices : 2,
+            clientKey: data.clientKey ?? null,
+            snapJsUrl: data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js",
+            emailConfigured: Boolean(data.emailConfigured),
+          });
+        }
+      } catch {
+        // Keep fallback UI defaults
+      } finally {
+        if (!cancelled) setConfigLoaded(true);
+      }
+    })();
+
+    const params = new URLSearchParams(window.location.search);
+    const urlOrderId = params.get("order_id");
+    const lastSaved = readOrderSession(null);
+    if (lastSaved) {
+      setSavedLastOrder(lastSaved);
+    }
+
+    if (urlOrderId) {
+      const matched = readOrderSession(urlOrderId);
+      if (matched) {
+        setActiveSession(matched);
+        startPollingOrder(matched);
+      } else {
+        setErrorMsg(
+          isId
+            ? `Pesanan ${urlOrderId} tidak ditemukan di sesi browser ini. Cek email kamu untuk License Key, atau hubungi dukungan dengan Order ID tersebut.`
+            : `Order ${urlOrderId} is not stored in this browser session. Please check your email for your license key or contact support with this Order ID.`
+        );
+      }
+    }
+
+    return () => {
+      cancelled = true;
+      stopPolling();
+    };
+  }, [isId, startPollingOrder, stopPolling]);
+
+  const openSnapOrRedirect = useCallback(
+    async (
+      session: StoredOrderSession,
+      snapToken: string | null | undefined,
+      redirectUrl: string | null | undefined,
+      clientKey: string | null | undefined,
+      snapJsUrl: string | null | undefined
+    ) => {
+      if (snapToken && clientKey && snapJsUrl) {
+        const loaded = await loadSnapScript(snapJsUrl, clientKey);
+        if (loaded && window.snap?.pay) {
+          window.snap.pay(snapToken, {
+            onSuccess: () => {
+              startPollingOrder(session);
+            },
+            onPending: () => {
+              startPollingOrder(session);
+            },
+            onError: () => {
+              setErrorMsg(
+                isId
+                  ? "Pembayaran gagal diproses di Midtrans. Kamu bisa mencoba lagi."
+                  : "Payment failed in Midtrans. You can try again."
+              );
+              void fetchOrderStatus(session);
+            },
+            onClose: () => {
+              void fetchOrderStatus(session);
+            },
+          });
+          return;
+        }
+      }
+
+      if (redirectUrl) {
+        window.location.href = redirectUrl;
+      }
+    },
+    [fetchOrderStatus, isId, startPollingOrder]
+  );
+
+  const handleCheckoutSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErrorMsg(null);
+    setResendNotice(null);
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
+      setErrorMsg(
+        isId
+          ? "Masukkan alamat email yang valid untuk bukti pembayaran & License Key."
+          : "Please enter a valid email address for your receipt and license key."
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    try {
+      const res = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: cleanEmail,
+          name: name.trim() || undefined,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        orderId?: string;
+        orderToken?: string;
+        amountIdr?: number;
+        snapToken?: string;
+        redirectUrl?: string;
+        clientKey?: string | null;
+        snapJsUrl?: string;
+        isSandbox?: boolean;
+      } | null;
+
+      if (!res.ok || !data?.ok || !data.orderId || !data.orderToken) {
+        setErrorMsg(
+          data?.message ||
+            (isId
+              ? "Gagal membuat transaksi Midtrans. Coba beberapa saat lagi."
+              : "Failed to initialize Midtrans checkout. Please try again.")
+        );
+        return;
+      }
+
+      const session: StoredOrderSession = {
+        orderId: data.orderId,
+        orderToken: data.orderToken,
+        email: cleanEmail,
+        amountIdr: data.amountIdr ?? config.amountIdr,
+        snapToken: data.snapToken ?? null,
+        redirectUrl: data.redirectUrl ?? null,
+        createdAt: Date.now(),
+      };
+      saveOrderSession(session);
+      setSavedLastOrder(session);
+      setActiveSession(session);
+      setOrderStatus({
+        orderId: session.orderId,
+        status: "pending",
+        amountIdr: session.amountIdr,
+        currency: "IDR",
+        email: cleanEmail,
+        paymentType: null,
+        paidAt: null,
+        licenseKey: null,
+        emailConfigured: config.emailConfigured,
+        emailSent: false,
+        emailError: null,
+        redirectUrl: session.redirectUrl ?? null,
+        snapToken: session.snapToken ?? null,
+        isSandbox: Boolean(data.isSandbox ?? config.isSandbox),
+      });
+
+      // Keep URL synced with order_id so reload preserves context
+      try {
+        const nextUrl = `${window.location.pathname}?order_id=${encodeURIComponent(session.orderId)}`;
+        window.history.replaceState(null, "", nextUrl);
+      } catch {
+        // ignore
+      }
+
+      await openSnapOrRedirect(
+        session,
+        data.snapToken,
+        data.redirectUrl,
+        data.clientKey ?? config.clientKey,
+        data.snapJsUrl ?? config.snapJsUrl
+      );
+    } catch {
+      setErrorMsg(
+        isId
+          ? "Gagal menghubungi server checkout. Periksa koneksi internet kamu."
+          : "Could not connect to the checkout server. Please check your internet connection."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  const handleCopyLicense = async () => {
+    if (!orderStatus?.licenseKey) return;
+    try {
+      await navigator.clipboard.writeText(orderStatus.licenseKey);
+      setCopiedKey(true);
+      window.setTimeout(() => setCopiedKey(false), 2200);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
+
+  const handleResendEmail = async () => {
+    if (!activeSession) return;
+    setResendingEmail(true);
+    setResendNotice(null);
+    try {
+      const res = await fetch("/api/checkout/resend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          orderId: activeSession.orderId,
+          orderToken: activeSession.orderToken,
+        }),
+      });
+      const data = (await res.json().catch(() => null)) as {
+        ok?: boolean;
+        message?: string;
+        email?: string;
+      } | null;
+      if (res.ok && data?.ok) {
+        setResendNotice(
+          isId
+            ? `License Key berhasil dikirim ke ${data.email ?? activeSession.email}.`
+            : `License key sent to ${data.email ?? activeSession.email}.`
+        );
+        setOrderStatus((prev) => (prev ? { ...prev, emailSent: true, emailError: null } : prev));
+      } else {
+        setResendNotice(
+          data?.message || (isId ? "Gagal mengirim ulang email." : "Failed to resend email.")
+        );
+      }
+    } catch {
+      setResendNotice(isId ? "Gagal menghubungi server." : "Could not reach the server.");
+    } finally {
+      setResendingEmail(false);
+    }
+  };
+
+  const handleResetToForm = () => {
+    stopPolling();
+    setActiveSession(null);
+    setOrderStatus(null);
+    setErrorMsg(null);
+    setResendNotice(null);
+    try {
+      window.history.replaceState(null, "", window.location.pathname);
+    } catch {
+      // ignore
+    }
+  };
+
+  const proFeatures = [
+    {
+      icon: Monitor,
+      tint: "bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
+      title: isId
+        ? "Simultaneous Multi-Monitor Dock & Dynamic Island"
+        : "Simultaneous Multi-Monitor Dock & Dynamic Island",
+      desc: isId
+        ? "Tampilkan Dock & Dynamic Island bersamaan di 2+ layar dengan mode Per-Monitor Running Apps, Auto-Hide independen, dan AppBar Reserve Space per layar."
+        : "Run independent Dock and Dynamic Island instances on 2+ displays simultaneously with Per-Monitor Running Apps, independent Auto-Hide, and per-display Reserve Space.",
+    },
+    {
+      icon: PanelTop,
+      tint: "bg-[#8B5CF6]/12 text-[#7C3AED] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD]",
+      title: isId ? "macOS-Style Top Menu Bar" : "macOS-Style Top Menu Bar",
+      desc: isId
+        ? "Gaya Tahoe adaptif wallpaper, Seamless, & Frosted lengkap dengan Reserve Top Space, Active App Actions, Alt+Drag tata letak, serta Control Center terintegrasi."
+        : "Wallpaper-adaptive Tahoe, Seamless, and Frosted styles with Top Reserve Space, Active App Actions, Alt+Drag layout customization, and integrated Control Center.",
+    },
+    {
+      icon: LayoutGrid,
+      tint: "bg-[#0EA5E9]/12 text-[#0284C7] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]",
+      title: isId
+        ? "Window Tiling Manager & Pindah Monitor"
+        : "Window Tiling Manager & Multi-Monitor Move",
+      desc: isId
+        ? "Tata jendela 50/50, 1/3, 2/3, Grid 2×2, Center 70%, & lempar antar monitor beda DPI lewat Visual Picker atau shortcut Ctrl+Alt yang aman saat game fullscreen."
+        : "Snap windows into halves, thirds, 2×2 quarters, Center 70%, or move across mixed-DPI monitors via visual picker or fullscreen-safe Ctrl+Alt shortcuts.",
+    },
+    {
+      icon: FolderKanban,
+      tint: "bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]",
+      title: isId
+        ? "App Folders di Dock + Semua Update Pro Mendatang"
+        : "Dock App Folders + All Future Pro Updates",
+      desc: isId
+        ? "Kelompokkan aplikasi dalam folder kaca 2×2 di Dock, ditambah akses seumur hidup ke seluruh fitur Pro baru untuk hingga 2 PC Windows."
+        : "Group apps into 2×2 glass folders right on the Dock, plus lifetime access to every upcoming Pro feature on up to 2 Windows PCs.",
+    },
+  ];
+
+  return (
+    <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
+      <div
+        aria-hidden="true"
+        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]"
+      />
+      <div
+        aria-hidden="true"
+        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[460px]"
+        style={{
+          maskImage: "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
+          WebkitMaskImage:
+            "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
+        }}
+      />
+
+      <SiteHeader lang={lang} onSelectLang={setLang} />
+
+      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            {nav.backHome}
+          </Link>
+
+          {configLoaded && config.isSandbox && (
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-300">
+              <AlertCircle className="h-3 w-3" />
+              Midtrans Sandbox Mode
+            </span>
+          )}
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className="max-w-2xl"
+        >
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
+            <Sparkles className="h-3 w-3" />
+            {isId ? "Wizzly Pro · Lisensi Seumur Hidup" : "Wizzly Pro · Lifetime License"}
+          </span>
+          <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
+            {isId
+              ? "Upgrade Workspace Multi-Monitor Windows Kamu"
+              : "Upgrade Your Multi-Monitor Windows Workspace"}
+          </h1>
+          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
+            {isId
+              ? `Sekali bayar ${formatIdr(config.amountIdr)} untuk ${config.maxDevices} perangkat Windows — tanpa langganan bulanan. Dapatkan License Key instan lewat QRIS, GoPay, atau Virtual Account.`
+              : `One-time payment of ${formatIdr(config.amountIdr)} for up to ${config.maxDevices} Windows PCs — no recurring subscription. Instant license key delivery via QRIS, GoPay, Virtual Account, or card.`}
+          </p>
+        </motion.div>
+
+        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
+          {/* Left column: Checkout / Order Status Card */}
+          <div className="lg:col-span-6 lg:order-2">
+            <section className="surface-card rounded-3xl p-6 sm:p-7">
+              {!activeSession || !orderStatus ? (
+                <>
+                  <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Wizzly Pro Lifetime
+                        </span>
+                        {config.promoActive && (
+                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">
+                            {config.promoLabel || (isId ? "Promo" : "Sale")}
+                            {config.effectiveDiscountPercent > 0
+                              ? ` · -${config.effectiveDiscountPercent}%`
+                              : ""}
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1.5 flex flex-wrap items-baseline gap-2.5">
+                        <span className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                          {formatIdr(config.amountIdr)}
+                        </span>
+                        {config.promoActive && config.basePriceIdr > config.amountIdr && (
+                          <span className="text-sm font-medium text-[var(--text-tertiary)] line-through">
+                            {formatIdr(config.basePriceIdr)}
+                          </span>
+                        )}
+                        <span className="text-xs font-medium text-[var(--text-secondary)]">
+                          {isId ? "/ sekali bayar" : "/ one-time"}
+                        </span>
+                      </div>
+                      {config.promoActive && config.savingsIdr > 0 && (
+                        <p className="mt-1 text-[11px] font-medium text-[#159B68] dark:text-[#38D996]">
+                          {isId
+                            ? `Hemat ${formatIdr(config.savingsIdr)}`
+                            : `Save ${formatIdr(config.savingsIdr)}`}
+                          {config.promoEndsAt
+                            ? ` · ${
+                                isId ? "Berakhir" : "Ends"
+                              } ${new Date(config.promoEndsAt * 1000).toLocaleDateString(
+                                isId ? "id-ID" : "en-US",
+                                { day: "numeric", month: "short", year: "numeric" }
+                              )}`
+                            : ""}
+                        </p>
+                      )}
+                    </div>
+                    <span className="shrink-0 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
+                      {config.maxDevices} PCs
+                    </span>
+                  </div>
+
+                  {savedLastOrder && (
+                    <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#2878FF]/25 bg-[#2878FF]/8 px-3.5 py-2.5 text-xs">
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[var(--text-primary)]">
+                          {isId ? "Pesanan terakhir ditemukan" : "Previous order found"}
+                        </div>
+                        <div className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                          {savedLastOrder.orderId}
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setActiveSession(savedLastOrder);
+                          startPollingOrder(savedLastOrder);
+                        }}
+                        className="shrink-0 rounded-full bg-[#2878FF] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1E68E6]"
+                      >
+                        {isId ? "Lihat Status" : "View Order"}
+                      </button>
+                    </div>
+                  )}
+
+                  {configLoaded && !config.configured && (
+                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <div>
+                        {isId
+                          ? "Checkout Midtrans sedang dalam persiapan di server. Kamu tetap bisa mencoba Wizzly Pro gratis 7 hari langsung dari aplikasi Wizzly."
+                          : "Midtrans checkout is being configured on the server. You can still start a 7-day free trial directly inside the Wizzly desktop app."}
+                      </div>
+                    </div>
+                  )}
+
+                  <form onSubmit={handleCheckoutSubmit} className="mt-5 space-y-4">
+                    <div>
+                      <label
+                        htmlFor="pro-email"
+                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                      >
+                        {isId ? "Alamat Email (Wajib)" : "Email Address (Required)"}
+                      </label>
+                      <input
+                        id="pro-email"
+                        type="email"
+                        required
+                        autoComplete="email"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        placeholder="nama@email.com"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                      />
+                      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
+                        {isId
+                          ? "Digunakan untuk bukti pembayaran dan cadangan pengiriman License Key."
+                          : "Used for your receipt and backup license key delivery."}
+                      </p>
+                    </div>
+
+                    <div>
+                      <label
+                        htmlFor="pro-name"
+                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                      >
+                        {isId ? "Nama (Opsional)" : "Name (Optional)"}
+                      </label>
+                      <input
+                        id="pro-name"
+                        type="text"
+                        autoComplete="name"
+                        maxLength={80}
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        placeholder={isId ? "Nama panggilan kamu" : "Your name"}
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                      />
+                    </div>
+
+                    {errorMsg && (
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                        <span>{errorMsg}</span>
+                      </div>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submitting || (configLoaded && !config.configured)}
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6] disabled:cursor-not-allowed disabled:opacity-55"
+                    >
+                      {submitting ? (
+                        <>
+                          <Loader2 className="h-4 w-4 animate-spin" />
+                          {isId ? "Menyiapkan Midtrans…" : "Preparing Midtrans…"}
+                        </>
+                      ) : (
+                        <>
+                          <CreditCard className="h-4 w-4" />
+                          {isId
+                            ? `Bayar ${formatIdr(config.amountIdr)} via Midtrans`
+                            : `Pay ${formatIdr(config.amountIdr)} via Midtrans`}
+                        </>
+                      )}
+                    </button>
+                  </form>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-4">
+                    {["QRIS", "GoPay", "ShopeePay", "BCA / BRI / BNI / Mandiri VA", "Card"].map(
+                      (method) => (
+                        <span
+                          key={method}
+                          className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                        >
+                          {method}
+                        </span>
+                      )
+                    )}
+                  </div>
+                  <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+                    {isId
+                      ? "Diproses aman oleh Midtrans. License Key langsung tampil di layar setelah pembayaran terverifikasi."
+                      : "Processed securely by Midtrans. Your license key appears immediately on screen once verified."}
+                  </p>
+                </>
+              ) : orderStatus.status === "paid" && orderStatus.licenseKey ? (
+                /* PAID / SUCCESS STATE */
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#159B68]/15 text-[#159B68] dark:bg-[#38D996]/18 dark:text-[#38D996]">
+                      <CheckCircle2 className="h-6 w-6" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                        {isId ? "Pembayaran Berhasil!" : "Payment Confirmed!"}
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {isId
+                          ? "License Key Wizzly Pro kamu sudah aktif dan siap digunakan."
+                          : "Your Wizzly Pro lifetime license key is ready to activate."}
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* License Key Box */}
+                  <div className="mt-5 rounded-2xl border border-[#2878FF]/35 bg-[#2878FF]/8 p-4 dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/10">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:text-[#31C8FF]">
+                        <KeyRound className="h-3.5 w-3.5" />
+                        Wizzly Pro License Key
+                      </span>
+                      <span className="font-mono text-[10px] text-[var(--text-secondary)]">
+                        2 PCs · Lifetime
+                      </span>
+                    </div>
+
+                    <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+                      <code className="select-all break-all font-mono text-lg font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-xl">
+                        {orderStatus.licenseKey}
+                      </code>
+                      <button
+                        type="button"
+                        onClick={handleCopyLicense}
+                        className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                      >
+                        {copiedKey ? (
+                          <>
+                            <Check className="h-3.5 w-3.5" />
+                            {isId ? "Tersalin!" : "Copied!"}
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" />
+                            {isId ? "Salin Kode" : "Copy Key"}
+                          </>
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Order Summary */}
+                  <dl className="mt-4 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">Order ID</dt>
+                      <dd className="font-mono font-semibold text-[var(--text-primary)]">
+                        {orderStatus.orderId}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">Email</dt>
+                      <dd className="truncate font-medium text-[var(--text-primary)]">
+                        {orderStatus.email}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">
+                        {isId ? "Total Dibayar" : "Amount Paid"}
+                      </dt>
+                      <dd className="font-semibold text-[var(--text-primary)]">
+                        {formatIdr(orderStatus.amountIdr)}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">
+                        {isId ? "Metode" : "Method"}
+                      </dt>
+                      <dd className="font-medium text-[var(--text-primary)]">
+                        {formatPaymentType(orderStatus.paymentType, isId)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {/* Email delivery notice */}
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs">
+                    <div className="flex items-center gap-2 text-[var(--text-secondary)]">
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      {orderStatus.emailSent ? (
+                        <span>
+                          {isId
+                            ? `Salinan kode dikirim ke ${orderStatus.email}`
+                            : `Copy emailed to ${orderStatus.email}`}
+                        </span>
+                      ) : orderStatus.emailConfigured ? (
+                        <span>
+                          {isId
+                            ? "Simpan kode di atas atau kirim salinan ke email."
+                            : "Save the key above or send a copy to your email."}
+                        </span>
+                      ) : (
+                        <span>
+                          {isId
+                            ? "Simpan atau screenshot kode lisensi di atas sebagai cadangan."
+                            : "Please copy or bookmark your license key above for safekeeping."}
+                        </span>
+                      )}
+                    </div>
+                    {orderStatus.emailConfigured && (
+                      <button
+                        type="button"
+                        disabled={resendingEmail}
+                        onClick={handleResendEmail}
+                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF] disabled:opacity-50"
+                      >
+                        {resendingEmail ? (
+                          <Loader2 className="h-3 w-3 animate-spin" />
+                        ) : (
+                          <Mail className="h-3 w-3" />
+                        )}
+                        {isId ? "Kirim Ulang" : "Resend"}
+                      </button>
+                    )}
+                  </div>
+                  {resendNotice && (
+                    <p className="mt-2 text-[11px] text-[var(--text-secondary)]">{resendNotice}</p>
+                  )}
+
+                  {/* Activation steps */}
+                  <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] p-4">
+                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
+                      {isId ? "Cara Aktivasi di Aplikasi Wizzly" : "How to Activate in Wizzly"}
+                    </h3>
+                    <ol className="mt-2.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <li>
+                        {isId
+                          ? "Buka Wizzly di Windows (pastikan sudah versi Pro / terbaru)."
+                          : "Open Wizzly on Windows."}
+                      </li>
+                      <li>
+                        {isId
+                          ? "Masuk ke Settings → Wizzly Pro."
+                          : "Go to Settings → Wizzly Pro."}
+                      </li>
+                      <li>
+                        {isId
+                          ? "Tempel kode di kolom Redeem License Key lalu klik Redeem Key."
+                          : "Paste the key into Redeem License Key and click Redeem Key."}
+                      </li>
+                    </ol>
+                  </div>
+
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                    <Link
+                      href="/#download"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2878FF] hover:underline dark:text-[#31C8FF]"
+                    >
+                      {isId ? "Unduh Wizzly Terbaru" : "Download Latest Wizzly"}
+                      <ExternalLink className="h-3.5 w-3.5" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={handleResetToForm}
+                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    >
+                      {isId ? "Beli Lisensi Lain" : "Buy Another License"}
+                    </button>
+                  </div>
+                </div>
+              ) : orderStatus.status === "pending" ? (
+                /* PENDING PAYMENT STATE */
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
+                      <Clock className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                        {isId ? "Menunggu Konfirmasi Pembayaran" : "Waiting for Payment Confirmation"}
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {isId
+                          ? "Selesaikan pembayaran di Midtrans. Halaman ini otomatis menampilkan License Key begitu lunas."
+                          : "Complete your Midtrans payment. This page automatically reveals your license key once settled."}
+                      </p>
+                    </div>
+                  </div>
+
+                  <dl className="mt-5 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">Order ID</dt>
+                      <dd className="font-mono font-semibold text-[var(--text-primary)]">
+                        {orderStatus.orderId}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">Email</dt>
+                      <dd className="truncate font-medium text-[var(--text-primary)]">
+                        {orderStatus.email}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">
+                        {isId ? "Nominal" : "Amount"}
+                      </dt>
+                      <dd className="font-semibold text-[var(--text-primary)]">
+                        {formatIdr(orderStatus.amountIdr)}
+                      </dd>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <dt className="text-[var(--text-secondary)]">
+                        {isId ? "Metode" : "Method"}
+                      </dt>
+                      <dd className="font-medium text-[var(--text-primary)]">
+                        {formatPaymentType(orderStatus.paymentType, isId)}
+                      </dd>
+                    </div>
+                  </dl>
+
+                  {errorMsg && (
+                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                      <span>{errorMsg}</span>
+                    </div>
+                  )}
+
+                  <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
+                    {(orderStatus.snapToken || orderStatus.redirectUrl) && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          void openSnapOrRedirect(
+                            activeSession,
+                            orderStatus.snapToken ?? activeSession.snapToken,
+                            orderStatus.redirectUrl ?? activeSession.redirectUrl,
+                            config.clientKey,
+                            config.snapJsUrl
+                          )
+                        }
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                      >
+                        <CreditCard className="h-4 w-4" />
+                        {isId ? "Lanjutkan Pembayaran" : "Continue Payment"}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      disabled={checkingStatus}
+                      onClick={() => void fetchOrderStatus(activeSession)}
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:opacity-55"
+                    >
+                      <RefreshCw
+                        className={`h-3.5 w-3.5 ${checkingStatus ? "animate-spin" : ""}`}
+                      />
+                      {isId ? "Cek Status Sekarang" : "Check Status Now"}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleResetToForm}
+                    className="mt-4 w-full text-center text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                  >
+                    {isId ? "Batalkan & Buat Pesanan Baru" : "Start a New Order"}
+                  </button>
+                </div>
+              ) : (
+                /* FAILED / EXPIRED / REFUNDED STATE */
+                <div>
+                  <div className="flex items-center gap-3">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-rose-500/12 text-rose-500">
+                      <AlertCircle className="h-5 w-5" />
+                    </span>
+                    <div>
+                      <h2 className="text-lg font-bold text-[var(--text-primary)]">
+                        {orderStatus.status === "expired"
+                          ? isId
+                            ? "Transaksi Kedaluwarsa"
+                            : "Payment Expired"
+                          : orderStatus.status === "refunded"
+                            ? isId
+                              ? "Pesanan Direfund"
+                              : "Order Refunded"
+                            : isId
+                              ? "Pembayaran Tidak Berhasil"
+                              : "Payment Unsuccessful"}
+                      </h2>
+                      <p className="text-xs text-[var(--text-secondary)]">
+                        {isId
+                          ? `Order ${orderStatus.orderId} berstatus "${orderStatus.status}". Kamu bisa membuat transaksi baru kapan saja.`
+                          : `Order ${orderStatus.orderId} is currently "${orderStatus.status}". You can start a fresh checkout anytime.`}
+                      </p>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={handleResetToForm}
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1E68E6]"
+                  >
+                    {isId ? "Coba Checkout Lagi" : "Try Checkout Again"}
+                  </button>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right/Info Column: Included Pro Features & Free Forever Promise */}
+          <div className="space-y-4 lg:col-span-6 lg:order-1">
+            <div className="space-y-3">
+              {proFeatures.map((feat) => {
+                const Icon = feat.icon;
+                return (
+                  <div key={feat.title} className="surface-card rounded-2xl p-5">
+                    <div className="flex items-start gap-3.5">
+                      <span
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${feat.tint}`}
+                      >
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                          {feat.title}
+                        </h3>
+                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                          {feat.desc}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="surface-card rounded-2xl p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]">
+                  <ShieldCheck className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                    {isId
+                      ? "Fitur Wizzly Gratis Tetap 100% Gratis Selamanya"
+                      : "All Current Wizzly Features Stay 100% Free Forever"}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {isId
+                      ? "Single-monitor Dock & Dynamic Island, Follow Cursor, Desktop Widgets multi-monitor, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa login."
+                      : "Single-monitor Dock & Dynamic Island, Follow Cursor, multi-monitor Desktop Widgets, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no card or login."}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <SiteFooter lang={lang} />
+    </div>
+  );
+}

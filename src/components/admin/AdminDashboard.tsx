@@ -18,6 +18,7 @@ import {
   MessageSquareHeart,
   RefreshCw,
   ShieldCheck,
+  Tag,
 } from "lucide-react";
 import {
   formatUsdAmount,
@@ -31,11 +32,12 @@ import {
 import { WizzlyIcon, WizzlyLogo } from "@/components/WizzlyBrand";
 import { BugReportManager } from "@/components/admin/BugReportManager";
 import { MilestoneEditor } from "@/components/admin/MilestoneEditor";
+import { ProPricingManager } from "@/components/admin/ProPricingManager";
 import { ProSurveyManager } from "@/components/admin/ProSurveyManager";
 import { RoadmapManager } from "@/components/admin/RoadmapManager";
 import { SupporterManager } from "@/components/admin/SupporterManager";
 
-type AdminTab = "bugs" | "survey" | "milestone" | "supporters" | "roadmap";
+type AdminTab = "bugs" | "survey" | "pro-pricing" | "milestone" | "supporters" | "roadmap";
 
 export function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -506,6 +508,11 @@ export function AdminDashboard() {
                 label: `Pro Survey (${surveyResponses.length})`,
                 icon: BarChart3,
               },
+              {
+                id: "pro-pricing",
+                label: "Pro & Promo",
+                icon: Tag,
+              },
               { id: "milestone", label: "Milestone Dukungan", icon: ShieldCheck },
               {
                 id: "supporters",
@@ -554,6 +561,7 @@ export function AdminDashboard() {
               onRefresh={refreshData}
             />
           )}
+          {activeTab === "pro-pricing" && <ProPricingManager />}
           {activeTab === "milestone" && (
             <MilestoneEditor
               settings={settings}
