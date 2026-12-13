@@ -17,6 +17,11 @@ import {
 
 export const onRequestOptions = () => handleOptions();
 
+export const onRequestGet = () =>
+  jsonResponse({ ok: true, service: "wizzly-midtrans-webhook" });
+
+export const onRequestHead = () => new Response(null, { status: 200 });
+
 /**
  * POST /api/midtrans-webhook
  * Receives Midtrans HTTP payment notifications, verifies SHA-512 signature_key,
@@ -83,21 +88,23 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     );
   }
 
+  // Midtrans Dashboard's "Test notification URL" button sends order_id like
+  // "payment_notif_test" or "payment_notif_test_...". Acknowledge with 200 right
+  // after signature verification without touching the orders table.
+  if (orderId.startsWith("payment_notif_test")) {
+    return jsonResponse({
+      ok: true,
+      ignored: true,
+      reason: "midtrans_test_notification",
+    });
+  }
+
   try {
     const order = await env.DB.prepare("SELECT * FROM orders WHERE order_id = ?")
       .bind(orderId)
       .first<OrderRow>();
 
     if (!order) {
-      // Midtrans Dashboard's "Test Notification URL" button sends order_id starting
-      // with "payment_notif_test_". Acknowledge with 200 so the dashboard check passes.
-      if (orderId.startsWith("payment_notif_test_")) {
-        return jsonResponse({
-          ok: true,
-          ignored: true,
-          reason: "midtrans_test_notification",
-        });
-      }
       return jsonResponse(
         { ok: false, code: "order_not_found", message: "Order not found." },
         404

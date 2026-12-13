@@ -1,8 +1,6 @@
--- Migration 002: Midtrans Checkout Orders table for Wizzly Pro
--- Apply to existing wizzly-pro-db via:
+-- Migration 002: Midtrans Checkout Orders & Dynamic Pricing tables for Wizzly Pro
+-- Apply to existing wizzly-pro-db via Cloudflare D1 Console or:
 --   npx wrangler d1 execute wizzly-pro-db --remote --file=./d1/migrations/002_checkout_orders.sql
-
-PRAGMA foreign_keys = ON;
 
 CREATE TABLE IF NOT EXISTS orders (
   order_id          TEXT PRIMARY KEY,
