@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.7",
-  releaseDate: "2026-12-10",
-  installerFile: "Wizzly_0.1.7_x64-setup.exe",
-  installerSize: "7.2 MB",
-  binarySize: "8.4 MB",
-  sha256: "c8bb39897b9e4c1b3e992750a48338d72f02fef1c978f4da58fa2c5916a05e48",
+  version: "0.1.8",
+  releaseDate: "2026-12-13",
+  installerFile: "Wizzly_0.1.8_x64-setup.exe",
+  installerSize: "7.4 MB",
+  binarySize: "8.6 MB",
+  sha256: "6be03eb9cbfbc9bb9487f6570013c4018a23454504f9fb4f382d3f9eea72012e",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.7/Wizzly_0.1.7_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.8/Wizzly_0.1.8_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.7",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.8",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -232,6 +232,181 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V018: ReleaseNotes = {
+  version: "0.1.8",
+  date: "2026-12-13",
+  summary: {
+    id: "Widget Jadwal Sholat Desktop Direct2D 100% offline, Upgrade Produktivitas Spotlight (Cari File, Aksi Sistem, Smart Converter & Quick Capture), Mode Senyap Per-Aplikasi (Quiet Mode) & Fullscreen Exceptions, sakelar ON/OFF Win+1..0, Equalizer Audio Real-Time WASAPI 5-Band FFT, polesan Liquid Glass, perilaku Minimize-to-Tray ala macOS, optimasi multi-monitor Free, serta 5 perbaikan krusial konfigurasi, hook Win+1..0 & SOLIDWORKS.",
+    en: "Adds an offline Native Direct2D Desktop Prayer Times Widget, Spotlight Productivity Upgrade (Local File Search, Quick System Actions, Smart Converter & Quick Capture), Per-App Quiet Mode & Fullscreen Exceptions, Win+1..0 on/off switch, Real-Time WASAPI 5-Band FFT Audio Equalizer, polished Liquid Glass material, macOS-style Minimize-to-Tray Restore/Quit, Free multi-monitor stability improvements, and 5 critical config, keyboard hook & SOLIDWORKS fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Widget Jadwal Sholat Desktop Native Direct2D (100% Offline & Gratis)",
+        en: "Native Direct2D Desktop Prayer Times Widget (100% Offline & Free)",
+      },
+      detail: {
+        id: "Mesin astronomi Rust 100% offline akurat 1:1 dengan adhan (Kemenag RI, Singapura, MWL, ISNA, Umm Al-Qura, Mesir, Karachi, Turki, Syafi'i/Hanafi, Tanggal Hijriah offline), hadir dalam 4 gaya (Glass, Emerald, Nothing Light, Nothing Dark) & 2 layout (Schedule 348×172 & Compact 186×172) dengan resize 65%–250%, snap, multi-monitor, dan Win + D.",
+        en: "100% offline Rust astronomical prayer-time engine matching adhan 1:1 (Kemenag RI, Singapore, MWL, ISNA, Umm Al-Qura, Egyptian, Karachi, Turkey, Shafi'i/Hanafi, offline Hijri dates), with 4 styles (Glass, Emerald, Nothing Light, Nothing Dark) and 2 layouts (Schedule 348×172 & Compact 186×172), corner resize (65%–250%), widget snapping, multi-monitor & Win + D support.",
+      },
+    },
+    {
+      title: {
+        id: "Upgrade Produktivitas Spotlight (Cari File, Aksi Sistem, Smart Converter & Quick Capture)",
+        en: "Spotlight Productivity Upgrade (File Search, Quick System Actions, Smart Converter & Quick Capture)",
+      },
+      detail: {
+        id: "Pencarian file & folder lokal on-demand (TTL 30 detik tanpa indexing 24/7, prefix f / file / .ext), Quick System Actions dwibahasa (EN/ID) dengan konfirmasi 2× Enter, konverter Satuan/Jam Dunia/Warna (#HEX↔RGB↔HSL)/Mata Uang (cache 24j + fallback offline), serta Quick Capture langsung ke Desktop Memo (todo/note) & Pomodoro (pomo 25).",
+        en: "Lightweight 30s-TTL on-demand local file & folder search without 24/7 indexing, bilingual (EN/ID) Quick System Actions with 2-step Enter confirmation, instant Unit/World Clock/Color (#HEX↔RGB↔HSL)/Currency converters, and Quick Capture straight into Desktop Memo (todo/note) and Dynamic Island Pomodoro (pomo 25).",
+      },
+    },
+    {
+      title: {
+        id: "Mode Senyap Per-Aplikasi (Quiet Mode) untuk Dock & Dynamic Island (100% Gratis)",
+        en: "Per-App Quiet Mode for Dock & Dynamic Island (100% Free)",
+      },
+      detail: {
+        id: "Tab sidebar Quiet Mode di Settings plus toggle 1-klik di menu klik kanan ikon Dock untuk menyembunyikan Dock dan/atau Dynamic Island otomatis saat aplikasi tertentu aktif (mis. Lightroom, Premiere, Figma, Photoshop) tanpa mengganggu Reserve Space, lengkap dengan Tombol Panggil Darurat (Alt / Ctrl / Off).",
+        en: "Dedicated Quiet Mode tab in Settings plus a 1-click toggle in every Dock icon's right-click menu to auto-hide Dock and/or Dynamic Island while specific apps (e.g. Lightroom, Premiere, Figma, Photoshop) are focused without disturbing Reserve Space, plus a configurable Edge Reveal Escape Key (Alt / Ctrl / Off).",
+      },
+    },
+    {
+      title: {
+        id: "Pengecualian Fullscreen (Fullscreen Exceptions / Whitelist Per-Aplikasi, 100% Gratis)",
+        en: "Fullscreen Exceptions (Per-App Whitelist, 100% Free)",
+      },
+      detail: {
+        id: "Toggle 1-klik Izinkan saat Fullscreen di menu klik kanan ikon Dock serta seksi Fullscreen Exceptions (pemilih aplikasi berjalan, terinstal, atau .exe kustom) di Settings → Quiet Mode agar Dock & Dynamic Island tetap tampil di atas aplikasi CAD, 3D, atau custom-chrome.",
+        en: "1-click Allow in Fullscreen toggle in every Dock icon's right-click menu plus a Fullscreen Exceptions picker (running, installed, or custom .exe) under Settings → Quiet Mode to keep Dock & Dynamic Island accessible over CAD, 3D, or custom-chrome apps.",
+      },
+    },
+    {
+      title: {
+        id: "Sakelar ON/OFF Shortcut Win + 1..0 di Dock (100% Gratis)",
+        en: "On/Off Switch for Win + 1..0 Dock Shortcuts (100% Free)",
+      },
+      detail: {
+        id: "Menambahkan toggle Shortcut Win + 1..0 di Dock pada Settings → Dock (terindeks di Settings Search). Jika dimatikan bersama opsi Tombol Windows untuk Launchpad, proses helper keyboard hook berhenti sepenuhnya.",
+        en: "Added a dedicated Win + 1..0 Dock Shortcuts toggle under Settings → Dock (indexed in Settings Search). When disabled alongside Use Windows Key for Launchpad, Wizzly's keyboard hook helper stops completely.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Deteksi Fullscreen Struktural Generik & Dukungan Multi-Jendela MDI / Owned",
+        en: "Generic Structural Fullscreen Detection & Generic Multi-Window Support (MDI & Owned)",
+      },
+      detail: {
+        id: "Mengenali jendela kerja desktop asli secara struktural (Win32 menu bar, MDIClient, non-popup maximized) agar CAD, 3D & editor video (SOLIDWORKS, AutoCAD, Blender, DaVinci Resolve, Unity/Unreal) tidak salah dianggap fullscreen, serta mendukung multi-jendela generik untuk seluruh aplikasi MDI & owned frames.",
+        en: "Recognizes real desktop workspace apps structurally (Win32 menu bar, MDIClient, standard maximized non-popup windows) so CAD, 3D, and video editors (SOLIDWORKS, AutoCAD, Blender, DaVinci Resolve, Unity/Unreal) aren't misdetected as fullscreen, plus generic multi-window support for all Win32 MDI and owned workspace frames.",
+      },
+    },
+    {
+      title: {
+        id: "Equalizer Audio Real-Time Dynamic Island via WASAPI Loopback + 5-Band FFT",
+        en: "Real-Time Dynamic Island Audio Equalizer via WASAPI Loopback + 5-Band FFT",
+      },
+      detail: {
+        id: "Meningkatkan equalizer media memakai WASAPI Loopback + 1024-point Radix-2 FFT 5-band (Bass, Low-Mid, Mid, Upper-Mid, Treble) pada ~30 FPS dengan deteksi ganti perangkat audio otomatis dan 0% CPU saat dijeda/idle.",
+        en: "Upgraded the media equalizer to true WASAPI Loopback capture with a 1024-point Radix-2 5-band FFT (Bass, Low-Mid, Mid, Upper-Mid, Treble) at ~30 FPS, automatic output-device switching, and 0% CPU release when paused/idle.",
+      },
+    },
+    {
+      title: {
+        id: "Optimasi Stabilitas Multi-Monitor untuk Versi Free",
+        en: "Multi-Monitor Stability Optimizations for Free Mode",
+      },
+      detail: {
+        id: "Menjaga Taskbar Windows tetap aktif di monitor tanpa Dock pada mode single-monitor, menjeda AppBar Reserve Space saat Follow Cursor aktif, menangani transisi DPI (150% ↔ 100%) & cabut-colok layar dengan rapi, serta membuka Spotlight & Launchpad di monitor kursor.",
+        en: "Keeps the Windows Taskbar visible on non-Dock monitors in single-monitor modes, pauses AppBar Reserve Space during Follow Cursor to avoid ghost strips, handles live mixed-DPI transitions & monitor plug/unplug cleanly, and opens Spotlight & Launchpad on the cursor's active monitor.",
+      },
+    },
+    {
+      title: {
+        id: "Polesan Material Liquid Glass (Gelap & Terang)",
+        en: "Refined Liquid Glass Material (Dark & Light)",
+      },
+      detail: {
+        id: "Menyempurnakan .glass-liquid di Dock, Control Center, Context Menu, Window Switcher, dan Spotlight agar lebih jernih tanpa kesan smoky, dengan bevel specular halus, border 0.5px tajam, dan nol tambahan beban RAM/GPU.",
+        en: "Polished .glass-liquid across the Dock, Control Center, Context Menu, Window Switcher, and Spotlight with a clearer meniscus gradient, subtle corner caustics, crisp 0.5px hairline border, and zero extra RAM/GPU overhead.",
+      },
+    },
+    {
+      title: {
+        id: "Perilaku Close / Restore / Quit Gaya macOS untuk Aplikasi Minimize-to-Tray",
+        en: "macOS-Style Close / Restore / Quit for Minimize-to-Tray Apps",
+      },
+      detail: {
+        id: "Aplikasi tray (WeChat, QQ, Discord, Electron/Tauri/Qt) tetap tampil running di Dock dan membuka jendela aslinya saat diklik tanpa relaunch; klik kanan memisahkan Tampilkan/Tutup Jendela dan Keluar (Quit), dengan toggle di Settings → Dock → Behavior.",
+        en: "Minimize-to-tray apps (WeChat, QQ, Discord, Electron/Tauri/Qt) stay shown as running in the Dock and restore their original window directly on click without relaunching; right-click separates Show/Close Window and Quit, with an ON/OFF toggle in Settings → Dock → Behavior.",
+      },
+    },
+    {
+      title: {
+        id: "Dynamic Island Ringkas Otomatis Kembali ke Default Saat Musik Dijeda",
+        en: "Compact Dynamic Island Auto-Returns to Default When Media Is Paused",
+      },
+      detail: {
+        id: "Saat musik dijeda (dengan jeda anti-kedip 600ms untuk skip/buffering), pill Notch ringkas otomatis kembali menampilkan jam/cuaca/baterai, sementara panel Notch saat dibuka tetap menyimpan lagu terakhir & tombol Play.",
+        en: "When audio is paused (with a 600ms anti-flicker grace window for track skips/buffering), the compact Notch pill returns to its default clock/weather/battery view while keeping the last track & Play button available when expanded.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Preferensi & Aplikasi Dock Ter-Reset Saat Update + Migrasi MSIX → EXE",
+        en: "Preferences & Dock Apps Resetting on Upgrade + MSIX → EXE Migration",
+      },
+      detail: {
+        id: "Pemulihan konfigurasi permisif per-field (parse_dock_config_lenient) + #[serde(default)] penuh (termasuk recovery .bak/.corrupt), migrasi otomatis MSIX → EXE, dan penggantian placeholder pihak ketiga (Brave/Spotify/YouTube) dengan item bawaan Windows.",
+        en: "Added lenient field-by-field config salvage (parse_dock_config_lenient) and full #[serde(default)] coverage (with .bak/.corrupt recovery), automatic MSIX → EXE config migration, and replaced third-party demo placeholders with built-in Windows items.",
+      },
+    },
+    {
+      title: {
+        id: "Mengetik Angka Biasa (1–0) Tiba-Tiba Membuka Aplikasi di Dock",
+        en: "Plain Number Typing (1–0) Accidentally Launching Pinned Dock Apps",
+      },
+      detail: {
+        id: "Memperkeras keyboard hook win_key_helper dengan validasi fisik tombol Win spesifik, auto-reset tahan > 8 detik (Win + L, UAC, sleep/resume, RDP), dan tidak lagi menelan physical Win key-up setelah Win + 1..0.",
+        en: "Hardened win_key_helper with live OS physical Win-key state validation, an 8-second stale-hold auto-reset (Win + L, UAC, sleep/resume, RDP), and no longer swallowing physical Win key-up after Win + 1..0.",
+      },
+    },
+    {
+      title: {
+        id: "Dock & Notch di SOLIDWORKS serta Deteksi Multiple Windows SOLIDWORKS",
+        en: "Dock & Notch Over SOLIDWORKS & Multiple SOLIDWORKS Windows Detection",
+      },
+      detail: {
+        id: "Pengenalan penuh suite SOLIDWORKS agar maximized / Span Displays & viewport OpenGL tidak dianggap fullscreen, deteksi seluruh dokumen di MDIClient & jendela sekunder, thumbnail screen BitBlt OpenGL, dan perlindungan flicker Genie.",
+        en: "Full SOLIDWORKS suite recognition to prevent false fullscreen hiding, detection & switching of multiple open SOLIDWORKS documents inside MDIClient and secondary frames, direct screen BitBlt thumbnails for OpenGL viewports, and Genie flicker guards.",
+      },
+    },
+    {
+      title: {
+        id: "Auto-Hide Dynamic Island Tidak Konsisten Antar Monitor",
+        en: "Inconsistent Dynamic Island Auto-Hide Across Monitors",
+      },
+      detail: {
+        id: "Memperbaiki klik desktop di satu monitor yang sempat menggagalkan deteksi overlap/maximized di monitor lain, memusatkan zona deteksi pill 400dp, mempercepat hitung mundur auto-hide, dan sinkronisasi state fullscreen-hidden.",
+        en: "Fixed desktop clicks on one monitor falsely cancelling top-overlap/maximized detection on another, centered the 400dp pill overlap zone, sped up auto-hide countdown ticks, and ensured fullscreen-hidden state stays cleanly synced.",
+      },
+    },
+    {
+      title: {
+        id: "Shortcut Spotlight (Alt + Space) Tetap Aktif Saat Game & Film Fullscreen",
+        en: "Spotlight Shortcut (Alt + Space) Firing During Fullscreen Games & Movies",
+      },
+      detail: {
+        id: "Melepas registrasi Alt + Space otomatis selama game/video fullscreen atau presentation mode aktif di foreground dan langsung mengaktifkannya kembali saat keluar fullscreen atau Alt + Tab.",
+        en: "Automatically unregisters Alt + Space while an exclusive/borderless fullscreen game, fullscreen video, or presentation mode is active in the foreground and restores it immediately on exit or Alt + Tab.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V017: ReleaseNotes = {
   version: "0.1.7",
@@ -1486,12 +1661,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.7",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.7",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.8",
+      en: "v0.1.2 Withdrawn — Please Update to v0.1.8",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.7 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.7 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.8 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.8 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -1802,6 +1977,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V018,
   RELEASE_NOTES_V017,
   RELEASE_NOTES_V016,
   RELEASE_NOTES_V015,
@@ -2139,6 +2315,13 @@ export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
     title: {
       id: "Kalender Terpadu v2, Pemutar Audio Adzan, Wellness & Optimasi RAM/CPU",
       en: "Unified Calendar v2, Adhan Audio Player, Wellness & RAM/CPU Optimizations",
+    },
+  },
+  {
+    done: true,
+    title: {
+      id: "Widget Jadwal Sholat Offline, Spotlight Pro-Grade, Quiet Mode & FFT Equalizer",
+      en: "Offline Prayer Widget, Upgraded Spotlight, Quiet Mode & WASAPI FFT Equalizer",
     },
   },
   {
