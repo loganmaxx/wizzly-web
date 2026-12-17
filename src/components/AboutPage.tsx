@@ -188,6 +188,12 @@ export function AboutPage() {
               >
                 {copy.privacyCta}
               </Link>
+              <Link
+                href="/terms"
+                className="text-xs font-medium text-[var(--text-secondary)] hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+              >
+                {nav.terms}
+              </Link>
             </div>
           </section>
         </div>

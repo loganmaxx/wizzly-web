@@ -14,6 +14,7 @@ export interface UiCopy {
     backHome: string;
     about: string;
     privacy: string;
+    terms: string;
     languageMenuLabel: string;
   };
   toast: {
@@ -219,7 +220,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Preview",
       features: "Features",
       changelog: "Changelog",
-      tutorials: "Tutorials",
+      tutorials: "Wiki & Tutorials",
       bugReport: "Bug Report",
       proSurvey: "Pro Survey",
       support: "Support",
@@ -228,6 +229,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Back to Home",
       about: "About",
       privacy: "Privacy Policy",
+      terms: "Terms & Conditions",
       languageMenuLabel: "Language",
     },
     toast: {
@@ -496,7 +498,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Pratinjau",
       features: "Fitur",
       changelog: "Rilis",
-      tutorials: "Tutorial",
+      tutorials: "Wiki & Tutorial",
       bugReport: "Lapor Bug",
       proSurvey: "Survei Pro",
       support: "Dukung",
@@ -505,6 +507,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Kembali ke Beranda",
       about: "Tentang",
       privacy: "Kebijakan Privasi",
+      terms: "Syarat & Ketentuan",
       languageMenuLabel: "Bahasa",
     },
     toast: {
@@ -774,7 +777,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Pratonton",
       features: "Ciri",
       changelog: "Keluaran",
-      tutorials: "Tutorial",
+      tutorials: "Wiki & Tutorial",
       bugReport: "Lapor Pepijat",
       proSurvey: "Tinjauan Pro",
       support: "Sokong",
@@ -783,6 +786,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Kembali ke Utama",
       about: "Tentang",
       privacy: "Dasar Privasi",
+      terms: "Terma & Syarat",
       languageMenuLabel: "Bahasa",
     },
     toast: {
@@ -1041,7 +1045,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Önizleme",
       features: "Özellikler",
       changelog: "Değişiklikler",
-      tutorials: "Rehberler",
+      tutorials: "Wiki ve Rehberler",
       bugReport: "Hata Bildir",
       proSurvey: "Pro Anketi",
       support: "Destekle",
@@ -1050,6 +1054,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Ana Sayfaya Dön",
       about: "Hakkında",
       privacy: "Gizlilik Politikası",
+      terms: "Kullanım Koşulları",
       languageMenuLabel: "Dil",
     },
     toast: {
@@ -1297,7 +1302,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "交互预览",
       features: "核心功能",
       changelog: "更新日志",
-      tutorials: "教程指南",
+      tutorials: "Wiki 与教程",
       bugReport: "问题反馈",
       proSurvey: "Pro 调研",
       support: "支持作者",
@@ -1306,6 +1311,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "返回首页",
       about: "关于",
       privacy: "隐私政策",
+      terms: "服务条款",
       languageMenuLabel: "语言",
     },
     toast: {
@@ -1540,7 +1546,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "互動預覽",
       features: "核心功能",
       changelog: "更新日誌",
-      tutorials: "教學指南",
+      tutorials: "Wiki 與教學",
       bugReport: "問題回報",
       proSurvey: "Pro 問卷",
       support: "贊助支持",
@@ -1549,6 +1555,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "返回首頁",
       about: "關於",
       privacy: "隱私權政策",
+      terms: "服務條款",
       languageMenuLabel: "語言",
     },
     toast: {
@@ -1783,7 +1790,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Vista previa",
       features: "Funciones",
       changelog: "Cambios",
-      tutorials: "Tutoriales",
+      tutorials: "Wiki y Guías",
       bugReport: "Reportar Bug",
       proSurvey: "Encuesta Pro",
       support: "Apoyar",
@@ -1792,6 +1799,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Volver al inicio",
       about: "Acerca de",
       privacy: "Privacidad",
+      terms: "Términos y Condiciones",
       languageMenuLabel: "Idioma",
     },
     toast: {
@@ -2037,7 +2045,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Prévia",
       features: "Recursos",
       changelog: "Novidades",
-      tutorials: "Tutoriais",
+      tutorials: "Wiki e Guias",
       bugReport: "Reportar Bug",
       proSurvey: "Pesquisa Pro",
       support: "Apoiar",
@@ -2046,6 +2054,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Voltar ao Início",
       about: "Sobre",
       privacy: "Privacidade",
+      terms: "Termos e Condições",
       languageMenuLabel: "Idioma",
     },
     toast: {
@@ -2290,7 +2299,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Огляд",
       features: "Функції",
       changelog: "Зміни",
-      tutorials: "Посібники",
+      tutorials: "Вікі та гайди",
       bugReport: "Звіт про помилку",
       proSurvey: "Опитування Pro",
       support: "Підтримати",
@@ -2299,6 +2308,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "На головну",
       about: "Про проєкт",
       privacy: "Конфіденційність",
+      terms: "Умови використання",
       languageMenuLabel: "Мова",
     },
     toast: {
@@ -2536,7 +2546,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Podgląd",
       features: "Funkcje",
       changelog: "Zmiany",
-      tutorials: "Poradniki",
+      tutorials: "Wiki i Poradniki",
       bugReport: "Zgłoś Błąd",
       proSurvey: "Ankieta Pro",
       support: "Wesprzyj",
@@ -2545,6 +2555,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Wróć na stronę główną",
       about: "O aplikacji",
       privacy: "Prywatność",
+      terms: "Regulamin",
       languageMenuLabel: "Język",
     },
     toast: {
@@ -2789,7 +2800,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       preview: "Xem trước",
       features: "Tính năng",
       changelog: "Cập nhật",
-      tutorials: "Hướng dẫn",
+      tutorials: "Wiki & Hướng dẫn",
       bugReport: "Báo Lỗi",
       proSurvey: "Khảo sát Pro",
       support: "Ủng hộ",
@@ -2798,6 +2809,7 @@ export const UI_COPY: Record<Lang, UiCopy> = {
       backHome: "Về trang chủ",
       about: "Giới thiệu",
       privacy: "Bảo mật",
+      terms: "Điều khoản & Điều kiện",
       languageMenuLabel: "Ngôn ngữ",
     },
     toast: {

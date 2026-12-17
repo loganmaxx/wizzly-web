@@ -1260,6 +1260,45 @@ export function ProCheckoutPage() {
                       ? "Diproses aman oleh Midtrans. License Key langsung tampil di layar setelah pembayaran terverifikasi."
                       : "Processed securely by Midtrans. Your license key appears immediately on screen once verified."}
                   </p>
+                  <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                    {isId ? (
+                      <>
+                        Dengan melanjutkan pembayaran, kamu menyetujui{" "}
+                        <Link
+                          href="/terms"
+                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                        >
+                          Syarat &amp; Ketentuan
+                        </Link>{" "}
+                        (termasuk kebijakan non-refundable setelah key terbit) serta{" "}
+                        <Link
+                          href="/privacy"
+                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                        >
+                          Kebijakan Privasi
+                        </Link>
+                        .
+                      </>
+                    ) : (
+                      <>
+                        By proceeding with payment, you agree to our{" "}
+                        <Link
+                          href="/terms"
+                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                        >
+                          Terms &amp; Conditions
+                        </Link>{" "}
+                        (including non-refundable web keys once issued) and{" "}
+                        <Link
+                          href="/privacy"
+                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                        >
+                          Privacy Policy
+                        </Link>
+                        .
+                      </>
+                    )}
+                  </p>
                 </>
               ) : orderStatus.status === "paid" && orderStatus.licenseKey ? (
                 /* PAID / SUCCESS STATE */

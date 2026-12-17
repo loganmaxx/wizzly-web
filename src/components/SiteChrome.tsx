@@ -51,7 +51,7 @@ export function SiteHeader({ lang, onSelectLang }: SiteHeaderProps) {
   const activeLangMeta = getLanguageMeta(lang);
 
   const isHome = pathname === "/";
-  const isTutorial = pathname?.startsWith("/tutorial");
+  const isTutorial = pathname?.startsWith("/tutorial") || pathname?.startsWith("/wiki");
   const isBugReport = pathname?.startsWith("/bug-report");
   const showSurveyToast = isHome || Boolean(isTutorial);
 
@@ -389,6 +389,11 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                   </Link>
                 </li>
                 <li>
+                  <Link href="/terms" className="transition hover:text-[var(--text-primary)]">
+                    {nav.terms}
+                  </Link>
+                </li>
+                <li>
                   <a
                     href={WIZZLY_META.githubUrl}
                     target="_blank"
@@ -446,6 +451,10 @@ export function SiteFooter({ lang }: { lang: Lang }) {
             <span aria-hidden="true">·</span>
             <Link href="/privacy" className="transition hover:text-[var(--text-primary)]">
               {nav.privacy}
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link href="/terms" className="transition hover:text-[var(--text-primary)]">
+              {nav.terms}
             </Link>
           </div>
         </div>

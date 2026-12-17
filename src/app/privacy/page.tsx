@@ -4,7 +4,7 @@ import { PrivacyPolicyPage } from "@/components/PrivacyPolicyPage";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "Wizzly Privacy Policy covering local-first Windows desktop storage, minimal LRCLIB lyrics lookup, and website forms.",
+    "Privacy Policy for Wizzly & Wizzly Pro covering local-first Windows desktop processing, anonymous SHA-256 device licensing, Ed25519 offline tokens, Microsoft Store & Web payments, and optional third-party services.",
 };
 
 export default function PrivacyRoutePage() {

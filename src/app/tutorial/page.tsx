@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { TutorialPage } from "@/components/TutorialPage";
 
 export const metadata: Metadata = {
-  title: "Tutorials & Guides",
+  title: "Wiki, Q&A & Tutorials",
   description:
-    "Step-by-step tutorials and common setup guides for Wizzly on Windows 10 & 11 (English & Bahasa Indonesia).",
+    "Official Wizzly Wiki, Q&A, shortcut cheat sheets, and step-by-step tutorials for Spotlight, Fullscreen Exceptions, Multi-Window CAD/MDI, Keyboard Layout, Window Tiling, and Workspaces on Windows 10 & 11.",
 };
 
 export default function TutorialRoutePage() {

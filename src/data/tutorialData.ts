@@ -1,25 +1,20 @@
-import { SUPPORTED_LANGUAGES, type Lang, type LocalizedString } from "@/lib/i18n";
+import { SUPPORTED_LANGUAGES, type Lang } from "@/lib/i18n";
+import type {
+  DocTier,
+  TutorialCategory,
+  TutorialItem,
+  TutorialLang,
+  WikiBlock,
+  WikiSection,
+} from "@/data/tutorialTypes";
+import { FULLSCREEN_MULTIWINDOW_WIKI } from "@/data/wiki/fullscreenMultiwindowWiki";
+import { KEYBOARD_LAYOUT_WIKI } from "@/data/wiki/keyboardLayoutWiki";
+import { SPOTLIGHT_WIKI } from "@/data/wiki/spotlightWiki";
+import { WINDOW_TILING_WIKI } from "@/data/wiki/windowTilingWiki";
+import { WORKSPACES_WIKI } from "@/data/wiki/workspacesWiki";
 
-export type TutorialLang = Lang;
+export type { DocTier, TutorialCategory, TutorialItem, TutorialLang, WikiBlock, WikiSection };
 export const TUTORIAL_LANGUAGES = SUPPORTED_LANGUAGES;
-
-export type TutorialCategory =
-  | "all"
-  | "getting-started"
-  | "notch"
-  | "dock"
-  | "widgets"
-  | "troubleshooting";
-
-export interface TutorialItem {
-  id: string;
-  slug: string;
-  category: Exclude<TutorialCategory, "all">;
-  title: LocalizedString;
-  summary: LocalizedString;
-  steps: { en: string[]; id: string[] } & Partial<Record<Lang, string[]>>;
-  updatedAt: string;
-}
 
 export interface TutorialUiCopy {
   badge: string;
@@ -27,6 +22,17 @@ export interface TutorialUiCopy {
   subheading: string;
   moreLanguagesHint: string;
   searchPlaceholder: string;
+  searchQaPlaceholder: string;
+  tabGuides: string;
+  tabQa: string;
+  tierFree: string;
+  tierPro: string;
+  tierMixed: string;
+  openFullGuide: string;
+  tocLabel: string;
+  stepsUnit: string;
+  sectionsUnit: string;
+  qaUnit: string;
   emptyTitle: string;
   emptyDescription: string;
   emptyHint: string;
@@ -39,12 +45,23 @@ export interface TutorialUiCopy {
 
 export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
   en: {
-    badge: "Wizzly Knowledge Base",
-    heading: "Tutorials & Common Guides",
+    badge: "Wizzly Wiki, Q&A & Tutorials",
+    heading: "Wiki, Q&A & Tutorials",
     subheading:
-      "Step-by-step guides, setup tips, and answers to frequently asked questions for getting the most out of Wizzly on Windows 10 & 11.",
+      "Official feature wikis, shortcut cheat sheets, setup tutorials, and Q&A troubleshooting for Wizzly on Windows 10 & 11.",
     moreLanguagesHint: "All 11 Wizzly languages supported",
-    searchPlaceholder: "Search tutorials...",
+    searchPlaceholder: "Search wiki, guides, shortcuts...",
+    searchQaPlaceholder: "Search questions & troubleshooting...",
+    tabGuides: "Wiki & Tutorials",
+    tabQa: "Q&A Explorer",
+    tierFree: "100% Free",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Free + Pro",
+    openFullGuide: "Read full wiki guide",
+    tocLabel: "On this page",
+    stepsUnit: "steps",
+    sectionsUnit: "sections",
+    qaUnit: "Q&As",
     emptyTitle: "Tutorials are coming soon",
     emptyDescription:
       "This tutorial center is currently empty and being prepared. Step-by-step guides for Notch, Liquid Dock, Widgets, Spotlight, and troubleshooting will be published here.",
@@ -57,19 +74,32 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "All",
       "getting-started": "Getting Started",
+      dock: "Dock & Fullscreen",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widgets",
+      pro: "Wizzly Pro",
       troubleshooting: "Troubleshooting",
     },
   },
   id: {
-    badge: "Pusat Panduan Wizzly",
-    heading: "Tutorial & Panduan Umum",
+    badge: "Wiki, Q&A & Tutorial Wizzly",
+    heading: "Wiki, Q&A & Tutorial",
     subheading:
-      "Panduan langkah demi langkah, tips pengaturan, dan jawaban untuk hal-hal yang sering ditanyakan saat memakai Wizzly di Windows 10 & 11.",
+      "Dokumentasi wiki resmi, cheat sheet shortcut, panduan langkah demi langkah, dan Q&A troubleshooting untuk Wizzly di Windows 10 & 11.",
     moreLanguagesHint: "Mendukung penuh 11 bahasa Wizzly",
-    searchPlaceholder: "Cari tutorial...",
+    searchPlaceholder: "Cari wiki, panduan, shortcut...",
+    searchQaPlaceholder: "Cari pertanyaan & solusi masalah...",
+    tabGuides: "Wiki & Tutorial",
+    tabQa: "Pusat Q&A",
+    tierFree: "100% Gratis",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Gratis + Pro",
+    openFullGuide: "Buka panduan wiki lengkap",
+    tocLabel: "Daftar isi",
+    stepsUnit: "langkah",
+    sectionsUnit: "bagian",
+    qaUnit: "Q&A",
     emptyTitle: "Halaman tutorial segera hadir",
     emptyDescription:
       "Daftar tutorial saat ini masih dikosongkan dan sedang disiapkan. Panduan lengkap untuk Notch, Liquid Dock, Widget, Spotlight, dan troubleshooting akan ditambahkan di sini.",
@@ -82,22 +112,35 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Semua",
       "getting-started": "Mulai Cepat",
+      dock: "Dock & Fullscreen",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widget",
+      pro: "Wizzly Pro",
       troubleshooting: "Troubleshooting",
     },
   },
   ms: {
-    badge: "Pusat Panduan Wizzly",
-    heading: "Tutorial & Panduan Lazim",
+    badge: "Wiki, Q&A & Tutorial Wizzly",
+    heading: "Wiki, Soal Jawab & Tutorial",
     subheading:
-      "Panduan langkah demi langkah, tip tetapan, dan jawapan soalan lazim untuk memaksimumkan penggunaan Wizzly pada Windows 10 & 11.",
+      "Wiki rasmi, senarai pintasan, panduan langkah demi langkah, dan soal jawab penyelesaian masalah Wizzly pada Windows 10 & 11.",
     moreLanguagesHint: "Menyokong semua 11 bahasa Wizzly",
-    searchPlaceholder: "Cari tutorial...",
+    searchPlaceholder: "Cari wiki, tutorial, pintasan...",
+    searchQaPlaceholder: "Cari soalan & penyelesaian...",
+    tabGuides: "Wiki & Tutorial",
+    tabQa: "Penjelajah Q&A",
+    tierFree: "100% Percuma",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Percuma + Pro",
+    openFullGuide: "Baca panduan wiki penuh",
+    tocLabel: "Kandungan halaman",
+    stepsUnit: "langkah",
+    sectionsUnit: "bahagian",
+    qaUnit: "Q&A",
     emptyTitle: "Tutorial bakal menyusul",
     emptyDescription:
-      "Pusat tutorial ini sedang dikosongkan dan dalam persiapan. Panduan lengkap untuk Notch, Liquid Dock, Widget, Spotlight, dan penyelesaian masalah akan diterbitkan di sini.",
+      "Pusat tutorial ini sedang dalam persiapan.",
     emptyHint: "Sementara itu, cuba pratonton interaktif, semak FAQ, atau laporkan pepijat.",
     backHome: "Kembali ke Utama",
     viewPreview: "Cuba Pratonton Interaktif",
@@ -106,22 +149,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Semua",
       "getting-started": "Mula Pantas",
+      dock: "Dock & Skrin Penuh",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widget",
+      pro: "Wizzly Pro",
       troubleshooting: "Penyelesaian Masalah",
     },
   },
   tr: {
-    badge: "Wizzly Bilgi Bankası",
-    heading: "Rehberler ve Sık Sorulanlar",
+    badge: "Wizzly Wiki, SSS & Rehberler",
+    heading: "Wiki, Soru-Cevap ve Rehberler",
     subheading:
-      "Windows 10 ve 11'de Wizzly'den en iyi şekilde yararlanmak için adım adım kurulum ipuçları ve yanıtlar.",
+      "Windows 10 ve 11'de Wizzly için resmi özellik wikileri, kısayol kılavuzları, adım adım kurulum ve sorun giderme yanıtları.",
     moreLanguagesHint: "11 Wizzly dilinin tamamı desteklenir",
-    searchPlaceholder: "Rehberlerde ara...",
+    searchPlaceholder: "Wiki, rehber, kısayol ara...",
+    searchQaPlaceholder: "Soru ve çözüm ara...",
+    tabGuides: "Wiki ve Rehberler",
+    tabQa: "Soru-Cevap",
+    tierFree: "%100 Ücretsiz",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Ücretsiz + Pro",
+    openFullGuide: "Tam wiki rehberini oku",
+    tocLabel: "Bu sayfada",
+    stepsUnit: "adım",
+    sectionsUnit: "bölüm",
+    qaUnit: "S&C",
     emptyTitle: "Rehberler çok yakında",
-    emptyDescription:
-      "Bu rehber merkezi şu anda boş ve hazırlanıyor. Notch, Liquid Dock, Widget'lar, Spotlight ve sorun giderme rehberleri yakında burada yayınlanacak.",
+    emptyDescription: "Bu rehber merkezi hazırlanıyor.",
     emptyHint: "Bu arada etkileşimli önizlemeyi deneyebilir, SSS'ye bakabilir veya hata bildirebilirsiniz.",
     backHome: "Ana Sayfaya Dön",
     viewPreview: "Etkileşimli Önizleme",
@@ -130,21 +185,33 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Tümü",
       "getting-started": "Başlangıç",
+      dock: "Dock ve Tam Ekran",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widget'lar",
+      pro: "Wizzly Pro",
       troubleshooting: "Sorun Giderme",
     },
   },
   "zh-cn": {
-    badge: "Wizzly 知识库",
-    heading: "教程与常见指南",
-    subheading: "帮助您在 Windows 10 & 11 上充分发挥 Wizzly 潜力的分步教程、设置技巧与常见问题解答。",
+    badge: "Wizzly 知识库、问答与教程",
+    heading: "Wiki 百科、问答与教程",
+    subheading: "Windows 10 & 11 Wizzly 官方功能 Wiki、快捷键速查表、分步指南与常见故障问答。",
     moreLanguagesHint: "全面支持全部 11 种 Wizzly 语言",
-    searchPlaceholder: "搜索教程...",
+    searchPlaceholder: "搜索 Wiki、教程、快捷键...",
+    searchQaPlaceholder: "搜索问答与故障排除...",
+    tabGuides: "Wiki 与教程",
+    tabQa: "Q&A 问答检索",
+    tierFree: "100% 免费",
+    tierPro: "Wizzly Pro",
+    tierMixed: "免费 + Pro",
+    openFullGuide: "查看完整 Wiki 指南",
+    tocLabel: "本页目录",
+    stepsUnit: "步",
+    sectionsUnit: "节",
+    qaUnit: "条问答",
     emptyTitle: "教程即将上线",
-    emptyDescription:
-      "教程中心目前暂未填充内容，正在整理撰写中。关于灵动岛 Notch、Liquid Dock、桌面小组件、Spotlight 及故障排除的指南将很快发布于此。",
+    emptyDescription: "教程中心正在整理撰写中。",
     emptyHint: "在此期间，您可以先体验交互式桌面预览、查看快速 FAQ 或提交问题反馈。",
     backHome: "返回首页",
     viewPreview: "体验交互预览",
@@ -153,21 +220,33 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "全部",
       "getting-started": "快速入门",
+      dock: "Dock 与全屏",
       notch: "灵动岛",
-      dock: "Dock 栏",
+      spotlight: "Spotlight",
       widgets: "小组件",
+      pro: "Wizzly Pro",
       troubleshooting: "故障排除",
     },
   },
   "zh-hant": {
-    badge: "Wizzly 知識庫",
-    heading: "教學與常見指南",
-    subheading: "協助您在 Windows 10 & 11 充分發揮 Wizzly 功能的步驟教學、設定技巧與常見問題解答。",
+    badge: "Wizzly 知識庫、問答與教學",
+    heading: "Wiki 百科、問答與教學",
+    subheading: "Windows 10 & 11 Wizzly 官方功能 Wiki、快捷鍵速查表、步驟指南與常見問答。",
     moreLanguagesHint: "完整支援全部 11 種 Wizzly 語言",
-    searchPlaceholder: "搜尋教學...",
+    searchPlaceholder: "搜尋 Wiki、教學、快捷鍵...",
+    searchQaPlaceholder: "搜尋問答與疑難排解...",
+    tabGuides: "Wiki 與教學",
+    tabQa: "Q&A 問答總覽",
+    tierFree: "100% 免費",
+    tierPro: "Wizzly Pro",
+    tierMixed: "免費 + Pro",
+    openFullGuide: "閱讀完整 Wiki 指南",
+    tocLabel: "本頁目錄",
+    stepsUnit: "步驟",
+    sectionsUnit: "章節",
+    qaUnit: "則問答",
     emptyTitle: "教學即將推出",
-    emptyDescription:
-      "教學中心目前暫時留空並正在籌備中。關於動態島 Notch、Liquid Dock、桌面小工具、Spotlight 與疑難排解的指南將很快發佈於此。",
+    emptyDescription: "教學中心正在籌備中。",
     emptyHint: "在此期間，您可先試用互動式桌面預覽、查看快速 FAQ 或回報問題。",
     backHome: "返回首頁",
     viewPreview: "試用互動預覽",
@@ -176,22 +255,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "全部",
       "getting-started": "快速入門",
+      dock: "Dock 與全螢幕",
       notch: "動態島",
-      dock: "Dock 欄",
+      spotlight: "Spotlight",
       widgets: "小工具",
+      pro: "Wizzly Pro",
       troubleshooting: "疑難排解",
     },
   },
   es: {
-    badge: "Base de Conocimiento",
-    heading: "Tutoriales y Guías Comunes",
+    badge: "Wiki, Q&A y Tutoriales",
+    heading: "Wiki, Preguntas y Tutoriales",
     subheading:
-      "Guías paso a paso, consejos de configuración y respuestas a preguntas frecuentes para aprovechar Wizzly en Windows 10 y 11.",
+      "Wikis oficiales, hojas de atajos, guías paso a paso y solución de problemas para Wizzly en Windows 10 y 11.",
     moreLanguagesHint: "Compatible con los 11 idiomas de Wizzly",
-    searchPlaceholder: "Buscar tutoriales...",
+    searchPlaceholder: "Buscar wiki, guías, atajos...",
+    searchQaPlaceholder: "Buscar preguntas y soluciones...",
+    tabGuides: "Wiki y Tutoriales",
+    tabQa: "Explorador Q&A",
+    tierFree: "100% Gratis",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Gratis + Pro",
+    openFullGuide: "Leer guía wiki completa",
+    tocLabel: "En esta página",
+    stepsUnit: "pasos",
+    sectionsUnit: "secciones",
+    qaUnit: "Q&As",
     emptyTitle: "Tutoriales próximamente",
-    emptyDescription:
-      "Esta sección de tutoriales está vacía por ahora mientras preparamos las guías paso a paso para Notch, Liquid Dock, Widgets, Spotlight y solución de problemas.",
+    emptyDescription: "Esta sección de tutoriales está en preparación.",
     emptyHint: "Mientras tanto, prueba la vista previa interactiva, revisa las FAQ o reporta un fallo.",
     backHome: "Volver al inicio",
     viewPreview: "Probar vista previa",
@@ -200,22 +291,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Todos",
       "getting-started": "Primeros pasos",
+      dock: "Dock y Pantalla Completa",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widgets",
+      pro: "Wizzly Pro",
       troubleshooting: "Solución de problemas",
     },
   },
   "pt-br": {
-    badge: "Base de Conhecimento",
-    heading: "Tutoriais e Guias Comuns",
+    badge: "Wiki, Q&A e Tutoriais",
+    heading: "Wiki, Perguntas e Tutoriais",
     subheading:
-      "Guias passo a passo, dicas de configuração e respostas às dúvidas mais frequentes sobre o Wizzly no Windows 10 e 11.",
+      "Wikis oficiais, atalhos rápidos, guias passo a passo e solução de problemas para o Wizzly no Windows 10 e 11.",
     moreLanguagesHint: "Compatível com todos os 11 idiomas do Wizzly",
-    searchPlaceholder: "Buscar tutoriais...",
+    searchPlaceholder: "Buscar wiki, guias, atalhos...",
+    searchQaPlaceholder: "Buscar perguntas e soluções...",
+    tabGuides: "Wiki e Tutoriais",
+    tabQa: "Central Q&A",
+    tierFree: "100% Grátis",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Grátis + Pro",
+    openFullGuide: "Ler guia wiki completo",
+    tocLabel: "Nesta página",
+    stepsUnit: "passos",
+    sectionsUnit: "seções",
+    qaUnit: "Q&As",
     emptyTitle: "Tutoriais em breve",
-    emptyDescription:
-      "Esta central de tutoriais está vazia no momento enquanto preparamos os guias para Notch, Liquid Dock, Widgets, Spotlight e solução de problemas.",
+    emptyDescription: "Esta central de tutoriais está em preparação.",
     emptyHint: "Enquanto isso, experimente a prévia interativa, confira o FAQ ou reporte um bug.",
     backHome: "Voltar ao Início",
     viewPreview: "Testar Prévia Interativa",
@@ -224,22 +327,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Todos",
       "getting-started": "Primeiros Passos",
+      dock: "Dock e Tela Cheia",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widgets",
+      pro: "Wizzly Pro",
       troubleshooting: "Solução de Problemas",
     },
   },
   uk: {
-    badge: "База знань Wizzly",
-    heading: "Посібники та часті запитання",
+    badge: "Вікі, Q&A та Посібники",
+    heading: "Вікі, запитання та посібники",
     subheading:
-      "Покрокові інструкції, поради з налаштування та відповіді на популярні запитання щодо Wizzly у Windows 10 і 11.",
+      "Офіційні статті вікі, шпаргалки гарячих клавіш, покрокові інструкції та вирішення проблем для Wizzly у Windows 10 і 11.",
     moreLanguagesHint: "Підтримуються всі 11 мов Wizzly",
-    searchPlaceholder: "Пошук посібників...",
+    searchPlaceholder: "Пошук вікі, посібників, клавіш...",
+    searchQaPlaceholder: "Пошук запитань і рішень...",
+    tabGuides: "Вікі та посібники",
+    tabQa: "Каталог Q&A",
+    tierFree: "100% Безкоштовно",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Free + Pro",
+    openFullGuide: "Читати повну статтю вікі",
+    tocLabel: "Зміст сторінки",
+    stepsUnit: "кроків",
+    sectionsUnit: "розділів",
+    qaUnit: "питань",
     emptyTitle: "Посібники незабаром з'являться",
-    emptyDescription:
-      "Цей розділ наразі порожній і готується до запуску. Тут з'являться інструкції для Notch, Liquid Dock, віджетів, Spotlight і усунення несправностей.",
+    emptyDescription: "Цей розділ готується до запуску.",
     emptyHint: "А поки що ви можете спробувати інтерактивний огляд, переглянути FAQ або повідомити про помилку.",
     backHome: "На головну",
     viewPreview: "Спробувати інтерактивний огляд",
@@ -248,22 +363,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Усі",
       "getting-started": "Швидкий старт",
+      dock: "Dock і повний екран",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Віджети",
+      pro: "Wizzly Pro",
       troubleshooting: "Вирішення проблем",
     },
   },
   pl: {
-    badge: "Baza Wiedzy Wizzly",
-    heading: "Poradniki i Częste Pytania",
+    badge: "Wiki, Q&A i Poradniki",
+    heading: "Wiki, Pytania i Poradniki",
     subheading:
-      "Instrukcje krok po kroku, wskazówki konfiguracji i odpowiedzi na najczęstsze pytania dotyczące Wizzly na Windows 10 i 11.",
+      "Oficjalne wiki funkcji, ściągawki skrótów, poradniki krok po kroku i rozwiązywanie problemów dla Wizzly na Windows 10 i 11.",
     moreLanguagesHint: "Pełne wsparcie dla 11 języków Wizzly",
-    searchPlaceholder: "Szukaj poradników...",
+    searchPlaceholder: "Szukaj w wiki, poradnikach...",
+    searchQaPlaceholder: "Szukaj pytań i rozwiązań...",
+    tabGuides: "Wiki i Poradniki",
+    tabQa: "Centrum Q&A",
+    tierFree: "100% Darmowe",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Darmowe + Pro",
+    openFullGuide: "Otwórz pełny artykuł wiki",
+    tocLabel: "Na tej stronie",
+    stepsUnit: "kroków",
+    sectionsUnit: "sekcji",
+    qaUnit: "pytań",
     emptyTitle: "Poradniki już wkrótce",
-    emptyDescription:
-      "Centrum poradników jest obecnie puste i w trakcie przygotowania. Wkrótce pojawią się tu instrukcje dla Notch, Liquid Dock, widżetów, Spotlight i rozwiązywania problemów.",
+    emptyDescription: "Centrum poradników jest w trakcie przygotowania.",
     emptyHint: "W międzyczasie sprawdź interaktywny podgląd, krótkie FAQ lub zgłoś błąd.",
     backHome: "Wróć na stronę główną",
     viewPreview: "Wypróbuj podgląd",
@@ -272,22 +399,34 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Wszystkie",
       "getting-started": "Pierwsze kroki",
+      dock: "Dock i Pełny Ekran",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widżety",
+      pro: "Wizzly Pro",
       troubleshooting: "Rozwiązywanie problemów",
     },
   },
   vi: {
-    badge: "Trung Tâm Kiến Thức Wizzly",
-    heading: "Hướng Dẫn & Câu Hỏi Thường Gặp",
+    badge: "Wiki, Hỏi Đáp & Hướng Dẫn",
+    heading: "Wiki, Hỏi Đáp & Hướng Dẫn",
     subheading:
-      "Hướng dẫn từng bước, mẹo thiết lập và giải đáp các thắc mắc phổ biến khi sử dụng Wizzly trên Windows 10 & 11.",
+      "Tài liệu wiki chính thức, bảng phím tắt, hướng dẫn từng bước và hỏi đáp khắc phục sự cố cho Wizzly trên Windows 10 & 11.",
     moreLanguagesHint: "Hỗ trợ đầy đủ 11 ngôn ngữ của Wizzly",
-    searchPlaceholder: "Tìm hướng dẫn...",
+    searchPlaceholder: "Tìm wiki, hướng dẫn, phím tắt...",
+    searchQaPlaceholder: "Tìm câu hỏi & cách khắc phục...",
+    tabGuides: "Wiki & Hướng dẫn",
+    tabQa: "Tra cứu Hỏi Đáp",
+    tierFree: "Miễn phí 100%",
+    tierPro: "Wizzly Pro",
+    tierMixed: "Miễn phí + Pro",
+    openFullGuide: "Đọc bài wiki đầy đủ",
+    tocLabel: "Mục lục trang",
+    stepsUnit: "bước",
+    sectionsUnit: "mục",
+    qaUnit: "câu hỏi",
     emptyTitle: "Hướng dẫn sẽ sớm ra mắt",
-    emptyDescription:
-      "Trang hướng dẫn hiện đang để trống để biên soạn nội dung. Các bài viết chi tiết cho Notch, Liquid Dock, Widget, Spotlight và xử lý sự cố sẽ sớm được đăng tải tại đây.",
+    emptyDescription: "Trang hướng dẫn đang được biên soạn nội dung.",
     emptyHint: "Trong lúc chờ đợi, bạn có thể thử bản xem trước tương tác, xem FAQ nhanh hoặc báo lỗi.",
     backHome: "Về trang chủ",
     viewPreview: "Thử Xem Trước Tương Tác",
@@ -296,9 +435,11 @@ export const TUTORIAL_UI_COPY: Record<Lang, TutorialUiCopy> = {
     categories: {
       all: "Tất cả",
       "getting-started": "Bắt đầu",
+      dock: "Dock & Toàn màn hình",
       notch: "Notch",
-      dock: "Dock",
+      spotlight: "Spotlight",
       widgets: "Widget",
+      pro: "Wizzly Pro",
       troubleshooting: "Khắc phục sự cố",
     },
   },
@@ -309,7 +450,8 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     id: "smartscreen-and-direct-install",
     slug: "smartscreen-and-direct-install",
     category: "getting-started",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
       en: "Install Wizzly Safely & Bypass Windows SmartScreen",
       id: "Cara Install Wizzly & Lewati Windows SmartScreen",
@@ -338,24 +480,30 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     },
     steps: {
       en: [
-        "Download the official WizzlySetup .exe from the homepage Download button (recommended over sandboxed Store packages so Wizzly can manage the Windows Taskbar, system tray, and Direct2D overlays properly).",
-        "If the blue 'Windows protected your PC' SmartScreen dialog appears, click 'More info' just below the description.",
-        "Click 'Run anyway' to start the installer. As a solo indie project, Wizzly does not yet pay for an annual commercial EV code-signing certificate.",
-        "After installation finishes, open Wizzly Settings from the system tray or Dock Preferences icon and pick your language in Quick Setup.",
+        "Download the official WizzlySetup `.exe` from the homepage Download button (recommended over sandboxed Store packages so Wizzly can manage the Windows Taskbar, system tray, and Direct2D overlays properly).",
+        "If the blue **Windows protected your PC** SmartScreen dialog appears, click **More info** just below the description.",
+        "Click **Run anyway** to start the installer. As a solo indie project, Wizzly does not yet pay for an annual commercial EV code-signing certificate.",
+        "After installation finishes, open **Wizzly Settings** from the system tray or Dock Preferences icon and pick your language in **Quick Setup**.",
       ],
       id: [
-        "Unduh installer resmi WizzlySetup (.exe) dari tombol Download di beranda. Versi .exe langsung disarankan agar integrasi Taskbar, System Tray, dan overlay Direct2D berjalan penuh.",
-        "Jika muncul jendela biru 'Windows protected your PC' (SmartScreen), klik tulisan 'More info' di bawah teks peringatan.",
-        "Klik tombol 'Run anyway' untuk melanjutkan instalasi. Sebagai proyek indie mandiri, installer belum memakai sertifikat EV komersial berbayar tahunan.",
-        "Setelah terpasang, buka Pengaturan Wizzly lewat ikon Tray atau ikon Settings di Dock, lalu pilih bahasa di Pengaturan Cepat (Quick Setup).",
+        "Unduh installer resmi WizzlySetup (`.exe`) dari tombol Download di beranda. Versi `.exe` langsung disarankan agar integrasi Taskbar, System Tray, dan overlay Direct2D berjalan penuh.",
+        "Jika muncul jendela biru **Windows protected your PC** (SmartScreen), klik tulisan **More info** di bawah teks peringatan.",
+        "Klik tombol **Run anyway** untuk melanjutkan instalasi. Sebagai proyek indie mandiri, installer belum memakai sertifikat EV komersial berbayar tahunan.",
+        "Setelah terpasang, buka **Pengaturan Wizzly** lewat ikon Tray atau ikon Settings di Dock, lalu pilih bahasa di **Pengaturan Cepat (Quick Setup)**.",
       ],
     },
   },
+  SPOTLIGHT_WIKI,
+  FULLSCREEN_MULTIWINDOW_WIKI,
+  KEYBOARD_LAYOUT_WIKI,
+  WINDOW_TILING_WIKI,
+  WORKSPACES_WIKI,
   {
     id: "taskbar-mode-and-dock-autohide",
     slug: "taskbar-mode-and-dock-autohide",
     category: "dock",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
       en: "Taskbar Replacement, Smart Auto-Hide & Genie Effect",
       id: "Sembunyikan Taskbar Windows, Smart Auto-Hide & Efek Genie",
@@ -384,18 +532,18 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     },
     steps: {
       en: [
-        "Open Settings -> Behavior & Taskbar. Under 'Windows Taskbar Mode', choose 'Hide Total' for a pure macOS-style desktop, 'Auto-Hide', or 'Normal'.",
-        "Set 'Auto-Hide Dock' to 'Smart' (auto-hides only when an active window overlaps the Dock), 'Always', or 'Never'.",
-        "Fine-tune 'Reveal Sensitivity' between Strict (3px edge hit), Normal (4px), or Sensitive (12px), and adjust 'Auto-Hide Delay' from 200ms to 1500ms.",
-        "Enable 'Genie Minimize & Restore Effect' for smooth liquid-like window minimizing, or toggle 'Reserve Screen Space for Dock' so maximized windows never cover the Dock.",
-        "Tip: Right-click the Start/Launchpad icon on the Dock to trigger the Windows Quick Link menu (Win + X), or right-click the Spaces icon to toggle Show Desktop (Win + D).",
+        "Open **Settings -> Behavior & Taskbar**. Under **Windows Taskbar Mode**, choose `Hide Total` for a pure macOS-style desktop, `Auto-Hide`, or `Normal`.",
+        "Set **Auto-Hide Dock** to `Smart` (auto-hides only when an active window overlaps the Dock), `Always`, or `Never`.",
+        "Fine-tune **Reveal Sensitivity** between `Strict` (`3px` edge hit), `Normal` (`4px`), or `Sensitive` (`12px`), and adjust **Auto-Hide Delay** from `200ms` to `1500ms`.",
+        "Enable **Genie Minimize & Restore Effect** for smooth liquid-like window minimizing, or toggle **Reserve Screen Space for Dock** so maximized windows never cover the Dock.",
+        "Tip: Right-click the **Start/Launchpad** icon on the Dock to trigger the Windows Quick Link menu (`Win + X`), or right-click the **Spaces** icon to toggle Show Desktop (`Win + D`).",
       ],
       id: [
-        "Buka Settings -> Perilaku & Taskbar (Behavior & Taskbar). Pada 'Windows Taskbar Mode', pilih 'Hide Total' untuk tampilan bersih penuh, 'Auto-Hide', atau 'Normal'.",
-        "Atur 'Auto-Hide Dock' ke 'Smart' (sembunyi otomatis hanya saat jendela aplikasi menyentuh area Dock), 'Always', atau 'Never'.",
-        "Sesuaikan 'Reveal Sensitivity' antara Strict (3px), Normal (4px), atau Sensitive (12px), serta atur 'Auto-Hide Delay' dari 200ms hingga 1500ms.",
-        "Aktifkan 'Genie Minimize & Restore Effect' untuk animasi minimize halus, atau aktifkan 'Reserve Screen Space for Dock' agar jendela maximize tidak menutupi Dock.",
-        "Tips: Klik kanan ikon Start/Launchpad di Dock untuk membuka menu cepat Windows (Win + X), dan klik kanan ikon Spaces untuk Show Desktop (Win + D).",
+        "Buka **Settings -> Perilaku & Taskbar (Behavior & Taskbar)**. Pada **Windows Taskbar Mode**, pilih `Hide Total` untuk tampilan bersih penuh, `Auto-Hide`, atau `Normal`.",
+        "Atur **Auto-Hide Dock** ke `Smart` (sembunyi otomatis hanya saat jendela aplikasi menyentuh area Dock), `Always`, atau `Never`.",
+        "Sesuaikan **Reveal Sensitivity** antara `Strict` (`3px`), `Normal` (`4px`), atau `Sensitive` (`12px`), serta atur **Auto-Hide Delay** dari `200ms` hingga `1500ms`.",
+        "Aktifkan **Genie Minimize & Restore Effect** untuk animasi minimize halus, atau aktifkan **Reserve Screen Space for Dock** agar jendela maximize tidak menutupi Dock.",
+        "Tips: Klik kanan ikon **Start/Launchpad** di Dock untuk membuka menu cepat Windows (`Win + X`), dan klik kanan ikon **Spaces** untuk Show Desktop (`Win + D`).",
       ],
     },
   },
@@ -403,7 +551,8 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     id: "dynamic-island-shelf-karaoke-prayer",
     slug: "dynamic-island-shelf-karaoke-prayer",
     category: "notch",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
       en: "Dynamic Island: File Shelf, Floating Karaoke & Prayer Times",
       id: "Dynamic Island: File Shelf, Karaoke Lirik LRCLIB & Jadwal Sholat",
@@ -432,18 +581,18 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     },
     steps: {
       en: [
-        "Open Settings -> Dynamic Island and choose 'Position Style': 'Notch' (flush against the top screen edge) or 'Island' (floating pill below the top bezel).",
-        "Drag any file or image toward the top center of your screen to drop it onto the File Shelf, then drag it out into chat apps, emails, or folders anytime.",
-        "While media is playing, open Floating Karaoke from the Notch media pill. Drag any of its 8 edges/corners to resize, or click 'Switch Lyrics' to pick a different LRCLIB track match.",
-        "Enable 'Prayer' under Dynamic Island settings, pick your City / Coordinates (or Auto-Detect), and select Kemenag RI, MWL, ISNA, or Umm Al-Qura calculation.",
-        "Keep Privacy Indicators and Clipboard History enabled in Dynamic Island to see live Microphone/Camera dots and recall recent copied items right from the notch.",
+        "Open **Settings -> Dynamic Island** and choose **Position Style**: `Notch` (flush against the top screen edge) or `Island` (floating pill below the top bezel).",
+        "Drag any file or image toward the top center of your screen to drop it onto the **File Shelf**, then drag it out into chat apps, emails, or folders anytime.",
+        "While media is playing, open **Floating Karaoke** from the Notch media pill. Drag any of its 8 edges/corners to resize, or click **Switch Lyrics** to pick a different LRCLIB track match.",
+        "Enable **Prayer** under Dynamic Island settings, pick your City / Coordinates (or Auto-Detect), and select Kemenag RI, MWL, ISNA, or Umm Al-Qura calculation.",
+        "Keep **Privacy Indicators** and **Clipboard History** enabled in Dynamic Island to see live Microphone/Camera dots and recall recent copied items right from the notch.",
       ],
       id: [
-        "Buka Settings -> Dynamic Island, lalu pilih 'Position Style': 'Notch' (menempel di tepi atas layar) atau 'Island' (kapsul melayang sedikit di bawah tepi).",
-        "Tarik (drag) file atau gambar ke bagian atas tengah layar untuk menyimpannya sementara di File Shelf, lalu tarik keluar ke aplikasi chat atau folder kapan saja.",
-        "Saat musik diputar, buka Floating Karaoke dari pill media Notch. Kamu bisa mengubah ukurannya dari 8 sisi/sudut, atau klik 'Switch Lyrics' untuk memilih kecocokan lirik LRCLIB lain.",
-        "Aktifkan modul 'Prayer' di pengaturan Dynamic Island, isi Kota / Koordinat (atau Auto-Detect), lalu pilih metode hisab Kemenag RI, MWL, ISNA, atau Umm Al-Qura.",
-        "Aktifkan juga indikator privasi Kamera/Mikrofon serta Clipboard History agar riwayat salinan terbaru bisa diakses cepat langsung dari area Notch.",
+        "Buka **Settings -> Dynamic Island**, lalu pilih **Position Style**: `Notch` (menempel di tepi atas layar) atau `Island` (kapsul melayang sedikit di bawah tepi).",
+        "Tarik (*drag*) file atau gambar ke bagian atas tengah layar untuk menyimpannya sementara di **File Shelf**, lalu tarik keluar ke aplikasi chat atau folder kapan saja.",
+        "Saat musik diputar, buka **Floating Karaoke** dari pill media Notch. Kamu bisa mengubah ukurannya dari 8 sisi/sudut, atau klik **Switch Lyrics** untuk memilih kecocokan lirik LRCLIB lain.",
+        "Aktifkan modul **Prayer** di pengaturan Dynamic Island, isi Kota / Koordinat (atau Auto-Detect), lalu pilih metode hisab Kemenag RI, MWL, ISNA, atau Umm Al-Qura.",
+        "Aktifkan juga indikator privasi Kamera/Mikrofon serta **Clipboard History** agar riwayat salinan terbaru bisa diakses cepat langsung dari area Notch.",
       ],
     },
   },
@@ -451,7 +600,8 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     id: "direct2d-widgets-depth-ical",
     slug: "direct2d-widgets-depth-ical",
     category: "widgets",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
       en: "Desktop Widgets, Clock Depth Effect & iCal Calendar Sync",
       id: "Widget Desktop Direct2D, Efek Kedalaman Jam & Sinkronisasi iCal",
@@ -466,8 +616,8 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
       vi: "Tiện ích Direct2D, hiệu ứng chiều sâu đồng hồ & đồng bộ lịch iCal",
     },
     summary: {
-      en: "Place Clock, Vinyl Turntable, Calendar, and Sticky Memo on your wallpaper with magnetic snapping, transparent PNG Depth Effect, and .ics calendar feeds.",
-      id: "Pasang widget Jam, Vinyl, Kalender, dan Sticky Memo dengan efek tumpuk di belakang subjek wallpaper PNG serta sinkronisasi URL .ics.",
+      en: "Place Clock, Vinyl Turntable, Calendar, Sticky Memo, and Prayer Times on your wallpaper with magnetic snapping, transparent PNG Depth Effect, and .ics calendar feeds.",
+      id: "Pasang widget Jam, Vinyl, Kalender, Sticky Memo, dan Jadwal Sholat dengan efek tumpuk di belakang subjek wallpaper PNG serta sinkronisasi URL .ics.",
       ms: "Letakkan widget Jam, Vinyl, Kalendar dan Memo Melekit dengan kesan kedalaman PNG serta suapan .ics.",
       tr: "Saat, Plak, Takvim ve Yapışkan Not widget'larını PNG derinlik efekti ve .ics takvim eşitlemesiyle kullanın.",
       "zh-cn": "在桌面放置时钟、黑胶唱片、日历和便签小组件，支持透明 PNG 景深遮挡与 .ics 日历订阅。",
@@ -480,64 +630,63 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     },
     steps: {
       en: [
-        "Go to Settings -> Widgets and enable any of the 4 native Direct2D widgets: Clock, Vinyl Turntable, Calendar, or Sticky Memo To-Do.",
+        "Go to **Settings -> Widgets** and enable any of the native Direct2D widgets: **Clock**, **Vinyl Turntable**, **Calendar**, **Sticky Memo To-Do**, or **Desktop Prayer Times**.",
         "Drag widgets directly on your desktop — edge guidelines and magnetic snapping help align cards cleanly without overlap.",
-        "To place the Clock behind your wallpaper subject, turn on 'Depth Effect (Behind Subject)' in Clock widget settings and select a foreground subject cutout image (.png with transparent background).",
-        "In Calendar widget settings, paste an iCalendar / Google Calendar private '.ics' URL into 'Sync iCal / .ics URL' to view upcoming events right on your desktop.",
-        "Click on the Sticky Memo widget at any time to add or check off quick to-do notes directly without opening a heavy notes app.",
+        "To place the Clock behind your wallpaper subject, turn on **Depth Effect (Behind Subject)** in Clock widget settings and select a foreground subject cutout image (`.png` with transparent background).",
+        "In Calendar widget settings, paste an iCalendar / Google Calendar private `.ics` URL into **Sync iCal / .ics URL** to view upcoming events right on your desktop.",
+        "Click on the **Sticky Memo** widget at any time to add or check off quick to-do notes (or add them directly via Spotlight `todo ...` / `note ...`).",
       ],
       id: [
-        "Buka Settings -> Widget (Widgets), lalu aktifkan widget Direct2D yang kamu butuhkan: Jam (Clock), Vinyl Turntable, Kalender, atau Sticky Memo To-Do.",
-        "Geser widget langsung di desktop — garis bantu dan magnetic snapping membantu merapikan posisi antar widget secara presisi.",
-        "Agar jam terlihat berada di belakang objek wallpaper (seperti iOS/macOS), aktifkan 'Depth Effect (Behind Subject)' pada pengaturan widget Jam lalu pilih gambar potongan objek (.png latar transparan).",
-        "Di pengaturan widget Kalender, tempel tautan '.ics' dari Google Calendar / iCalendar ke kolom 'Sync iCal / .ics URL' untuk melihat jadwal langsung di desktop.",
-        "Klik widget Sticky Memo kapan saja untuk menulis atau mencentang daftar tugas dengan cepat langsung di atas wallpaper.",
+        "Buka **Settings -> Widget (Widgets)**, lalu aktifkan widget Direct2D yang kamu butuhkan: **Jam (Clock)**, **Vinyl Turntable**, **Kalender**, **Sticky Memo To-Do**, atau **Jadwal Sholat Desktop**.",
+        "Geser widget langsung di desktop — garis bantu dan *magnetic snapping* membantu merapikan posisi antar widget secara presisi.",
+        "Agar jam terlihat berada di belakang objek wallpaper (seperti iOS/macOS), aktifkan **Depth Effect (Behind Subject)** pada pengaturan widget Jam lalu pilih gambar potongan objek (`.png` latar transparan).",
+        "Di pengaturan widget Kalender, tempel tautan `.ics` dari Google Calendar / iCalendar ke kolom **Sync iCal / .ics URL** untuk melihat jadwal langsung di desktop.",
+        "Klik widget **Sticky Memo** kapan saja untuk menulis atau mencentang daftar tugas dengan cepat (atau tambah lewat Spotlight `todo ...` / `note ...`).",
       ],
     },
   },
   {
-    id: "spotlight-launchpad-and-shortcuts",
-    slug: "spotlight-launchpad-and-shortcuts",
+    id: "launchpad-and-browser-profiles",
+    slug: "launchpad-and-browser-profiles",
     category: "getting-started",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
-      en: "Spotlight Search (Alt+Space), Windows Key Launchpad & App Profiles",
-      id: "Spotlight Search (Alt+Space), Launchpad Tombol Win & Profil Browser",
-      ms: "Carian Spotlight (Alt+Space), Launchpad Kekunci Win & Profil Aplikasi",
-      tr: "Spotlight Arama (Alt+Space), Win Tuşu Launchpad ve Tarayıcı Profilleri",
-      "zh-cn": "Spotlight 搜索 (Alt+Space)、Win 键启动台与多浏览器配置分离",
-      "zh-hant": "Spotlight 搜尋 (Alt+Space)、Win 鍵啟動台與多瀏覽器設定檔分離",
-      es: "Búsqueda Spotlight (Alt+Space), Launchpad con tecla Win y perfiles",
-      "pt-br": "Busca Spotlight (Alt+Space), Launchpad na tecla Win e perfis",
-      uk: "Пошук Spotlight (Alt+Space), Launchpad клавішею Win та профілі",
-      pl: "Wyszukiwanie Spotlight (Alt+Space), Launchpad klawiszem Win i profile",
-      vi: "Tìm kiếm Spotlight (Alt+Space), Launchpad phím Win & hồ sơ trình duyệt",
+      en: "Windows Key Launchpad, Dock Icon Packs & Multi-Profile Browsers",
+      id: "Launchpad Tombol Windows, Paket Ikon Dock & Profil Browser Terpisah",
+      ms: "Launchpad Kekunci Win, Pek Ikon Dock & Profil Pelayar Berasingan",
+      tr: "Win Tuşu Launchpad, Dock Simge Paketleri ve Çoklu Tarayıcı Profilleri",
+      "zh-cn": "Win 键启动台、Dock 图标包与多浏览器配置分离",
+      "zh-hant": "Win 鍵啟動台、Dock 圖示包與多瀏覽器設定檔分離",
+      es: "Launchpad con tecla Win, packs de iconos y perfiles de navegador",
+      "pt-br": "Launchpad na tecla Win, pacotes de ícones e perfis de navegador",
+      uk: "Launchpad клавішею Win, набори іконок та профілі браузера",
+      pl: "Launchpad klawiszem Win, pakiety ikon i profile przeglądarek",
+      vi: "Launchpad phím Win, gói biểu tượng Dock & hồ sơ trình duyệt",
     },
     summary: {
-      en: "Launch apps and convert units with Alt+Space, bind the Windows key to Wizzly Launchpad, and separate work/personal browser windows cleanly.",
-      id: "Cari aplikasi & hitung cepat dengan Alt+Space, ubah tombol Windows menjadi Launchpad, dan pisahkan ikon profil browser di Dock.",
-      ms: "Cari aplikasi dengan Alt+Space, pautkan kekunci Windows ke Launchpad dan asingkan profil pelayar di Dock.",
-      tr: "Alt+Space ile uygulama arayın, Windows tuşunu Launchpad'e bağlayın ve tarayıcı profillerini ayırın.",
-      "zh-cn": "使用 Alt+Space 快速启动应用，将 Win 键绑定到启动台，并在 Dock 中区分不同浏览器配置窗口。",
-      "zh-hant": "使用 Alt+Space 快速啟動應用，將 Win 鍵綁定到啟動台，並在 Dock 中區分不同瀏覽器設定檔。",
-      es: "Abre apps con Alt+Space, vincula la tecla Windows a Launchpad y separa perfiles de navegador en el Dock.",
-      "pt-br": "Abra apps com Alt+Space, vincule a tecla Windows ao Launchpad e separe perfis de navegador no Dock.",
-      uk: "Шукайте програми через Alt+Space, призначте клавішу Win для Launchpad і розділяйте профілі браузера.",
-      pl: "Uruchamiaj aplikacje skrótem Alt+Space, przypisz klawisz Win do Launchpada i rozdzielaj profile przeglądarek.",
-      vi: "Mở ứng dụng với Alt+Space, gán phím Windows cho Launchpad và tách riêng hồ sơ trình duyệt trên Dock.",
+      en: "Bind the Windows key to Wizzly Launchpad, customize Dock icon packs, and keep Work/Personal browser windows separated automatically.",
+      id: "Ubah tombol Windows menjadi Launchpad, atur paket ikon Dock (Wizzly Pack), dan pisahkan ikon profil Chrome/Edge/Brave di Dock.",
+      ms: "Pautkan kekunci Windows ke Launchpad, pilih pek ikon Dock dan asingkan profil pelayar di Dock.",
+      tr: "Windows tuşunu Launchpad'e bağlayın, Dock simge paketlerini seçin ve tarayıcı profillerini ayırın.",
+      "zh-cn": "将 Win 键绑定到启动台、自定义 Dock 图标包，并在 Dock 中自动区分不同浏览器配置窗口。",
+      "zh-hant": "將 Win 鍵綁定到啟動台、自訂 Dock 圖示包，並在 Dock 中自動區分不同瀏覽器設定檔。",
+      es: "Vincula la tecla Windows a Launchpad, personaliza packs de iconos y separa perfiles de navegador en el Dock.",
+      "pt-br": "Vincule a tecla Windows ao Launchpad, personalize ícones no Dock e separe perfis de navegador.",
+      uk: "Призначте клавішу Win для Launchpad, налаштуйте іконки Dock і розділяйте профілі браузера.",
+      pl: "Przypisz klawisz Win do Launchpada, ustaw pakiety ikon i rozdzielaj profile przeglądarek.",
+      vi: "Gán phím Windows cho Launchpad, tùy chỉnh bộ biểu tượng và tách riêng hồ sơ trình duyệt trên Dock.",
     },
     steps: {
       en: [
-        "Open Settings -> Start & Search and enable 'Spotlight Search (Alt+Space)' to search apps, files, and quick expressions anywhere in Windows.",
-        "Optionally turn on 'Open Wizzly Launchpad with Windows (Start) Key' if you want tapping the Win key to open the full-screen Wizzly Launchpad grid instead of the default Start menu.",
-        "In Settings -> Dock Apps, pin your favorite apps or drag executables directly onto the Dock, and customize icon packs (including built-in Wizzly Pack icons).",
-        "Keep Multi-Profile browsers (such as Work vs Personal Edge/Chrome/Brave profiles) separated automatically on the Dock so clicking the Work profile never raises the wrong window.",
+        "Open **Settings -> Start & Search** and turn on **Open Wizzly Launchpad with Windows (Start) Key** if you want tapping the `Win` key to open the dedicated Launchpad grid instead of the default Start menu.",
+        "In **Settings -> Dock Apps**, pin your favorite apps or drag executables directly onto the Dock, and choose an icon pack (including built-in **Wizzly Pack** icons).",
+        "Keep **Multi-Profile Browsers** (Work vs Personal Edge/Chrome/Brave profiles) separated automatically on the Dock so clicking the Work profile never raises the wrong window.",
       ],
       id: [
-        "Buka Settings -> Start & Cari (Start & Search), lalu aktifkan 'Spotlight Search (Alt+Space)' untuk mencari aplikasi, file, dan hitungan cepat dari mana saja.",
-        "Jika suka tampilan grid layar penuh, aktifkan 'Open Wizzly Launchpad with Windows (Start) Key' agar menekan tombol Windows membuka Wizzly Launchpad.",
-        "Di Settings -> Aplikasi Dock (Dock Apps), tambahkan aplikasi favorit atau drag shortcut langsung ke Dock, lalu pilih paket ikon seperti Wizzly Pack.",
-        "Profil browser yang berbeda (misalnya Chrome/Edge Kerja vs Pribadi) dipisahkan otomatis di Dock agar jendela tidak saling tertukar saat diklik.",
+        "Buka **Settings -> Start & Cari (Start & Search)** dan aktifkan **Open Wizzly Launchpad with Windows (Start) Key** agar menekan tombol `Win` membuka Wizzly Launchpad.",
+        "Di **Settings -> Aplikasi Dock (Dock Apps)**, tambahkan aplikasi favorit atau *drag* shortcut langsung ke Dock, lalu pilih paket ikon seperti **Wizzly Pack**.",
+        "Profil browser yang berbeda (misalnya Chrome/Edge/Brave Kerja vs Pribadi) dipisahkan otomatis di Dock agar jendela tidak saling tertukar saat diklik.",
       ],
     },
   },
@@ -545,46 +694,88 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     id: "troubleshooting-games-uipi-languages",
     slug: "troubleshooting-games-uipi-languages",
     category: "troubleshooting",
-    updatedAt: "v1.1.7",
+    tier: "free",
+    updatedAt: "v0.1.8",
     title: {
-      en: "Troubleshooting: Fullscreen Games, Admin Apps (UIPI) & 11 Languages",
-      id: "Solusi Masalah: Game Fullscreen, Aplikasi Admin (UIPI) & Ganti 11 Bahasa",
-      ms: "Penyelesaian Masalah: Permainan Skrin Penuh, Aplikasi Admin & 11 Bahasa",
-      tr: "Sorun Giderme: Tam Ekran Oyunlar, Yönetici Uygulamaları (UIPI) ve 11 Dil",
-      "zh-cn": "常见问题：全屏游戏避让、管理员权限窗口 (UIPI) 与 11 种语言切换",
-      "zh-hant": "常見問題：全螢幕遊戲避讓、系統管理員視窗 (UIPI) 與 11 種語言切換",
-      es: "Solución de problemas: Juegos a pantalla completa, apps Admin (UIPI) y 11 idiomas",
-      "pt-br": "Solução de problemas: Jogos em tela cheia, apps Admin (UIPI) e 11 idiomas",
-      uk: "Вирішення проблем: Повноекранні ігри, програми Адміністратора (UIPI) та 11 мов",
-      pl: "Rozwiązywanie problemów: Gry pełnoekranowe, aplikacje Admina (UIPI) i 11 języków",
-      vi: "Khắc phục sự cố: Game toàn màn hình, ứng dụng Admin (UIPI) & 11 ngôn ngữ",
+      en: "General Troubleshooting: Multi-Monitor DPI, UIPI & 11 Languages Backup",
+      id: "Troubleshooting Umum: DPI Multi-Monitor, UIPI & Backup 11 Bahasa",
+      ms: "Penyelesaian Masalah Umum: DPI Multi-Monitor, UIPI & Sandaran 11 Bahasa",
+      tr: "Genel Sorun Giderme: Çoklu Monitör DPI, UIPI ve 11 Dil Yedekleme",
+      "zh-cn": "常见故障排除：多显示器 DPI 缩放、UIPI 权限与 11 种语言备份",
+      "zh-hant": "常見疑難排解：多螢幕 DPI 縮放、UIPI 權限與 11 種語言備份",
+      es: "Solución de problemas general: DPI multi-monitor, UIPI y copia en 11 idiomas",
+      "pt-br": "Solução de problemas geral: DPI multi-monitor, UIPI e backup em 11 idiomas",
+      uk: "Загальне вирішення проблем: DPI кількох моніторів, UIPI та резервна копія",
+      pl: "Ogólne rozwiązywanie problemów: DPI wielu monitorów, UIPI i kopia zapasowa",
+      vi: "Khắc phục sự cố chung: DPI đa màn hình, UIPI & Sao lưu 11 ngôn ngữ",
     },
     summary: {
-      en: "How Wizzly avoids interfering with fullscreen games, why Administrator windows ignore non-elevated drag/drop (UIPI), and how to switch or reset settings.",
-      id: "Cara Wizzly berhenti otomatis saat main game fullscreen, kendala drag/kontrol jendela Run as Administrator (UIPI), serta cara ganti bahasa atau reset.",
-      ms: "Cara Wizzly bersembunyi semasa permainan skrin penuh, had tingkap Admin (UIPI) dan cara menukar bahasa.",
-      tr: "Tam ekran oyunlarda otomatik gizlenme, Yönetici pencerelerindeki UIPI sınırı ve dil/ayar sıfırlama adımları.",
-      "zh-cn": "全屏游戏/视频自动避让机制、管理员权限窗口的 UIPI 限制说明，以及切换 11 种语言或备份恢复。",
-      "zh-hant": "全螢幕遊戲/影片自動避讓機制、系統管理員視窗的 UIPI 限制說明，以及切換 11 種語言或備份還原。",
-      es: "Comportamiento en juegos a pantalla completa, límites UIPI en ventanas Admin y cómo cambiar entre los 11 idiomas.",
-      "pt-br": "Comportamento em jogos em tela cheia, limites UIPI em janelas Admin e como alternar entre os 11 idiomas.",
-      uk: "Поведінка під час повноекранних ігор, обмеження UIPI для вікон адміністратора та вибір з 11 мов.",
-      pl: "Zachowanie w grach pełnoekranowych, ograniczenia UIPI dla okien administratora i przełączanie 11 języków.",
-      vi: "Tự động ẩn khi chơi game toàn màn hình, giới hạn UIPI với cửa sổ Admin và cách đổi giữa 11 ngôn ngữ.",
+      en: "Fix DPI scaling shifts after monitor changes, understand Windows UIPI limits on elevated apps, and switch or backup your JSON configuration across 11 languages.",
+      id: "Kalibrasi ulang posisi setelah ganti DPI/scaling monitor, pahami batasan UIPI pada aplikasi Administrator, serta cara ganti bahasa atau ekspor backup JSON.",
+      ms: "Betulkan skala DPI selepas tukar monitor, fahami had UIPI pada aplikasi Admin dan sandarkan tetapan JSON.",
+      tr: "Monitör DPI değişikliklerinden sonra kalibrasyon yapın, Yönetici pencerelerindeki UIPI sınırını öğrenin ve JSON yedeği alın.",
+      "zh-cn": "调整显示器 DPI 缩放后的校准方法、管理员窗口 UIPI 权限说明，以及 11 种语言切换和 JSON 配置导出。",
+      "zh-hant": "調整螢幕 DPI 縮放後的校準方法、系統管理員視窗 UIPI 權限說明，與 11 種語言切換及 JSON 備份。",
+      es: "Corrige el escalado DPI tras cambiar monitores, entiende los límites UIPI en apps Admin y exporta tu copia JSON.",
+      "pt-br": "Ajuste a escala DPI ao trocar monitores, entenda os limites UIPI em apps Admin e exporte seu backup JSON.",
+      uk: "Виправте зміщення після зміни DPI монітора, дізнайтеся про обмеження UIPI та створіть резервну копію JSON.",
+      pl: "Skoryguj skalowanie DPI po zmianie monitorów, poznaj ograniczenia UIPI dla okien Admina i wyeksportuj kopię JSON.",
+      vi: "Hiệu chỉnh lại DPI khi đổi màn hình, hiểu giới hạn UIPI với ứng dụng Admin và sao lưu cấu hình JSON.",
     },
     steps: {
       en: [
-        "Fullscreen Games & Videos: Wizzly automatically detects true fullscreen apps and hides the Dock and Notch so it never steals focus or causes micro-stutter during gameplay.",
-        "Windows Running as Administrator (UIPI): Because Wizzly runs normally without forcing UAC admin prompts, Windows security blocks minimizing/dragging windows launched 'As Administrator' unless Wizzly is launched with matching elevation.",
-        "Multi-Monitor Scaling Tips: If icons look slightly off after changing Windows display scaling (e.g. 125% to 100%), open System Tray -> Restart Wizzly so DPI metrics recalibrate cleanly. (Dedicated per-monitor Dock & Notch support is also planned for Wizzly Pro.)",
-        "Change Language or Backup Settings: Open Settings -> System & Backup (or Quick Setup) to switch between all 11 supported languages (EN, ID, MS, TR, 简体, 繁體, ES, PT-BR, UK, PL, VI) or export/import your JSON config backup.",
+        "**Multi-Monitor Scaling Tips:** If icons or widgets look offset after changing Windows display scaling (e.g., `125%` to `100%`), right-click **System Tray -> Restart Wizzly** so DPI metrics recalibrate cleanly.",
+        "**Windows Running as Administrator (UIPI):** Because Wizzly runs normally without forcing UAC admin prompts, Windows security blocks minimizing/dragging/tiling windows launched *As Administrator* unless Wizzly is launched with matching elevation.",
+        "**Change Language or Backup Settings:** Open **Settings -> System & Backup** (or **Quick Setup**) to switch between all **11 built-in languages** (`EN`, `ID`, `MS`, `TR`, `简中`, `繁中`, `ES`, `PT-BR`, `UK`, `PL`, `VI`) or community `locales/*.json` files, and export/import your full JSON config backup.",
       ],
       id: [
-        "Game & Video Fullscreen: Wizzly mendeteksi aplikasi fullscreen secara otomatis lalu menyembunyikan Dock dan Notch agar tidak mencuri fokus klik atau mengganggu FPS.",
-        "Aplikasi Run as Administrator (UIPI): Secara default Wizzly berjalan tanpa hak Admin demi keamanan dan kemudahan autostart, sehingga aturan Windows UIPI membatasi kontrol jendela yang dibuka sebagai Administrator.",
-        "Perubahan DPI / Scaling Layar: Jika kamu baru mengganti Display Scaling Windows (misalnya 125% ke 100%), klik ikon System Tray Wizzly lalu pilih Restart agar posisi Dock & Widget terkalibrasi ulang.",
-        "Ganti Bahasa atau Cadangkan Pengaturan: Buka Settings -> Sistem & Cadangan (System & Backup) atau Quick Setup untuk memilih salah satu dari 11 bahasa (termasuk Bahasa Indonesia) serta ekspor/impor cadangan pengaturan.",
+        "**Perubahan DPI / Scaling Layar:** Jika posisi ikon atau widget bergeser setelah mengganti Display Scaling Windows (misalnya `125%` ke `100%`), klik kanan ikon **System Tray Wizzly -> Restart** agar metrik DPI terkalibrasi ulang.",
+        "**Aplikasi Run as Administrator (UIPI):** Secara default Wizzly berjalan tanpa hak Admin demi keamanan dan autostart, sehingga aturan Windows UIPI membatasi kontrol (minimize/drag/tiling/input language) pada jendela yang dibuka sebagai Administrator.",
+        "**Ganti Bahasa atau Cadangkan Pengaturan:** Buka **Settings -> Sistem & Cadangan (System & Backup)** atau **Quick Setup** untuk memilih salah satu dari **11 bahasa bawaan** (`EN`, `ID`, `MS`, `TR`, `简中`, `繁中`, `ES`, `PT-BR`, `UK`, `PL`, `VI`) atau file `locales/*.json` komunitas, serta ekspor/impor cadangan JSON.",
       ],
     },
   },
 ];
+
+export interface AggregatedQaItem {
+  id: string;
+  q: string;
+  a: string;
+  guideId: string;
+  guideTitle: string;
+  sectionId: string;
+  sectionTitle: string;
+  category: Exclude<TutorialCategory, "all">;
+  tier: DocTier;
+}
+
+/**
+ * Collects all Q&A blocks across every wiki guide in the requested language (with EN fallback).
+ */
+export function getAllWikiQaItems(lang: Lang): AggregatedQaItem[] {
+  const results: AggregatedQaItem[] = [];
+  for (const item of TUTORIAL_ITEMS) {
+    const sections = item.sections?.[lang] ?? item.sections?.en;
+    if (!sections) continue;
+    const guideTitle = item.title[lang] ?? item.title.en;
+    for (const section of sections) {
+      for (const block of section.blocks) {
+        if (block.type !== "qa") continue;
+        block.items.forEach((qa, idx) => {
+          results.push({
+            id: `${item.id}__${section.id}__${idx}`,
+            q: qa.q,
+            a: qa.a,
+            guideId: item.id,
+            guideTitle,
+            sectionId: section.id,
+            sectionTitle: section.title,
+            category: item.category,
+            tier: item.tier,
+          });
+        });
+      }
+    }
+  }
+  return results;
+}
