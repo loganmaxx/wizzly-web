@@ -14,6 +14,7 @@ import {
   Download,
   ExternalLink,
   FolderKanban,
+  Globe,
   KeyRound,
   LayoutGrid,
   Loader2,
@@ -62,6 +63,9 @@ interface CheckoutConfig {
   clientKey: string | null;
   snapJsUrl: string;
   emailConfigured: boolean;
+  kofiConfigured: boolean;
+  kofiUrl: string;
+  kofiPriceUsd: number;
 }
 
 interface StoredOrderSession {
@@ -93,6 +97,7 @@ interface OrderStatusData {
 
 interface RecoveredLicenseData {
   orderId: string;
+  provider?: string;
   email: string;
   status: OrderStatus;
   amountIdr: number;
@@ -106,11 +111,23 @@ interface RecoveredLicenseData {
   redirectUrl: string | null;
 }
 
+function formatOrderAmount(amount: number, currency?: string | null): string {
+  const cur = (currency ?? "IDR").trim().toUpperCase();
+  if (cur === "USD") {
+    return `$${(amount / 100).toFixed(2)} USD`;
+  }
+  if (cur !== "IDR") {
+    return `${(amount / 100).toFixed(2)} ${cur}`;
+  }
+  return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
 function downloadLicenseBackupFile(params: {
   licenseKey: string;
   orderId: string;
   email: string;
   amountIdr: number;
+  currency?: string;
 }) {
   const lines = [
     "========================================",
@@ -120,7 +137,7 @@ function downloadLicenseBackupFile(params: {
     `License Key : ${params.licenseKey}`,
     `Order ID    : ${params.orderId}`,
     `Email       : ${params.email}`,
-    `Amount Paid : Rp ${params.amountIdr.toLocaleString("id-ID")}`,
+    `Amount Paid : ${formatOrderAmount(params.amountIdr, params.currency)}`,
     `Quota       : Up to 2 Windows PCs (Lifetime)`,
     "",
     "How to Activate / Cara Aktivasi:",
@@ -129,7 +146,7 @@ function downloadLicenseBackupFile(params: {
     "3. Paste the License Key into 'Redeem License Key' and click Redeem Key.",
     "",
     "Need to look up your key again later?",
-    "Visit https://wizzly.web.id/pro/ -> Find My License (Email + Order ID).",
+    "Visit https://wizzly.web.id/pro/ -> Find My License (Email + Order / Transaction ID).",
     "",
   ];
   const blob = new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" });
@@ -144,7 +161,18 @@ function downloadLicenseBackupFile(params: {
 }
 
 const DEFAULT_PRICE_IDR = 39_000;
+const DEFAULT_KOFI_URL = "https://ko-fi.com/s/06637f73c1";
+const DEFAULT_KOFI_USD = 3.99;
 const LAST_ORDER_STORAGE_KEY = "wizzly_pro_last_order_v1";
+
+function isIndonesianBrowserTimezone(): boolean {
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    return tz === "Asia/Jakarta" || tz === "Asia/Makassar" || tz === "Asia/Jayapura" || tz === "Asia/Pontianak";
+  } catch {
+    return false;
+  }
+}
 
 function orderStorageKey(orderId: string): string {
   return `wizzly_pro_order_v1_${orderId}`;
@@ -261,6 +289,7 @@ function formatPaymentType(raw: string | null, isId: boolean): string {
     permata: "Permata VA",
     credit_card: isId ? "Kartu Kredit / Debit" : "Credit / Debit Card",
     cstore: "Alfamart / Indomaret",
+    kofi_shop: "Ko-fi Shop (PayPal / Card)",
   };
   return map[raw.toLowerCase()] ?? raw.replace(/_/g, " ").toUpperCase();
 }
@@ -285,8 +314,13 @@ export function ProCheckoutPage() {
     clientKey: null,
     snapJsUrl: "https://app.sandbox.midtrans.com/snap/snap.js",
     emailConfigured: false,
+    kofiConfigured: true,
+    kofiUrl: DEFAULT_KOFI_URL,
+    kofiPriceUsd: DEFAULT_KOFI_USD,
   });
   const [configLoaded, setConfigLoaded] = useState(false);
+  const [payRegion, setPayRegion] = useState<"midtrans" | "kofi">("midtrans");
+  const regionTouchedRef = useRef(false);
 
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -423,7 +457,23 @@ export function ProCheckoutPage() {
             clientKey: data.clientKey ?? null,
             snapJsUrl: data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js",
             emailConfigured: Boolean(data.emailConfigured),
+            kofiConfigured:
+              typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true,
+            kofiUrl:
+              typeof data.kofiUrl === "string" && data.kofiUrl.trim()
+                ? data.kofiUrl.trim()
+                : DEFAULT_KOFI_URL,
+            kofiPriceUsd:
+              typeof data.kofiPriceUsd === "number" && data.kofiPriceUsd > 0
+                ? data.kofiPriceUsd
+                : DEFAULT_KOFI_USD,
           });
+          if (!regionTouchedRef.current) {
+            const preferIndonesia = isId || isIndonesianBrowserTimezone();
+            const kofiReady =
+              typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true;
+            setPayRegion(preferIndonesia || !kofiReady ? "midtrans" : "kofi");
+          }
           // Preload Midtrans Snap.js early so popup opens instantly when user clicks Pay / Continue
           if (data.clientKey && (data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js")) {
             void loadSnapScript(
@@ -660,11 +710,13 @@ export function ProCheckoutPage() {
       );
       return;
     }
-    if (!/^WIZZ-[A-Z0-9-]{6,32}$/.test(cleanOrderId)) {
+    const looksValidMidtrans = /^WIZZ-[A-Z0-9-]{6,32}$/.test(cleanOrderId);
+    const looksValidKofi = /^(KOFI-)?[A-Z0-9-]{8,64}$/.test(cleanOrderId);
+    if (!looksValidMidtrans && !looksValidKofi) {
       setRecoverError(
         isId
-          ? "Masukkan Order ID yang valid (contoh: WIZZ-20261213-XXXXXX dari bukti bayar Midtrans)."
-          : "Please enter a valid Order ID (e.g. WIZZ-20261213-XXXXXX from your Midtrans receipt)."
+          ? "Masukkan Order ID Midtrans (WIZZ-20261213-XXXXXX) atau Ko-fi Transaction ID yang valid."
+          : "Please enter a valid Midtrans Order ID (WIZZ-20261213-XXXXXX) or Ko-fi Transaction ID."
       );
       return;
     }
@@ -846,8 +898,8 @@ export function ProCheckoutPage() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
             {isId
-              ? `Sekali bayar ${formatIdr(config.amountIdr)} untuk ${config.maxDevices} perangkat Windows — tanpa langganan bulanan. Dapatkan License Key instan lewat QRIS, GoPay, atau Virtual Account.`
-              : `One-time payment of ${formatIdr(config.amountIdr)} for up to ${config.maxDevices} Windows PCs — no recurring subscription. Instant license key delivery via QRIS, GoPay, Virtual Account, or card.`}
+              ? `Sekali bayar ${formatIdr(config.amountIdr)} (Indonesia) atau $${config.kofiPriceUsd.toFixed(2)} USD (Internasional) untuk ${config.maxDevices} perangkat Windows — tanpa langganan bulanan.`
+              : `One-time payment of $${config.kofiPriceUsd.toFixed(2)} USD (International via Ko-fi) or ${formatIdr(config.amountIdr)} (Indonesia via Midtrans) for up to ${config.maxDevices} Windows PCs — no recurring subscription.`}
           </p>
         </motion.div>
 
@@ -892,8 +944,8 @@ export function ProCheckoutPage() {
                     </h2>
                     <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                       {isId
-                        ? "Sudah pernah beli Wizzly Pro? Masukkan email dan Order ID dari bukti pembayaran Midtrans untuk menampilkan kode lisensi dan sisa slot PC kamu."
-                        : "Already purchased Wizzly Pro? Enter your purchase email and Order ID from your Midtrans receipt to view your license key and active device slots."}
+                        ? "Sudah pernah beli Wizzly Pro? Masukkan email dan Order ID Midtrans atau Transaction ID Ko-fi kamu untuk menampilkan kode lisensi dan sisa slot PC."
+                        : "Already purchased Wizzly Pro? Enter your purchase email and your Midtrans Order ID or Ko-fi Transaction ID to view your license key and active device slots."}
                     </p>
                   </div>
 
@@ -922,7 +974,7 @@ export function ProCheckoutPage() {
                         htmlFor="recover-order-id"
                         className="block text-xs font-semibold text-[var(--text-primary)]"
                       >
-                        Order ID Midtrans
+                        {isId ? "Order ID / Ko-fi Transaction ID" : "Order ID / Ko-fi Transaction ID"}
                       </label>
                       <input
                         id="recover-order-id"
@@ -930,13 +982,13 @@ export function ProCheckoutPage() {
                         required
                         value={recoverOrderId}
                         onChange={(e) => setRecoverOrderId(e.target.value.toUpperCase())}
-                        placeholder="WIZZ-20261213-XXXXXX"
+                        placeholder="WIZZ-20261213-XXXXXX or Ko-fi Transaction ID"
                         className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm uppercase text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
                       />
                       <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
                         {isId
-                          ? "Order ID tertera di bukti bayar Midtrans (format WIZZ-YYYYMMDD-XXXXXX)."
-                          : "Find your Order ID on your Midtrans payment receipt (format WIZZ-YYYYMMDD-XXXXXX)."}
+                          ? "Bisa pakai Order ID Midtrans (WIZZ-YYYYMMDD-XXXXXX) atau Transaction ID dari email bukti bayar Ko-fi."
+                          : "Use your Midtrans Order ID (WIZZ-YYYYMMDD-XXXXXX) or the Transaction ID from your Ko-fi receipt email."}
                       </p>
                     </div>
 
@@ -1021,6 +1073,7 @@ export function ProCheckoutPage() {
                                     orderId: recoveredData.orderId,
                                     email: recoveredData.email,
                                     amountIdr: recoveredData.amountIdr,
+                                    currency: recoveredData.currency,
                                   })
                                 }
                                 className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
@@ -1087,6 +1140,201 @@ export function ProCheckoutPage() {
                 </div>
               ) : !activeSession || !orderStatus ? (
                 <>
+                  {/* Payment region selector: Indonesia (Midtrans) vs International (Ko-fi) */}
+                  <div className="mb-5 grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        regionTouchedRef.current = true;
+                        setPayRegion("midtrans");
+                        setErrorMsg(null);
+                      }}
+                      className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                        payRegion === "midtrans"
+                          ? "border-[#2878FF] bg-[#2878FF]/10 shadow-sm dark:border-[#31C8FF] dark:bg-[#31C8FF]/12"
+                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+                        <CreditCard className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
+                        {isId ? "Indonesia · Midtrans" : "Indonesia · Midtrans"}
+                      </span>
+                      <span className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                        QRIS · GoPay · VA · {formatIdr(config.amountIdr)}
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        regionTouchedRef.current = true;
+                        setPayRegion("kofi");
+                        setErrorMsg(null);
+                      }}
+                      className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                        payRegion === "kofi"
+                          ? "border-[#2878FF] bg-[#2878FF]/10 shadow-sm dark:border-[#31C8FF] dark:bg-[#31C8FF]/12"
+                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+                      }`}
+                    >
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+                        <Globe className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
+                        {isId ? "Internasional · Ko-fi" : "International · Ko-fi"}
+                      </span>
+                      <span className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                        PayPal · Card · ${config.kofiPriceUsd.toFixed(2)} USD
+                      </span>
+                    </button>
+                  </div>
+
+                  {payRegion === "kofi" ? (
+                    <>
+                      <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                              Wizzly Pro Lifetime
+                            </span>
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
+                              International
+                            </span>
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
+                            <span className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
+                              ${config.kofiPriceUsd.toFixed(2)}
+                            </span>
+                            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                              USD
+                            </span>
+                            <span className="text-xs font-medium text-[var(--text-secondary)]">
+                              {isId ? "/ sekali bayar" : "/ one-time"}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="shrink-0 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
+                          {config.maxDevices} PCs
+                        </span>
+                      </div>
+
+                      {configLoaded && !config.kofiConfigured && (
+                        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300">
+                          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                          <div>
+                            {isId
+                              ? "Webhook Ko-fi sedang dalam konfigurasi di server. Pastikan kamu sudah memasang KOFI_VERIFICATION_TOKEN di Cloudflare Pages."
+                              : "Ko-fi webhook delivery is still being configured on the server. You can also try the 7-day free trial inside Wizzly."}
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                        <div className="font-semibold text-[var(--text-primary)]">
+                          {isId
+                            ? "Cara Pembelian Internasional (via Ko-fi):"
+                            : "How International Checkout Works (via Ko-fi):"}
+                        </div>
+                        <ol className="mt-2 list-decimal space-y-1.5 pl-4">
+                          <li>
+                            {isId
+                              ? "Klik tombol di bawah untuk membuka halaman Ko-fi Shop resmi Wizzly Pro dan bayar dengan PayPal atau kartu internasional."
+                              : "Click below to open the official Wizzly Pro Ko-fi Shop page and pay with PayPal or international card."}
+                          </li>
+                          <li>
+                            {isId
+                              ? "License Key (WIZZ-PRO-XXXX-XXXX) otomatis dikirim ke email checkout kamu dalam ~1 menit."
+                              : "Your unique License Key (WIZZ-PRO-XXXX-XXXX) is emailed automatically to your checkout email within ~1 minute."}
+                          </li>
+                          <li>
+                            {isId
+                              ? "Email masuk spam atau belum muncul? Buka tab Cek / Pulihkan Key di atas pakai email + Ko-fi Transaction ID kamu."
+                              : "Email didn't arrive or landed in spam? Switch to Find My License above using your email + Ko-fi Transaction ID."}
+                          </li>
+                        </ol>
+                      </div>
+
+                      <a
+                        href={config.kofiUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6]"
+                      >
+                        <Globe className="h-4 w-4" />
+                        {isId
+                          ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
+                          : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+
+                      <button
+                        type="button"
+                        onClick={() => setCardMode("recover")}
+                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                      >
+                        <KeyRound className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
+                        {isId
+                          ? "Sudah bayar di Ko-fi? Ambil / Cek License Key di sini"
+                          : "Already paid on Ko-fi? Look up your License Key here"}
+                      </button>
+
+                      <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-4">
+                        {["PayPal", "Visa / Mastercard", "Apple Pay", "Google Pay", "Ko-fi Shop"].map(
+                          (method) => (
+                            <span
+                              key={method}
+                              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                            >
+                              {method}
+                            </span>
+                          )
+                        )}
+                      </div>
+                      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+                        {isId
+                          ? "Diproses aman via Ko-fi & PayPal. Lisensi seumur hidup untuk hingga 2 PC Windows."
+                          : "Processed securely via Ko-fi & PayPal. Lifetime license valid for up to 2 Windows PCs."}
+                      </p>
+                      <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
+                        {isId ? (
+                          <>
+                            Dengan melanjutkan pembayaran, kamu menyetujui{" "}
+                            <Link
+                              href="/terms"
+                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                            >
+                              Syarat &amp; Ketentuan
+                            </Link>{" "}
+                            (termasuk kebijakan non-refundable setelah key terbit) serta{" "}
+                            <Link
+                              href="/privacy"
+                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                            >
+                              Kebijakan Privasi
+                            </Link>
+                            .
+                          </>
+                        ) : (
+                          <>
+                            By proceeding with payment, you agree to our{" "}
+                            <Link
+                              href="/terms"
+                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                            >
+                              Terms &amp; Conditions
+                            </Link>{" "}
+                            (including non-refundable web keys once issued) and{" "}
+                            <Link
+                              href="/privacy"
+                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                            >
+                              Privacy Policy
+                            </Link>
+                            .
+                          </>
+                        )}
+                      </p>
+                    </>
+                  ) : (
+                    <>
                   <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
@@ -1299,6 +1547,8 @@ export function ProCheckoutPage() {
                       </>
                     )}
                   </p>
+                    </>
+                  )}
                 </>
               ) : orderStatus.status === "paid" && orderStatus.licenseKey ? (
                 /* PAID / SUCCESS STATE */
@@ -1356,12 +1606,13 @@ export function ProCheckoutPage() {
                         <button
                           type="button"
                           onClick={() =>
-                            downloadLicenseBackupFile({
-                              licenseKey: orderStatus.licenseKey!,
-                              orderId: orderStatus.orderId,
-                              email: orderStatus.email,
-                              amountIdr: orderStatus.amountIdr,
-                            })
+                              downloadLicenseBackupFile({
+                                licenseKey: orderStatus.licenseKey!,
+                                orderId: orderStatus.orderId,
+                                email: orderStatus.email,
+                                amountIdr: orderStatus.amountIdr,
+                                currency: orderStatus.currency,
+                              })
                           }
                           title={isId ? "Unduh cadangan .txt" : "Download .txt backup"}
                           className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
@@ -1392,7 +1643,7 @@ export function ProCheckoutPage() {
                         {isId ? "Total Dibayar" : "Amount Paid"}
                       </dt>
                       <dd className="font-semibold text-[var(--text-primary)]">
-                        {formatIdr(orderStatus.amountIdr)}
+                        {formatOrderAmount(orderStatus.amountIdr, orderStatus.currency)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">
@@ -1527,7 +1778,7 @@ export function ProCheckoutPage() {
                         {isId ? "Nominal" : "Amount"}
                       </dt>
                       <dd className="font-semibold text-[var(--text-primary)]">
-                        {formatIdr(orderStatus.amountIdr)}
+                        {formatOrderAmount(orderStatus.amountIdr, orderStatus.currency)}
                       </dd>
                     </div>
                     <div className="flex items-center justify-between gap-2">

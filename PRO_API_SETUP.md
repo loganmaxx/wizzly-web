@@ -132,3 +132,32 @@ Di **Midtrans Dashboard → Settings → Configuration**:
    ```
 2. Uji UI langsung di browser: buka `https://wizzly.web.id/pro/`, masukkan email, selesaikan pembayaran uji menggunakan [Midtrans Sandbox Payment Simulator](https://simulator.sandbox.midtrans.com/), lalu pastikan License Key `WIZZ-PRO-...` langsung tampil di layar dan bisa di-redeem di aplikasi Wizzly.
 3. Setelah semua uji Sandbox sukses, ganti `MIDTRANS_SERVER_KEY` & `MIDTRANS_CLIENT_KEY` ke kunci **Production**, ubah `MIDTRANS_IS_PRODUCTION` menjadi `true`, lalu redeploy!
+
+---
+
+## 7. Setup Checkout Internasional (Ko-fi Shop — PayPal & Kartu Global)
+
+Untuk pembeli luar negeri (USD `$3.99` Lifetime, 2 PC), `wizzly-web` mendukung **Ko-fi Shop Webhook** tanpa perlu migrasi D1 baru (memakai tabel `orders` & `licenses` yang sama dengan `provider = 'kofi'` dan `currency = 'USD'`).
+
+### A. Tambahkan Environment Variables di Cloudflare Pages
+Di **Workers & Pages → `wizzly-web` → Settings → Variables and Secrets**, tambahkan:
+
+| Variable | Tipe | Nilai | Keterangan |
+|---|---|---|---|
+| `KOFI_VERIFICATION_TOKEN` | **Secret** | *(dari Ko-fi Webhooks → Advanced)* | Token rahasia untuk memverifikasi webhook Ko-fi |
+| `KOFI_PRO_ITEM_CODE` | Plaintext | `06637f73c1` | Kode `direct_link_code` produk Wizzly Pro di Ko-fi Shop |
+| `KOFI_PRO_URL` | Plaintext | `https://ko-fi.com/s/06637f73c1` | Link produk Ko-fi Shop yang tampil di `/pro/` |
+| `KOFI_PRO_MIN_USD` *(opsional)* | Plaintext | `3.99` | Nominal minimum USD yang diterima webhook |
+| `RESEND_API_KEY` *(sangat disarankan)* | **Secret** | `re_...` | Mengirim License Key otomatis ke email checkout pembeli Ko-fi |
+
+### B. Pengaturan di Dashboard Ko-fi
+1. Buka `https://ko-fi.com/manage/webhooks`.
+2. Isi **Webhook URL**: `https://wizzly.web.id/api/kofi-webhook` lalu simpan.
+3. Pembeli internasional yang tidak melihat email juga bisa langsung mengambil kodenya kapan saja di `https://wizzly.web.id/pro/` → tab **Find My License** menggunakan **email checkout + Ko-fi Transaction ID**.
+
+### C. Uji End-to-End Webhook Ko-fi
+Setelah `git push` dan deploy Cloudflare Pages selesai, jalankan:
+```powershell
+node scripts/test-kofi-webhook.mjs --url https://wizzly.web.id --token <KOFI_VERIFICATION_TOKEN> --email kamu@email.com
+```
+Skrip ini menguji penolakan token palsu (`401`), ping test bawaan Ko-fi (`200 ignored`), penerbitan key `WIZZ-PRO-...`, idempotency webhook ganda, serta pemulihan key via `/api/license/recover`.

@@ -33,6 +33,14 @@ export interface ProApiEnv {
   RESEND_API_KEY?: string;
   /** Optional Resend sender header, e.g. "Wizzly Pro <license@wizzly.web.id>" */
   RESEND_FROM_EMAIL?: string;
+  /** Secret Verification Token from Ko-fi Dashboard -> Webhooks -> Advanced */
+  KOFI_VERIFICATION_TOKEN?: string;
+  /** Ko-fi Shop direct_link_code for Wizzly Pro (default: 06637f73c1) */
+  KOFI_PRO_ITEM_CODE?: string;
+  /** Public Ko-fi Shop URL for Wizzly Pro (default: https://ko-fi.com/s/06637f73c1) */
+  KOFI_PRO_URL?: string;
+  /** Minimum USD amount accepted for Ko-fi Wizzly Pro Shop Order (default: 3.99) */
+  KOFI_PRO_MIN_USD?: string;
   /** Optional Supabase overrides for verifying /admin JWTs against public.wizzly_admins */
   SUPABASE_URL?: string;
   SUPABASE_PUBLISHABLE_KEY?: string;

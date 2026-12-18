@@ -458,13 +458,19 @@ export async function fetchMidtransTransactionStatus(
   return data;
 }
 
-async function generateAndInsertLicenseForOrder(
+export async function generateAndInsertLicenseForOrder(
   env: ProApiEnv,
   order: OrderRow,
   paymentType: string | null,
-  now: number
+  now: number,
+  options?: { note?: string; maxDevices?: number }
 ): Promise<string> {
-  const note = `Midtrans Checkout${paymentType ? ` (${paymentType})` : ""}`;
+  const note =
+    options?.note?.trim() ||
+    (order.provider === "kofi"
+      ? `Ko-fi Shop${paymentType ? ` (${paymentType})` : ""}`
+      : `Midtrans Checkout${paymentType ? ` (${paymentType})` : ""}`);
+  const maxDevices = Math.max(1, Math.min(10, options?.maxDevices ?? DEFAULT_MAX_DEVICES));
   let lastErr: unknown = null;
   for (let attempt = 0; attempt < 5; attempt++) {
     const key = generateLicenseKey("PRO");
@@ -472,7 +478,7 @@ async function generateAndInsertLicenseForOrder(
       await env.DB.prepare(
         "INSERT INTO licenses (license_key, status, max_devices, email, order_id, note, created_at) VALUES (?, 'active', ?, ?, ?, ?, ?)"
       )
-        .bind(key, DEFAULT_MAX_DEVICES, order.email, order.order_id, note, now)
+        .bind(key, maxDevices, order.email, order.order_id, note, now)
         .run();
       return key;
     } catch (err) {
@@ -495,6 +501,17 @@ function escapeHtml(raw: string): string {
 
 function formatIdr(amount: number): string {
   return `Rp ${amount.toLocaleString("id-ID")}`;
+}
+
+export function formatOrderAmount(amount: number, currency?: string | null): string {
+  const cur = (currency ?? "IDR").trim().toUpperCase();
+  if (cur === "USD") {
+    return `$${(amount / 100).toFixed(2)} USD`;
+  }
+  if (cur !== "IDR") {
+    return `${(amount / 100).toFixed(2)} ${cur}`;
+  }
+  return formatIdr(amount);
 }
 
 export async function sendLicenseEmailIfConfigured(
@@ -539,10 +556,34 @@ export async function sendLicenseEmailIfConfigured(
   const safeName = escapeHtml(order.customer_name || "there");
   const safeKey = escapeHtml(order.license_key);
   const safeOrderId = escapeHtml(order.order_id);
-  const safeAmount = escapeHtml(formatIdr(order.amount_idr));
+  const formattedAmount = formatOrderAmount(order.amount_idr, order.currency);
+  const safeAmount = escapeHtml(formattedAmount);
   const siteUrl = (env.PRO_SITE_URL ?? DEFAULT_SITE_URL).trim().replace(/\/+$/, "");
+  const isInternational = order.provider === "kofi" || (order.currency ?? "IDR").toUpperCase() !== "IDR";
 
   const subject = `Your Wizzly Pro License Key (${order.order_id})`;
+  const introParagraph = isInternational
+    ? `Your Wizzly Pro purchase (${safeAmount}) is confirmed! Here is your official lifetime license key for up to <strong>${DEFAULT_MAX_DEVICES} Windows PCs</strong>:`
+    : `Pembayaran Wizzly Pro kamu berhasil dikonfirmasi (${safeAmount}). Berikut License Key resmi untuk mengaktifkan Wizzly Pro di hingga <strong>${DEFAULT_MAX_DEVICES} PC Windows</strong>:`;
+  const stepsHtml = isInternational
+    ? `
+        <strong style="color:#ffffff;">How to Activate:</strong>
+        <ol style="margin:8px 0 0 18px;padding:0;">
+          <li>Open <strong>Wizzly</strong> on Windows.</li>
+          <li>Go to <strong>Settings → Wizzly Pro</strong>.</li>
+          <li>Paste the key above into <strong>Redeem License Key</strong> and click <strong>Redeem Key</strong>.</li>
+        </ol>`
+    : `
+        <strong style="color:#ffffff;">Cara Aktivasi / How to Activate:</strong>
+        <ol style="margin:8px 0 0 18px;padding:0;">
+          <li>Buka aplikasi <strong>Wizzly</strong> di Windows.</li>
+          <li>Masuk ke <strong>Settings → Wizzly Pro</strong>.</li>
+          <li>Tempel kode di atas pada kolom <strong>Redeem License Key</strong> lalu klik <strong>Redeem Key</strong>.</li>
+        </ol>`;
+  const footerNoteHtml = isInternational
+    ? `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Quota: ${DEFAULT_MAX_DEVICES} Windows PCs (transferable via <em>Deactivate this PC</em>).<br/>Keep this email safe or recover your key anytime at <a href="${escapeHtml(siteUrl)}/pro/" style="color:#38bdf8;">${escapeHtml(siteUrl)}/pro/</a>.`
+    : `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Kuota: ${DEFAULT_MAX_DEVICES} perangkat (bisa dipindah lewat tombol <em>Deactivate this PC</em>).<br/>Simpan email ini sebagai cadangan. Unduh versi terbaru kapan saja di <a href="${escapeHtml(siteUrl)}" style="color:#38bdf8;">${escapeHtml(siteUrl)}</a>.`;
+
   const html = `
 <!doctype html>
 <html>
@@ -551,24 +592,18 @@ export async function sendLicenseEmailIfConfigured(
       <div style="font-size:12px;letter-spacing:0.08em;text-transform:uppercase;color:#38bdf8;font-weight:700;">Wizzly Pro · Lifetime License</div>
       <h1 style="margin:10px 0 8px;font-size:22px;color:#ffffff;">Thank you, ${safeName}!</h1>
       <p style="margin:0 0 18px;font-size:14px;line-height:1.6;color:#b8c7e0;">
-        Pembayaran Wizzly Pro kamu berhasil dikonfirmasi (${safeAmount}). Berikut License Key resmi untuk mengaktifkan Wizzly Pro di hingga <strong>${DEFAULT_MAX_DEVICES} PC Windows</strong>:
+        ${introParagraph}
       </p>
       <div style="background:#0a1020;border:1px solid #2c4a7a;border-radius:14px;padding:18px;text-align:center;margin:18px 0;">
         <div style="font-size:11px;text-transform:uppercase;letter-spacing:0.1em;color:#8aa4cc;margin-bottom:6px;">License Key</div>
         <div style="font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:22px;font-weight:700;letter-spacing:0.08em;color:#38bdf8;">${safeKey}</div>
       </div>
       <div style="font-size:13px;line-height:1.65;color:#cbd5e1;margin:18px 0;">
-        <strong style="color:#ffffff;">Cara Aktivasi / How to Activate:</strong>
-        <ol style="margin:8px 0 0 18px;padding:0;">
-          <li>Buka aplikasi <strong>Wizzly</strong> di Windows.</li>
-          <li>Masuk ke <strong>Settings → Wizzly Pro</strong>.</li>
-          <li>Tempel kode di atas pada kolom <strong>Redeem License Key</strong> lalu klik <strong>Redeem Key</strong>.</li>
-        </ol>
+        ${stepsHtml}
       </div>
       <hr style="border:none;border-top:1px solid #223250;margin:20px 0;" />
       <p style="margin:0;font-size:12px;color:#8aa4cc;line-height:1.5;">
-        Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Kuota: ${DEFAULT_MAX_DEVICES} perangkat (bisa dipindah lewat tombol <em>Deactivate this PC</em>).<br/>
-        Simpan email ini sebagai cadangan. Unduh versi terbaru kapan saja di <a href="${escapeHtml(siteUrl)}" style="color:#38bdf8;">${escapeHtml(siteUrl)}</a>.
+        ${footerNoteHtml}
       </p>
     </div>
   </body>
@@ -578,7 +613,7 @@ export async function sendLicenseEmailIfConfigured(
     `Wizzly Pro — Lifetime License`,
     ``,
     `Hi ${order.customer_name || "there"},`,
-    `Your Wizzly Pro payment (${formatIdr(order.amount_idr)}) is confirmed!`,
+    `Your Wizzly Pro payment (${formattedAmount}) is confirmed!`,
     ``,
     `License Key: ${order.license_key}`,
     `Order ID:    ${order.order_id}`,
@@ -589,7 +624,7 @@ export async function sendLicenseEmailIfConfigured(
     `2. Go to Settings -> Wizzly Pro.`,
     `3. Paste your key into "Redeem License Key" and click Redeem Key.`,
     ``,
-    `Website: ${siteUrl}`,
+    `Recover key anytime: ${siteUrl}/pro/`,
   ].join("\n");
 
   try {

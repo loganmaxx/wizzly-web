@@ -35,8 +35,8 @@ function normalizeOrderId(raw: unknown): string {
 /**
  * POST /api/license/recover
  * Securely recovers a buyer's Wizzly Pro license key using BOTH their purchase
- * email AND Midtrans Order ID (WIZZ-YYYYMMDD-XXXXXX). Zero email quota needed,
- * scales to unlimited daily orders, and prevents key lookup by email alone.
+ * email AND Order/Transaction ID (Midtrans WIZZ-YYYYMMDD-XXXXXX or Ko-fi
+ * Transaction ID / KOFI-...). Prevents key lookup by email alone.
  */
 export const onRequestPost = async ({ request, env }: PagesContext) => {
   if (!hasValidDb(env)) {
@@ -59,12 +59,15 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   }
 
   const orderId = normalizeOrderId(body.orderId);
-  if (!/^WIZZ-[A-Z0-9-]{6,32}$/.test(orderId)) {
+  const looksValidMidtrans = /^WIZZ-[A-Z0-9-]{6,32}$/.test(orderId);
+  const looksValidKofi = /^(KOFI-)?[A-Z0-9-]{8,64}$/.test(orderId);
+  if (!looksValidMidtrans && !looksValidKofi) {
     return jsonResponse(
       {
         ok: false,
         code: "invalid_order_id",
-        message: "Format Order ID tidak valid (contoh: WIZZ-20261213-XXXXXX).",
+        message:
+          "Format Order / Transaction ID tidak valid (contoh: WIZZ-20261213-XXXXXX atau Ko-fi Transaction ID).",
       },
       400
     );
@@ -72,10 +75,18 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
   try {
     const email = body.email.trim().toLowerCase();
+    const kofiPrefixed = orderId.startsWith("KOFI-") ? orderId : `KOFI-${orderId}`;
     const order = await env.DB.prepare(
-      "SELECT * FROM orders WHERE UPPER(order_id) = ? AND LOWER(email) = ? LIMIT 1"
+      `SELECT * FROM orders
+       WHERE LOWER(email) = ?
+         AND (
+           UPPER(order_id) = ?
+           OR UPPER(order_id) = ?
+           OR UPPER(COALESCE(transaction_id, '')) = ?
+         )
+       LIMIT 1`
     )
-      .bind(orderId, email)
+      .bind(email, orderId, kofiPrefixed, orderId)
       .first<OrderRow>();
 
     if (!order) {
@@ -84,7 +95,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
           ok: false,
           code: "order_not_found",
           message:
-            "Order ID dan email tidak cocok. Pastikan keduanya sama persis dengan bukti pembayaran Midtrans.",
+            "Order / Transaction ID dan email tidak cocok. Pastikan keduanya sama persis dengan bukti pembayaran Midtrans atau Ko-fi.",
         },
         404
       );
@@ -92,7 +103,11 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
     let currentOrder = order;
     const cfg = resolveMidtransConfig(env);
-    if (currentOrder.status === "pending" && cfg.configured) {
+    if (
+      currentOrder.provider === "midtrans" &&
+      currentOrder.status === "pending" &&
+      cfg.configured
+    ) {
       try {
         const liveTx = await fetchMidtransTransactionStatus(cfg, currentOrder.order_id);
         if (
@@ -134,6 +149,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     return jsonResponse({
       ok: true,
       orderId: currentOrder.order_id,
+      provider: currentOrder.provider,
       email: currentOrder.email,
       status: currentOrder.status,
       amountIdr: currentOrder.amount_idr,
