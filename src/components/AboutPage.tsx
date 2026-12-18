@@ -209,19 +209,19 @@ export function AboutPage() {
                 ? "Sudah membayar Wizzly Pro tapi belum menerima License Key, atau butuh bantuan lainnya? Hubungi kami lewat salah satu kanal berikut sambil menyertakan email checkout & bukti pembayaran:"
                 : "Already paid for Wizzly Pro but haven't received your License Key, or need help with anything else? Reach out via any channel below with your checkout email & receipt:"}
             </p>
-            <div className="mt-4 grid gap-3 sm:grid-cols-3">
+            <div className="mt-4 flex flex-wrap gap-2.5">
               <a
                 href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20Support`}
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                className="inline-flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
                   <Mail className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div>
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Email
                   </div>
-                  <div className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
+                  <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {WIZZLY_META.donation.contact.email}
                   </div>
                 </div>
@@ -231,16 +231,16 @@ export function AboutPage() {
                 href={WIZZLY_META.donation.contact.threadsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                className="inline-flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
                   <MessageCircle className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div>
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Threads
                   </div>
-                  <div className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
+                  <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {WIZZLY_META.donation.contact.threadsHandle}
                   </div>
                 </div>
@@ -250,16 +250,16 @@ export function AboutPage() {
                 href={WIZZLY_META.donation.contact.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                className="inline-flex items-center gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
                   <Send className="h-4 w-4" />
                 </span>
-                <div className="min-w-0">
+                <div>
                   <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
                     Telegram
                   </div>
-                  <div className="truncate font-mono text-xs font-semibold text-[var(--text-primary)]">
+                  <div className="font-mono text-xs font-semibold text-[var(--text-primary)]">
                     {WIZZLY_META.donation.contact.telegramHandle}
                   </div>
                 </div>

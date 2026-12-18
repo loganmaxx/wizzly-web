@@ -987,8 +987,8 @@ export function ProCheckoutPage() {
         </motion.div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Left column: Checkout / Order Status Card */}
-          <div className="lg:sticky lg:top-24 lg:col-span-6 lg:order-2">
+          {/* Right/Checkout column: Checkout Card + Directly Visible Contact Us Card */}
+          <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-6 lg:order-2">
             <section className="surface-card rounded-3xl p-6 sm:p-7">
               {(!activeSession || !orderStatus) && (
                 <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
@@ -2150,6 +2150,69 @@ export function ProCheckoutPage() {
                 </div>
               )}
             </section>
+
+            {/* Contact Us / Payment & License Support Card — directly below Checkout so it is immediately visible */}
+            <div id="contact-support" className="surface-card rounded-2xl p-4 sm:p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                    {isId
+                      ? "Sudah Bayar Tapi Belum Dapat Kode? Hubungi Kami"
+                      : "Already Paid & Missing Your Key? Contact Us"}
+                  </h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                    {isId
+                      ? "Sertakan email checkout & bukti transaksi / Order ID agar kami bantu kirimkan License Key secepatnya:"
+                      : "Reach out with your checkout email & receipt / Order ID and we'll send your License Key right away:"}
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    <a
+                      href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Email
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                        {WIZZLY_META.donation.contact.email}
+                      </span>
+                    </a>
+                    <a
+                      href={WIZZLY_META.donation.contact.threadsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Threads
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                        {WIZZLY_META.donation.contact.threadsHandle}
+                      </span>
+                    </a>
+                    <a
+                      href={WIZZLY_META.donation.contact.telegramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <Send className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        Telegram
+                      </span>
+                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                        {WIZZLY_META.donation.contact.telegramHandle}
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right/Info Column: Included Pro Features & Free Forever Promise */}
@@ -2195,75 +2258,6 @@ export function ProCheckoutPage() {
                       ? "Single-monitor Dock & Dynamic Island, Follow Cursor, Desktop Widgets multi-monitor, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa login."
                       : "Single-monitor Dock & Dynamic Island, Follow Cursor, multi-monitor Desktop Widgets, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no card or login."}
                   </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Contact Us / Payment & License Support Card */}
-            <div id="contact-support" className="surface-card rounded-2xl p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                  <Mail className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                    {isId
-                      ? "Sudah Bayar Tapi Belum Dapat Kode? Hubungi Kami"
-                      : "Already Paid & Missing Your Key? Contact Us"}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {isId
-                      ? "Jika pembayaran sudah berhasil (Midtrans atau Ko-fi) tetapi License Key belum masuk email atau belum ditemukan di Cek Pesanan, hubungi kami sambil melampirkan email checkout & bukti transaksi / Order ID:"
-                      : "If your payment succeeded (Midtrans or Ko-fi) but your License Key didn't arrive or isn't showing in Find My License, reach out with your checkout email & receipt / Order ID:"}
-                  </p>
-                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                    <a
-                      href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
-                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                          Email
-                        </div>
-                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                          {WIZZLY_META.donation.contact.email}
-                        </div>
-                      </div>
-                    </a>
-                    <a
-                      href={WIZZLY_META.donation.contact.threadsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                          Threads
-                        </div>
-                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                          {WIZZLY_META.donation.contact.threadsHandle}
-                        </div>
-                      </div>
-                    </a>
-                    <a
-                      href={WIZZLY_META.donation.contact.telegramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <Send className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                          Telegram
-                        </div>
-                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                          {WIZZLY_META.donation.contact.telegramHandle}
-                        </div>
-                      </div>
-                    </a>
-                  </div>
                 </div>
               </div>
             </div>
