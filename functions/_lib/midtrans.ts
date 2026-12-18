@@ -12,6 +12,10 @@ import {
 
 export const DEFAULT_PRO_PRICE_IDR = 39_000;
 export const DEFAULT_BASE_PRICE_IDR = 49_000;
+export const DEFAULT_KOFI_PRO_ITEM_CODE = "06637f73c1";
+export const DEFAULT_KOFI_PRO_URL = "https://ko-fi.com/s/06637f73c1";
+export const DEFAULT_KOFI_PRO_MIN_USD = 3.99;
+export const KOFI_PROMO_GRACE_SECS = 30 * 60; // 30-min post-expiry grace for in-flight Ko-fi payments
 export const DEFAULT_SITE_URL = "https://wizzly.web.id";
 export const DEFAULT_RESEND_FROM = "Wizzly Pro <license@wizzly.web.id>";
 
@@ -28,6 +32,16 @@ export interface ProPricingRow {
   promo_label: string | null;
   promo_starts_at: number | null;
   promo_ends_at: number | null;
+  kofi_url?: string | null;
+  kofi_item_code?: string | null;
+  kofi_base_price_usd?: number | null;
+  kofi_promo_enabled?: number | null;
+  kofi_promo_url?: string | null;
+  kofi_promo_price_usd?: number | null;
+  kofi_promo_label?: string | null;
+  kofi_promo_starts_at?: number | null;
+  kofi_promo_ends_at?: number | null;
+  kofi_previous_item_codes?: string | null;
   updated_at: number;
 }
 
@@ -44,6 +58,23 @@ export interface ResolvedPricing {
   promoLabel: string | null;
   promoStartsAt: number | null;
   promoEndsAt: number | null;
+  // Ko-fi (Global USD)
+  kofiUrl: string;
+  kofiItemCode: string;
+  kofiPreviousItemCodes: string[];
+  kofiBasePriceUsd: number;
+  kofiPromoEnabled: boolean;
+  kofiPromoActive: boolean;
+  kofiPromoUrl: string | null;
+  kofiPromoPriceUsd: number | null;
+  kofiPromoLabel: string | null;
+  kofiPromoStartsAt: number | null;
+  kofiPromoEndsAt: number | null;
+  kofiActiveUrl: string;
+  kofiFinalPriceUsd: number;
+  kofiWebhookMinUsd: number;
+  kofiEffectiveDiscountPercent: number;
+  kofiSavingsUsd: number;
   updatedAt: number | null;
   source: "d1" | "env_fallback";
 }
@@ -137,9 +168,104 @@ export function resolveMidtransConfig(env: Partial<ProApiEnv>): MidtransConfig {
   };
 }
 
+export function isValidKofiUrl(raw: string): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== "https:") return false;
+    const host = parsed.hostname.toLowerCase();
+    return host === "ko-fi.com" || host === "www.ko-fi.com";
+  } catch {
+    return false;
+  }
+}
+
+export function extractKofiItemCode(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "ko-fi.com" && host !== "www.ko-fi.com") return null;
+    const m = parsed.pathname.match(/^\/s\/([a-zA-Z0-9_-]{4,40})(?:\/|$)/i);
+    return m ? m[1].toLowerCase() : null;
+  } catch {
+    return null;
+  }
+}
+
+export function extractKofiDiscountCode(raw: string): string | null {
+  try {
+    const parsed = new URL(raw.trim());
+    const host = parsed.hostname.toLowerCase();
+    if (host !== "ko-fi.com" && host !== "www.ko-fi.com") return null;
+    const m = parsed.pathname.match(/^\/[^/]+\/link\/([a-zA-Z0-9_-]{2,64})(?:\/|$)/i);
+    return m ? m[1] : null;
+  } catch {
+    return null;
+  }
+}
+
+export function roundUsd(value: number): number {
+  return Math.round(value * 100) / 100;
+}
+
+function parsePreviousItemCodes(raw?: string | null): string[] {
+  if (!raw || typeof raw !== "string") return [];
+  return Array.from(
+    new Set(
+      raw
+        .split(",")
+        .map((c) => c.trim().toLowerCase())
+        .filter((c) => /^[a-z0-9_-]{4,40}$/i.test(c))
+    )
+  ).slice(0, 5);
+}
+
+export function resolveKofiEnvDefaults(env: Partial<ProApiEnv>) {
+  const kofiUrl =
+    (env.KOFI_PRO_URL ?? DEFAULT_KOFI_PRO_URL).trim() || DEFAULT_KOFI_PRO_URL;
+  const kofiItemCode =
+    (env.KOFI_PRO_ITEM_CODE ?? extractKofiItemCode(kofiUrl) ?? DEFAULT_KOFI_PRO_ITEM_CODE)
+      .trim()
+      .toLowerCase() || DEFAULT_KOFI_PRO_ITEM_CODE;
+  const rawUsd = Number((env.KOFI_PRO_MIN_USD ?? "").trim());
+  const kofiBasePriceUsd =
+    Number.isFinite(rawUsd) && rawUsd >= 0.5 && rawUsd <= 500
+      ? roundUsd(rawUsd)
+      : DEFAULT_KOFI_PRO_MIN_USD;
+  return { kofiUrl, kofiItemCode, kofiBasePriceUsd };
+}
+
+const KOFI_PRICING_ALTER_COLUMNS: Array<[string, string]> = [
+  ["kofi_url", "TEXT DEFAULT 'https://ko-fi.com/s/06637f73c1'"],
+  ["kofi_item_code", "TEXT DEFAULT '06637f73c1'"],
+  ["kofi_base_price_usd", "REAL DEFAULT 3.99"],
+  ["kofi_promo_enabled", "INTEGER NOT NULL DEFAULT 0"],
+  ["kofi_promo_url", "TEXT"],
+  ["kofi_promo_price_usd", "REAL"],
+  ["kofi_promo_label", "TEXT"],
+  ["kofi_promo_starts_at", "INTEGER"],
+  ["kofi_promo_ends_at", "INTEGER"],
+  ["kofi_previous_item_codes", "TEXT"],
+];
+
+export async function ensureKofiPricingColumns(env: Partial<ProApiEnv>): Promise<void> {
+  if (!env.DB || typeof env.DB.prepare !== "function") return;
+  try {
+    const info = await env.DB.prepare("PRAGMA table_info(pro_pricing)").all<{ name: string }>();
+    const existing = new Set((info.results ?? []).map((c) => c.name));
+    for (const [col, def] of KOFI_PRICING_ALTER_COLUMNS) {
+      if (!existing.has(col)) {
+        await env.DB.prepare(`ALTER TABLE pro_pricing ADD COLUMN ${col} ${def}`).run();
+      }
+    }
+  } catch {
+    // Ignore if table doesn't exist yet or column already added concurrently.
+  }
+}
+
 export function computeEffectivePricing(
   row: ProPricingRow,
-  nowSecs = nowUnixSecs()
+  nowSecs = nowUnixSecs(),
+  envDefaults?: { kofiUrl: string; kofiItemCode: string; kofiBasePriceUsd: number }
 ): ResolvedPricing {
   const basePriceIdr = Math.max(1000, Math.round(Number(row.base_price_idr) || DEFAULT_BASE_PRICE_IDR));
   const promoEnabled = Number(row.promo_enabled) === 1;
@@ -185,6 +311,89 @@ export function computeEffectivePricing(
     ? Math.max(1, Math.round((savingsIdr / basePriceIdr) * 100))
     : 0;
 
+  // Ko-fi (Global USD) pricing & scheduled discount link
+  const fallbackKofiUrl = envDefaults?.kofiUrl ?? DEFAULT_KOFI_PRO_URL;
+  const fallbackKofiCode = envDefaults?.kofiItemCode ?? DEFAULT_KOFI_PRO_ITEM_CODE;
+  const fallbackKofiUsd = envDefaults?.kofiBasePriceUsd ?? DEFAULT_KOFI_PRO_MIN_USD;
+
+  const kofiUrl =
+    typeof row.kofi_url === "string" && isValidKofiUrl(row.kofi_url)
+      ? row.kofi_url.trim()
+      : fallbackKofiUrl;
+  const extractedFromMain = extractKofiItemCode(kofiUrl);
+  const kofiItemCode =
+    (typeof row.kofi_item_code === "string" && /^[a-z0-9_-]{4,40}$/i.test(row.kofi_item_code.trim())
+      ? row.kofi_item_code.trim().toLowerCase()
+      : null) ??
+    extractedFromMain ??
+    fallbackKofiCode;
+  const kofiPreviousItemCodes = parsePreviousItemCodes(row.kofi_previous_item_codes).filter(
+    (c) => c !== kofiItemCode
+  );
+
+  const rawKofiBase = Number(row.kofi_base_price_usd);
+  const kofiBasePriceUsd =
+    Number.isFinite(rawKofiBase) && rawKofiBase >= 0.5 && rawKofiBase <= 500
+      ? roundUsd(rawKofiBase)
+      : fallbackKofiUsd;
+
+  const kofiPromoEnabled = Number(row.kofi_promo_enabled) === 1;
+  const kofiPromoUrl =
+    typeof row.kofi_promo_url === "string" && isValidKofiUrl(row.kofi_promo_url)
+      ? row.kofi_promo_url.trim()
+      : null;
+  const rawKofiPromoUsd =
+    row.kofi_promo_price_usd !== null && row.kofi_promo_price_usd !== undefined
+      ? Number(row.kofi_promo_price_usd)
+      : NaN;
+  const kofiPromoPriceUsd =
+    Number.isFinite(rawKofiPromoUsd) && rawKofiPromoUsd >= 0.5 && rawKofiPromoUsd <= 500
+      ? roundUsd(rawKofiPromoUsd)
+      : null;
+  const kofiPromoLabel =
+    typeof row.kofi_promo_label === "string" && row.kofi_promo_label.trim().length > 0
+      ? row.kofi_promo_label.trim().slice(0, 48)
+      : null;
+  const kofiPromoStartsAt =
+    row.kofi_promo_starts_at && Number(row.kofi_promo_starts_at) > 0
+      ? Math.round(Number(row.kofi_promo_starts_at))
+      : null;
+  const kofiPromoEndsAt =
+    row.kofi_promo_ends_at && Number(row.kofi_promo_ends_at) > 0
+      ? Math.round(Number(row.kofi_promo_ends_at))
+      : null;
+
+  const withinKofiWindow =
+    (!kofiPromoStartsAt || nowSecs >= kofiPromoStartsAt) &&
+    (!kofiPromoEndsAt || nowSecs < kofiPromoEndsAt);
+  const withinKofiGraceWindow =
+    (!kofiPromoStartsAt || nowSecs >= kofiPromoStartsAt) &&
+    (!kofiPromoEndsAt || nowSecs < kofiPromoEndsAt + KOFI_PROMO_GRACE_SECS);
+
+  const hasValidKofiDiscountPrice =
+    kofiPromoPriceUsd !== null && kofiPromoPriceUsd >= 0.5 && kofiPromoPriceUsd < kofiBasePriceUsd;
+  const kofiPromoActive =
+    kofiPromoEnabled && withinKofiWindow && (hasValidKofiDiscountPrice || Boolean(kofiPromoUrl));
+
+  const kofiFinalPriceUsd =
+    kofiPromoActive && hasValidKofiDiscountPrice && kofiPromoPriceUsd !== null
+      ? kofiPromoPriceUsd
+      : kofiBasePriceUsd;
+
+  // Webhook honors promo price during the promo window + 30-min post-expiry grace period
+  // so buyers who checked out right before midnight still receive their license automatically.
+  const kofiWebhookMinUsd =
+    kofiPromoEnabled && withinKofiGraceWindow && hasValidKofiDiscountPrice && kofiPromoPriceUsd !== null
+      ? Math.min(kofiFinalPriceUsd, kofiPromoPriceUsd)
+      : kofiFinalPriceUsd;
+
+  const kofiActiveUrl = kofiPromoActive && kofiPromoUrl ? kofiPromoUrl : kofiUrl;
+  const kofiSavingsUsd = roundUsd(Math.max(0, kofiBasePriceUsd - kofiFinalPriceUsd));
+  const kofiEffectiveDiscountPercent =
+    kofiSavingsUsd > 0 && kofiBasePriceUsd > 0
+      ? Math.max(1, Math.round((kofiSavingsUsd / kofiBasePriceUsd) * 100))
+      : 0;
+
   return {
     basePriceIdr,
     finalPriceIdr,
@@ -198,6 +407,22 @@ export function computeEffectivePricing(
     promoLabel,
     promoStartsAt,
     promoEndsAt,
+    kofiUrl,
+    kofiItemCode,
+    kofiPreviousItemCodes,
+    kofiBasePriceUsd,
+    kofiPromoEnabled,
+    kofiPromoActive,
+    kofiPromoUrl,
+    kofiPromoPriceUsd,
+    kofiPromoLabel,
+    kofiPromoStartsAt,
+    kofiPromoEndsAt,
+    kofiActiveUrl,
+    kofiFinalPriceUsd,
+    kofiWebhookMinUsd,
+    kofiEffectiveDiscountPercent,
+    kofiSavingsUsd,
     updatedAt: row.updated_at ? Math.round(Number(row.updated_at)) : null,
     source: "d1",
   };
@@ -205,12 +430,13 @@ export function computeEffectivePricing(
 
 export async function loadEffectivePricing(env: Partial<ProApiEnv>): Promise<ResolvedPricing> {
   const cfg = resolveMidtransConfig(env);
+  const kofiDefaults = resolveKofiEnvDefaults(env);
   if (env.DB && typeof env.DB.prepare === "function") {
     try {
       const row = await env.DB.prepare("SELECT * FROM pro_pricing WHERE id = 'default'")
         .first<ProPricingRow>();
       if (row) {
-        return computeEffectivePricing(row);
+        return computeEffectivePricing(row, nowUnixSecs(), kofiDefaults);
       }
     } catch {
       // Table not migrated yet — fall back smoothly to env PRO_PRICE_IDR / default.
@@ -231,6 +457,22 @@ export async function loadEffectivePricing(env: Partial<ProApiEnv>): Promise<Res
     promoLabel: null,
     promoStartsAt: null,
     promoEndsAt: null,
+    kofiUrl: kofiDefaults.kofiUrl,
+    kofiItemCode: kofiDefaults.kofiItemCode,
+    kofiPreviousItemCodes: [],
+    kofiBasePriceUsd: kofiDefaults.kofiBasePriceUsd,
+    kofiPromoEnabled: false,
+    kofiPromoActive: false,
+    kofiPromoUrl: null,
+    kofiPromoPriceUsd: null,
+    kofiPromoLabel: null,
+    kofiPromoStartsAt: null,
+    kofiPromoEndsAt: null,
+    kofiActiveUrl: kofiDefaults.kofiUrl,
+    kofiFinalPriceUsd: kofiDefaults.kofiBasePriceUsd,
+    kofiWebhookMinUsd: kofiDefaults.kofiBasePriceUsd,
+    kofiEffectiveDiscountPercent: 0,
+    kofiSavingsUsd: 0,
     updatedAt: null,
     source: "env_fallback",
   };

@@ -10,10 +10,6 @@ import {
   readJsonBody,
 } from "../../_lib/proCrypto";
 import {
-  DEFAULT_KOFI_PRO_MIN_USD,
-  DEFAULT_KOFI_PRO_URL,
-} from "../kofi-webhook";
-import {
   createMidtransSnapTransaction,
   generateOrderId,
   generateOrderToken,
@@ -34,12 +30,6 @@ export const onRequestOptions = () => handleOptions();
 export const onRequestGet = async ({ env }: PagesContext) => {
   const cfg = resolveMidtransConfig(env);
   const pricing = await loadEffectivePricing(env);
-  const kofiUrl = (env.KOFI_PRO_URL ?? DEFAULT_KOFI_PRO_URL).trim() || DEFAULT_KOFI_PRO_URL;
-  const rawKofiUsd = Number((env.KOFI_PRO_MIN_USD ?? "").trim());
-  const kofiPriceUsd =
-    Number.isFinite(rawKofiUsd) && rawKofiUsd >= 0.5 && rawKofiUsd <= 500
-      ? rawKofiUsd
-      : DEFAULT_KOFI_PRO_MIN_USD;
   const kofiConfigured = Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()) && hasValidDb(env);
 
   return jsonResponse({
@@ -60,8 +50,16 @@ export const onRequestGet = async ({ env }: PagesContext) => {
     snapJsUrl: cfg.snapJsUrl,
     emailConfigured: cfg.emailConfigured,
     kofiConfigured,
-    kofiUrl,
-    kofiPriceUsd,
+    kofiUrl: pricing.kofiActiveUrl,
+    kofiPriceUsd: pricing.kofiFinalPriceUsd,
+    kofiBasePriceUsd: pricing.kofiBasePriceUsd,
+    kofiPromoActive: pricing.kofiPromoActive,
+    kofiPromoLabel: pricing.kofiPromoActive
+      ? pricing.kofiPromoLabel || pricing.promoLabel
+      : null,
+    kofiPromoEndsAt: pricing.kofiPromoActive ? pricing.kofiPromoEndsAt : null,
+    kofiEffectiveDiscountPercent: pricing.kofiEffectiveDiscountPercent,
+    kofiSavingsUsd: pricing.kofiSavingsUsd,
   });
 };
 

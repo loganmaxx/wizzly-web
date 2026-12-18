@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import {
   AlertCircle,
   ArrowLeft,
+  ArrowLeftRight,
   Check,
   CheckCircle2,
   Clock,
@@ -16,18 +17,23 @@ import {
   FolderKanban,
   Globe,
   KeyRound,
+  Layers,
   LayoutGrid,
   Loader2,
   Mail,
+  MessageCircle,
   Monitor,
+  Palette,
   PanelTop,
   RefreshCw,
   Search,
+  Send,
   ShieldCheck,
   Sparkles,
 } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { UI_COPY } from "@/data/translations/uiCopy";
+import { WIZZLY_META } from "@/data/wizzlyData";
 import { useSiteLang } from "@/lib/sitePreferences";
 
 declare global {
@@ -66,6 +72,12 @@ interface CheckoutConfig {
   kofiConfigured: boolean;
   kofiUrl: string;
   kofiPriceUsd: number;
+  kofiBasePriceUsd: number;
+  kofiPromoActive: boolean;
+  kofiPromoLabel: string | null;
+  kofiPromoEndsAt: number | null;
+  kofiEffectiveDiscountPercent: number;
+  kofiSavingsUsd: number;
 }
 
 interface StoredOrderSession {
@@ -317,6 +329,12 @@ export function ProCheckoutPage() {
     kofiConfigured: true,
     kofiUrl: DEFAULT_KOFI_URL,
     kofiPriceUsd: DEFAULT_KOFI_USD,
+    kofiBasePriceUsd: DEFAULT_KOFI_USD,
+    kofiPromoActive: false,
+    kofiPromoLabel: null,
+    kofiPromoEndsAt: null,
+    kofiEffectiveDiscountPercent: 0,
+    kofiSavingsUsd: 0,
   });
   const [configLoaded, setConfigLoaded] = useState(false);
   const [payRegion, setPayRegion] = useState<"midtrans" | "kofi">("midtrans");
@@ -469,6 +487,21 @@ export function ProCheckoutPage() {
               typeof data.kofiPriceUsd === "number" && data.kofiPriceUsd > 0
                 ? data.kofiPriceUsd
                 : DEFAULT_KOFI_USD,
+            kofiBasePriceUsd:
+              typeof data.kofiBasePriceUsd === "number" && data.kofiBasePriceUsd > 0
+                ? data.kofiBasePriceUsd
+                : typeof data.kofiPriceUsd === "number" && data.kofiPriceUsd > 0
+                  ? data.kofiPriceUsd
+                  : DEFAULT_KOFI_USD,
+            kofiPromoActive: Boolean(data.kofiPromoActive),
+            kofiPromoLabel: typeof data.kofiPromoLabel === "string" ? data.kofiPromoLabel : null,
+            kofiPromoEndsAt:
+              typeof data.kofiPromoEndsAt === "number" ? data.kofiPromoEndsAt : null,
+            kofiEffectiveDiscountPercent:
+              typeof data.kofiEffectiveDiscountPercent === "number"
+                ? data.kofiEffectiveDiscountPercent
+                : 0,
+            kofiSavingsUsd: typeof data.kofiSavingsUsd === "number" ? data.kofiSavingsUsd : 0,
           });
           if (!regionTouchedRef.current) {
             const preferIndonesia = isId || isIndonesianBrowserTimezone();
@@ -821,39 +854,77 @@ export function ProCheckoutPage() {
       icon: Monitor,
       tint: "bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
       title: isId
-        ? "Simultaneous Multi-Monitor Dock & Dynamic Island"
+        ? "Multi-Monitor Dock & Dynamic Island Bersamaan"
         : "Simultaneous Multi-Monitor Dock & Dynamic Island",
       desc: isId
-        ? "Tampilkan Dock & Dynamic Island bersamaan di 2+ layar dengan mode Per-Monitor Running Apps, Auto-Hide independen, dan AppBar Reserve Space per layar."
-        : "Run independent Dock and Dynamic Island instances on 2+ displays simultaneously with Per-Monitor Running Apps, independent Auto-Hide, and per-display Reserve Space.",
+        ? "Tampilkan Dock & Dynamic Island bersamaan di 2+ layar dengan mode Mirror atau Per-Monitor Running Apps, ukuran ikon & DPI tiap layar, Auto-Hide & Reserve Space independen, serta Active-Screen Emphasis."
+        : "Run independent Dock and Dynamic Island instances on 2+ displays simultaneously with Mirror or Per-Monitor Running Apps, per-display icon sizing & DPI scaling, independent Auto-Hide & Reserve Space, and Active-Screen Emphasis.",
     },
     {
       icon: PanelTop,
-      tint: "bg-[#8B5CF6]/12 text-[#7C3AED] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD]",
-      title: isId ? "macOS-Style Top Menu Bar" : "macOS-Style Top Menu Bar",
+      tint: "bg-[#0EA5E9]/12 text-[#0284C7] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]",
+      title: isId ? "Top Menu Bar ala macOS" : "macOS-Style Top Menu Bar",
       desc: isId
-        ? "Gaya Tahoe adaptif wallpaper, Seamless, & Frosted lengkap dengan Reserve Top Space, Active App Actions, Alt+Drag tata letak, serta Control Center terintegrasi."
-        : "Wallpaper-adaptive Tahoe, Seamless, and Frosted styles with Top Reserve Space, Active App Actions, Alt+Drag layout customization, and integrated Control Center.",
+        ? "Gaya Tahoe adaptif wallpaper, Seamless, & Frosted menyatu di Dynamic Island — lengkap dengan Reserve Top Space, Active App Window Actions, popover status, tata letak Alt+Drag, & Multi-Monitor."
+        : "Wallpaper-adaptive Tahoe, Seamless, and Frosted styles fused into Dynamic Island — with Top Reserve Space, Active App Window Actions, reusable status popovers, Alt+Drag layout customization, and Multi-Monitor support.",
     },
     {
       icon: LayoutGrid,
-      tint: "bg-[#0EA5E9]/12 text-[#0284C7] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]",
+      tint: "bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
       title: isId
         ? "Window Tiling Manager & Pindah Monitor"
         : "Window Tiling Manager & Multi-Monitor Move",
       desc: isId
-        ? "Tata jendela 50/50, 1/3, 2/3, Grid 2×2, Center 70%, & lempar antar monitor beda DPI lewat Visual Picker atau shortcut Ctrl+Alt yang aman saat game fullscreen."
-        : "Snap windows into halves, thirds, 2×2 quarters, Center 70%, or move across mixed-DPI monitors via visual picker or fullscreen-safe Ctrl+Alt shortcuts.",
+        ? "Tata jendela 50/50, 1/3, 2/3, Grid 2×2, Center 70%, gap kustom, & lempar antar monitor beda DPI lewat Visual Picker Top Bar atau shortcut global yang aman saat game fullscreen."
+        : "Snap windows into halves, ultrawide thirds, 2×2 quarters, Center 70%, custom gaps, or move across mixed-DPI monitors via Top Bar visual picker and fullscreen-safe global shortcuts.",
+    },
+    {
+      icon: Layers,
+      tint: "bg-[#8B5CF6]/12 text-[#7C3AED] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD]",
+      title: isId
+        ? "Workspaces (1-Klik Profil Kerja)"
+        : "Workspaces (1-Click Setup Profiles)",
+      desc: isId
+        ? "Ganti setup kerja dalam 1 klik (Coding, Design, Gaming, Meeting, atau kustom) — otomatis ubah tema, buka aplikasi kerja, dan tata jendelanya sesuai layout tersimpan."
+        : "Switch your entire setup in 1 click (Coding, Design, Gaming, Meeting, or custom) — automatically applies theme, launches workspace apps, and tiles windows into saved layouts.",
     },
     {
       icon: FolderKanban,
+      tint: "bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300",
+      title: isId ? "App Folders di Dock" : "App Folders on Dock",
+      desc: isId
+        ? "Kelompokkan aplikasi pin ke dalam folder kaca 2×2 langsung di Dock — cukup drag & drop ikon di atas ikon lain, beri nama, dan buka lewat popover cepat."
+        : "Group pinned apps into clean 2×2 glass folders right on the Dock — drag & drop icons together, rename, and open with a quick glass popover.",
+    },
+    {
+      icon: ArrowLeftRight,
       tint: "bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]",
       title: isId
-        ? "App Folders di Dock + Semua Update Pro Mendatang"
-        : "Dock App Folders + All Future Pro Updates",
+        ? "Quick Convert di Dynamic Island"
+        : "Quick Convert in Dynamic Island",
       desc: isId
-        ? "Kelompokkan aplikasi dalam folder kaca 2×2 di Dock, ditambah akses seumur hidup ke seluruh fitur Pro baru untuk hingga 2 PC Windows."
-        : "Group apps into 2×2 glass folders right on the Dock, plus lifetime access to every upcoming Pro feature on up to 2 Windows PCs.",
+        ? "Tarik file atau ambil dari Shelf langsung di Dynamic Island untuk konversi gambar (PNG/JPG/WebP/ICO/PDF), kompres/ekstrak ZIP, hingga konversi video/audio via FFmpeg."
+        : "Drop files or import from Shelf inside Dynamic Island to convert images (PNG/JPG/WebP/ICO/PDF), zip/unzip archives, and convert video/audio via FFmpeg.",
+    },
+    {
+      icon: Palette,
+      tint: "bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300",
+      title: isId
+        ? "Pro Theme Studio & Wallpaper Auto-Match"
+        : "Pro Theme Studio & Wallpaper Auto-Match",
+      desc: isId
+        ? "Cocokkan palet warna & kaca otomatis dari wallpaper Windows, buka tema Pro (Solar Yellow, Summer Meadow), tint/glow kaca kustom, indikator & bentuk sudut Dock, gaya ikon, serta font UI."
+        : "Auto-match glass & accent colors from your Windows wallpaper, unlock Pro themes (Solar Yellow, Summer Meadow), custom tint/glow, Dock indicators, corners, icon styles, and UI fonts.",
+    },
+    {
+      icon: Sparkles,
+      tint: "bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]",
+      title: isId
+        ? `Lisensi Seumur Hidup (${config.maxDevices} PC) + Update Pro Gratis`
+        : `Lifetime License (${config.maxDevices} PCs) + Free Future Pro Updates`,
+      desc: isId
+        ? `Sekali bayar tanpa langganan untuk hingga ${config.maxDevices} PC Windows (berlaku di versi Microsoft Store maupun .exe, bisa pindah PC kapan saja) plus semua fitur Pro baru di masa depan.`
+        : `One-time payment with no subscription for up to ${config.maxDevices} Windows PCs (works on both Microsoft Store and .exe builds, transferable anytime) plus all upcoming Pro features free.`,
     },
   ];
 
@@ -917,7 +988,7 @@ export function ProCheckoutPage() {
 
         <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
           {/* Left column: Checkout / Order Status Card */}
-          <div className="lg:col-span-6 lg:order-2">
+          <div className="lg:sticky lg:top-24 lg:col-span-6 lg:order-2">
             <section className="surface-card rounded-3xl p-6 sm:p-7">
               {(!activeSession || !orderStatus) && (
                 <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
@@ -1028,6 +1099,46 @@ export function ProCheckoutPage() {
                         </>
                       )}
                     </button>
+
+                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[11px] text-[var(--text-secondary)]">
+                      <p className="font-semibold text-[var(--text-primary)]">
+                        {isId
+                          ? "Sudah bayar tapi kode belum ketemu?"
+                          : "Already paid but still can't find your key?"}
+                      </p>
+                      <p className="mt-0.5 leading-relaxed">
+                        {isId
+                          ? "Hubungi kami dengan menyertakan email checkout & bukti pembayaran:"
+                          : "Contact us with your checkout email & payment receipt:"}
+                      </p>
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        <a
+                          href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                        >
+                          <Mail className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          {WIZZLY_META.donation.contact.email}
+                        </a>
+                        <a
+                          href={WIZZLY_META.donation.contact.threadsUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                        >
+                          <MessageCircle className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          Threads {WIZZLY_META.donation.contact.threadsHandle}
+                        </a>
+                        <a
+                          href={WIZZLY_META.donation.contact.telegramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                        >
+                          <Send className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          Telegram {WIZZLY_META.donation.contact.telegramHandle}
+                        </a>
+                      </div>
+                    </div>
                   </form>
 
                   {recoveredData && (
@@ -1209,11 +1320,25 @@ export function ProCheckoutPage() {
                             <span className="inline-flex items-center gap-1 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
                               International
                             </span>
+                            {config.kofiPromoActive && (
+                              <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">
+                                {config.kofiPromoLabel || "Promo"}
+                                {config.kofiEffectiveDiscountPercent > 0
+                                  ? ` · -${config.kofiEffectiveDiscountPercent}%`
+                                  : ""}
+                              </span>
+                            )}
                           </div>
                           <div className="mt-1.5 flex flex-wrap items-baseline gap-2">
                             <span className="text-3xl font-extrabold tracking-tight text-[var(--text-primary)]">
                               ${config.kofiPriceUsd.toFixed(2)}
                             </span>
+                            {config.kofiPromoActive &&
+                              config.kofiBasePriceUsd > config.kofiPriceUsd && (
+                                <span className="text-sm font-semibold text-[var(--text-secondary)] line-through opacity-75">
+                                  ${config.kofiBasePriceUsd.toFixed(2)}
+                                </span>
+                              )}
                             <span className="text-xs font-semibold text-[var(--text-secondary)]">
                               USD
                             </span>
@@ -1221,6 +1346,27 @@ export function ProCheckoutPage() {
                               {isId ? "/ sekali bayar" : "/ one-time"}
                             </span>
                           </div>
+                          {config.kofiPromoActive &&
+                            (config.kofiSavingsUsd > 0 || config.kofiPromoEndsAt) && (
+                              <p className="mt-1 text-[11px] font-medium text-[#159B68] dark:text-[#38D996]">
+                                {config.kofiSavingsUsd > 0
+                                  ? isId
+                                    ? `Hemat $${config.kofiSavingsUsd.toFixed(2)} USD`
+                                    : `Save $${config.kofiSavingsUsd.toFixed(2)} USD`
+                                  : isId
+                                    ? "Harga spesial promo aktif"
+                                    : "Limited promo pricing active"}
+                                {config.kofiPromoEndsAt
+                                  ? ` · ${isId ? "Berakhir" : "Ends"} ${new Date(
+                                      config.kofiPromoEndsAt * 1000
+                                    ).toLocaleDateString(isId ? "id-ID" : "en-US", {
+                                      day: "numeric",
+                                      month: "short",
+                                      year: "numeric",
+                                    })}`
+                                  : ""}
+                              </p>
+                            )}
                         </div>
                         <span className="shrink-0 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
                           {config.maxDevices} PCs
@@ -2049,6 +2195,75 @@ export function ProCheckoutPage() {
                       ? "Single-monitor Dock & Dynamic Island, Follow Cursor, Desktop Widgets multi-monitor, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa login."
                       : "Single-monitor Dock & Dynamic Island, Follow Cursor, multi-monitor Desktop Widgets, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no card or login."}
                   </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Contact Us / Payment & License Support Card */}
+            <div id="contact-support" className="surface-card rounded-2xl p-5">
+              <div className="flex items-start gap-3">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
+                  <Mail className="h-4 w-4" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
+                    {isId
+                      ? "Sudah Bayar Tapi Belum Dapat Kode? Hubungi Kami"
+                      : "Already Paid & Missing Your Key? Contact Us"}
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                    {isId
+                      ? "Jika pembayaran sudah berhasil (Midtrans atau Ko-fi) tetapi License Key belum masuk email atau belum ditemukan di Cek Pesanan, hubungi kami sambil melampirkan email checkout & bukti transaksi / Order ID:"
+                      : "If your payment succeeded (Midtrans or Ko-fi) but your License Key didn't arrive or isn't showing in Find My License, reach out with your checkout email & receipt / Order ID:"}
+                  </p>
+                  <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                    <a
+                      href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
+                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Email
+                        </div>
+                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                          {WIZZLY_META.donation.contact.email}
+                        </div>
+                      </div>
+                    </a>
+                    <a
+                      href={WIZZLY_META.donation.contact.threadsUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Threads
+                        </div>
+                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                          {WIZZLY_META.donation.contact.threadsHandle}
+                        </div>
+                      </div>
+                    </a>
+                    <a
+                      href={WIZZLY_META.donation.contact.telegramUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                    >
+                      <Send className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <div className="min-w-0">
+                        <div className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                          Telegram
+                        </div>
+                        <div className="truncate font-mono text-[11px] font-semibold text-[var(--text-primary)]">
+                          {WIZZLY_META.donation.contact.telegramHandle}
+                        </div>
+                      </div>
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>

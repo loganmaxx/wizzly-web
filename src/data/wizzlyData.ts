@@ -30,6 +30,8 @@ export const WIZZLY_META = {
     contact: {
       telegramHandle: "@ntpsbl",
       telegramUrl: "https://t.me/ntpsbl",
+      threadsHandle: "@adrianageng7",
+      threadsUrl: "https://www.threads.com/@adrianageng7",
       email: "support@wizzly.web.id",
       discordUsername: "funblue",
       formSubmitEndpoint: "https://formsubmit.co/ajax/support@wizzly.web.id",

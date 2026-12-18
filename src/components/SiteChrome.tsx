@@ -405,6 +405,16 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                 </li>
                 <li>
                   <a
+                    href={WIZZLY_META.donation.contact.threadsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="transition hover:text-[var(--text-primary)]"
+                  >
+                    Threads ({WIZZLY_META.donation.contact.threadsHandle})
+                  </a>
+                </li>
+                <li>
+                  <a
                     href={WIZZLY_META.donation.contact.telegramUrl}
                     target="_blank"
                     rel="noopener noreferrer"

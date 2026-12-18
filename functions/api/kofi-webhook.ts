@@ -10,18 +10,20 @@ import {
   PagesContext,
 } from "../_lib/proCrypto";
 import {
+  DEFAULT_KOFI_PRO_ITEM_CODE,
+  DEFAULT_KOFI_PRO_MIN_USD,
+  DEFAULT_KOFI_PRO_URL,
   generateAndInsertLicenseForOrder,
   generateOrderToken,
   isValidEmail,
+  loadEffectivePricing,
   OrderRow,
   sanitizeCustomerName,
   sendLicenseEmailIfConfigured,
   sha256Hex,
 } from "../_lib/midtrans";
 
-export const DEFAULT_KOFI_PRO_ITEM_CODE = "06637f73c1";
-export const DEFAULT_KOFI_PRO_URL = "https://ko-fi.com/s/06637f73c1";
-export const DEFAULT_KOFI_PRO_MIN_USD = 3.99;
+export { DEFAULT_KOFI_PRO_ITEM_CODE, DEFAULT_KOFI_PRO_MIN_USD, DEFAULT_KOFI_PRO_URL };
 
 const KOFI_TEST_TRANSACTION_ID = "00000000-1111-2222-3333-444444444444";
 
@@ -153,14 +155,26 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     });
   }
 
-  const expectedItemCode = (env.KOFI_PRO_ITEM_CODE ?? DEFAULT_KOFI_PRO_ITEM_CODE)
-    .trim()
-    .toLowerCase();
+  const livePricing = await loadEffectivePricing(env);
+  const envItemCode = (env.KOFI_PRO_ITEM_CODE ?? "").trim().toLowerCase();
+  const allowedItemCodes = new Set(
+    [
+      livePricing.kofiItemCode,
+      ...livePricing.kofiPreviousItemCodes,
+      envItemCode,
+    ]
+      .map((c) => c.trim().toLowerCase())
+      .filter(Boolean)
+  );
+  if (allowedItemCodes.size === 0) {
+    allowedItemCodes.add(DEFAULT_KOFI_PRO_ITEM_CODE);
+  }
+
   const shopItems = Array.isArray(payload.shop_items) ? payload.shop_items : [];
   const matchedItems = shopItems.filter(
     (item) =>
       typeof item?.direct_link_code === "string" &&
-      item.direct_link_code.trim().toLowerCase() === expectedItemCode
+      allowedItemCodes.has(item.direct_link_code.trim().toLowerCase())
   );
 
   if (matchedItems.length === 0) {
@@ -175,11 +189,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     .trim()
     .toUpperCase();
   const amountNum = Number(payload.amount);
-  const rawMinUsd = Number((env.KOFI_PRO_MIN_USD ?? "").trim());
-  const minUsd =
-    Number.isFinite(rawMinUsd) && rawMinUsd >= 0.5 && rawMinUsd <= 500
-      ? rawMinUsd
-      : DEFAULT_KOFI_PRO_MIN_USD;
+  const minUsd = livePricing.kofiWebhookMinUsd;
 
   if (currency !== "USD" || !Number.isFinite(amountNum) || amountNum + 0.01 < minUsd) {
     return jsonResponse(
@@ -224,7 +234,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     const receiptUrl =
       typeof payload.url === "string" && payload.url.trim().startsWith("https://")
         ? payload.url.trim().slice(0, 240)
-        : (env.KOFI_PRO_URL ?? DEFAULT_KOFI_PRO_URL).trim();
+        : livePricing.kofiActiveUrl;
 
     await env.DB.prepare(
       `INSERT OR IGNORE INTO orders (

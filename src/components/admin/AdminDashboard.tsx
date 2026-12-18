@@ -16,10 +16,13 @@ import {
   Loader2,
   Lock,
   LogOut,
+  Menu,
   MessageSquareHeart,
   RefreshCw,
   ShieldCheck,
+  Sparkles,
   Tag,
+  X,
 } from "lucide-react";
 import {
   formatUsdAmount,
@@ -40,13 +43,56 @@ import { RoadmapManager } from "@/components/admin/RoadmapManager";
 import { SupporterManager } from "@/components/admin/SupporterManager";
 
 type AdminTab =
-  | "bugs"
-  | "survey"
   | "pro-pricing"
   | "pro-licenses"
+  | "bugs"
+  | "survey"
+  | "roadmap"
   | "milestone"
-  | "supporters"
-  | "roadmap";
+  | "supporters";
+
+const ADMIN_TAB_STORAGE_KEY = "wizzly_admin_active_tab_v2";
+
+const TAB_META: Record<
+  AdminTab,
+  { group: string; title: string; desc: string }
+> = {
+  "pro-pricing": {
+    group: "Wizzly Pro",
+    title: "Harga, Promo & Ko-fi",
+    desc: "Kelola harga Midtrans (IDR), link & diskon Ko-fi (USD), jadwal promo otomatis, serta pantau omzet.",
+  },
+  "pro-licenses": {
+    group: "Wizzly Pro",
+    title: "Lisensi & Order Pro",
+    desc: "Buat license key manual, cek aktivasi perangkat, dan kelola order Midtrans maupun Ko-fi.",
+  },
+  bugs: {
+    group: "Produk & Feedback",
+    title: "Bug Reports",
+    desc: "Tinjau laporan bug dari pengguna, tandai progres perbaikan, dan balas status fix.",
+  },
+  survey: {
+    group: "Produk & Feedback",
+    title: "Pro Survey",
+    desc: "Lihat hasil survei fitur dan preferensi harga dari pengguna Wizzly.",
+  },
+  roadmap: {
+    group: "Produk & Feedback",
+    title: "Roadmap",
+    desc: "Atur daftar rencana pengembangan publik dan tandai milestone yang sudah dirilis.",
+  },
+  milestone: {
+    group: "Komunitas",
+    title: "Milestone Dukungan",
+    desc: "Perbarui progress target dukungan komunitas yang tampil di halaman utama.",
+  },
+  supporters: {
+    group: "Komunitas",
+    title: "Supporter Wall",
+    desc: "Kelola daftar pendukung Wizzly yang dipublikasikan di website.",
+  },
+};
 
 export function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -59,7 +105,8 @@ export function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("bugs");
+  const [activeTab, setActiveTab] = useState<AdminTab>("pro-pricing");
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [settings, setSettings] = useState<WizzlySettingsRow | null>(null);
   const [supporters, setSupporters] = useState<WizzlySupporterRow[]>([]);
@@ -68,6 +115,27 @@ export function AdminDashboard() {
   const [bugTableReady, setBugTableReady] = useState(true);
   const [surveyResponses, setSurveyResponses] = useState<WizzlyProSurveyRow[]>([]);
   const [surveyTableReady, setSurveyTableReady] = useState(true);
+
+  useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
+      if (saved && saved in TAB_META) {
+        setActiveTab(saved);
+      }
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const selectTab = (tab: AdminTab) => {
+    setActiveTab(tab);
+    setMobileNavOpen(false);
+    try {
+      sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
+    } catch {
+      // ignore
+    }
+  };
 
   const verifyAdminAndLoad = useCallback(async (currentUser: User | null) => {
     if (!currentUser) {
@@ -252,7 +320,7 @@ export function AdminDashboard() {
           </div>
 
           <p className="mt-3 text-xs leading-relaxed text-[#AAB9D4]">
-            Kelola laporan bug, milestone dukungan komunitas, Supporter Wall, dan Roadmap secara langsung.
+            Kelola harga &amp; promo Wizzly Pro (Midtrans &amp; Ko-fi), lisensi, laporan bug, dan komunitas dalam satu workspace.
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
@@ -407,160 +475,300 @@ export function AdminDashboard() {
   const openBugsCount = bugReports.filter(
     (b) => b.status === "open" || b.status === "in_progress"
   ).length;
-  const fixedBugsCount = bugReports.filter((b) => b.status === "fixed").length;
+
+  const navGroups: Array<{
+    label: string;
+    items: Array<{
+      id: AdminTab;
+      label: string;
+      icon: React.ComponentType<{ className?: string }>;
+      badge?: string;
+      badgeTone?: "default" | "accent" | "warn" | "ok";
+    }>;
+  }> = [
+    {
+      label: "Wizzly Pro",
+      items: [
+        {
+          id: "pro-pricing",
+          label: "Harga, Promo & Ko-fi",
+          icon: Tag,
+          badge: "PRO",
+          badgeTone: "accent",
+        },
+        {
+          id: "pro-licenses",
+          label: "Lisensi & Order",
+          icon: KeyRound,
+        },
+      ],
+    },
+    {
+      label: "Produk & Feedback",
+      items: [
+        {
+          id: "bugs",
+          label: "Bug Reports",
+          icon: Bug,
+          badge: openBugsCount > 0 ? `${openBugsCount} open` : String(bugReports.length),
+          badgeTone: openBugsCount > 0 ? "warn" : "default",
+        },
+        {
+          id: "survey",
+          label: "Pro Survey",
+          icon: BarChart3,
+          badge: String(surveyResponses.length),
+        },
+        {
+          id: "roadmap",
+          label: "Roadmap",
+          icon: ListChecks,
+          badge: `${roadmapDoneCount}/${roadmapItems.length}`,
+          badgeTone: "ok",
+        },
+      ],
+    },
+    {
+      label: "Komunitas",
+      items: [
+        {
+          id: "milestone",
+          label: "Milestone",
+          icon: ShieldCheck,
+          badge: `$${formatUsdAmount(raisedVal)}`,
+        },
+        {
+          id: "supporters",
+          label: "Supporter Wall",
+          icon: MessageSquareHeart,
+          badge: String(publishedCount),
+        },
+      ],
+    },
+  ];
+
+  const activeMeta = TAB_META[activeTab];
+
+  const renderSidebarContent = () => (
+    <div className="flex h-full flex-col">
+      {/* Brand */}
+      <div className="flex items-center justify-between gap-2 border-b border-[#1E2E4D] px-5 py-4">
+        <Link href="/" className="flex items-center gap-2.5">
+          <WizzlyLogo forceDark heightClass="h-6" />
+          <span className="rounded-md border border-[#31C8FF]/30 bg-[#2878FF]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#31C8FF]">
+            Studio
+          </span>
+        </Link>
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen(false)}
+          className="rounded-lg p-1.5 text-[#8496B7] hover:bg-[#162442] hover:text-white lg:hidden"
+          aria-label="Tutup navigasi"
+        >
+          <X className="h-4 w-4" />
+        </button>
+      </div>
+
+      {/* Grouped Navigation */}
+      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            <p className="px-2.5 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E82A6]">
+              {group.label}
+            </p>
+            <div className="space-y-1">
+              {group.items.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                const badgeClass =
+                  item.badgeTone === "warn"
+                    ? "bg-amber-400/15 text-amber-300 border-amber-400/30"
+                    : item.badgeTone === "ok"
+                      ? "bg-[#38D996]/15 text-[#38D996] border-[#38D996]/30"
+                      : item.badgeTone === "accent"
+                        ? "bg-[#31C8FF]/15 text-[#31C8FF] border-[#31C8FF]/30"
+                        : "bg-[#162442] text-[#9BB0D3] border-[#263957]";
+
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => selectTab(item.id)}
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                      isActive
+                        ? "bg-[#2878FF] text-white shadow-[0_8px_22px_-8px_rgba(40,120,255,0.75)]"
+                        : "text-[#B2C2DE] hover:bg-[#13213E] hover:text-white"
+                    }`}
+                  >
+                    <span className="flex min-w-0 items-center gap-2.5">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive ? "text-white" : "text-[#7B92BA]"
+                        }`}
+                      />
+                      <span className="truncate">{item.label}</span>
+                    </span>
+                    {item.badge && (
+                      <span
+                        className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
+                          isActive
+                            ? "border-white/25 bg-white/15 text-white"
+                            : badgeClass
+                        }`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        ))}
+      </nav>
+
+      {/* Quick External Links & Account */}
+      <div className="border-t border-[#1E2E4D] p-3 space-y-2">
+        <div className="grid grid-cols-2 gap-1.5">
+          <Link
+            href="/pro"
+            target="_blank"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-2.5 py-2 text-[11px] font-semibold text-[#31C8FF] transition hover:border-[#31C8FF]/50 hover:bg-[#162547]"
+          >
+            <Sparkles className="h-3 w-3" />
+            Buka /pro
+          </Link>
+          <Link
+            href="/"
+            target="_blank"
+            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-2.5 py-2 text-[11px] font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/40 hover:text-white"
+          >
+            Lihat Web
+            <ExternalLink className="h-3 w-3" />
+          </Link>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#1E2E4D] bg-[#091229] px-3 py-2">
+          <div className="min-w-0">
+            <div className="text-[10px] uppercase tracking-wider text-[#6E82A6]">
+              Admin
+            </div>
+            <div className="truncate font-mono text-[11px] text-[#D7E3F8]">
+              {user.email}
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignOut}
+            title="Keluar"
+            className="shrink-0 rounded-lg border border-[#263957] bg-[#111D38] p-2 text-[#AAB9D4] transition hover:border-[#FF647C]/50 hover:text-[#FF647C]"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-[#080F24] text-[#F5F8FF]">
-      <header className="studio-nav sticky top-0 z-40 border-b border-[#263957]">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center">
-              <WizzlyLogo forceDark heightClass="h-7" />
-            </Link>
-            <span className="rounded-full border border-[#31C8FF]/30 bg-[#2878FF]/15 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#31C8FF]">
-              Admin Studio
-            </span>
-          </div>
+    <div className="min-h-screen bg-[#070E22] text-[#F5F8FF] lg:flex">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-[#1E2E4D] lg:bg-[#0B142C]">
+        {renderSidebarContent()}
+      </aside>
 
-          <div className="flex items-center gap-2">
-            <span className="hidden font-mono text-[11px] text-[#AAB9D4] sm:inline">
-              {user.email}
-            </span>
-            <button
-              type="button"
-              onClick={refreshData}
-              disabled={loadingData}
-              title="Refresh data"
-              className="inline-flex items-center gap-1 rounded-full border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-[#AAB9D4] transition hover:border-[#31C8FF]/50 hover:text-[#F5F8FF]"
-            >
-              <RefreshCw
-                className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#31C8FF]" : ""}`}
-              />
-              <span className="hidden sm:inline">Refresh</span>
-            </button>
-            <Link
-              href="/"
-              target="_blank"
-              className="inline-flex items-center gap-1 rounded-full border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-[#F5F8FF] transition hover:border-[#31C8FF]/50"
-            >
-              Lihat Web
-              <ExternalLink className="h-3 w-3" />
-            </Link>
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1 rounded-full border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-[#AAB9D4] transition hover:border-[#FF647C]/50 hover:text-[#FF647C]"
-            >
-              <LogOut className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">Keluar</span>
-            </button>
-          </div>
+      {/* Mobile Drawer Overlay */}
+      {mobileNavOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+            onClick={() => setMobileNavOpen(false)}
+          />
+          <aside className="relative z-10 h-full w-72 max-w-[82vw] border-r border-[#1E2E4D] bg-[#0B142C] shadow-2xl">
+            {renderSidebarContent()}
+          </aside>
         </div>
-      </header>
+      )}
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-10">
-        {/* Top Summary Strip */}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="surface-card rounded-2xl p-4">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
-              Bug Reports
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#F5F8FF]">
-              {openBugsCount}{" "}
-              <span className="text-xs font-normal text-[#AAB9D4]">
-                terbuka ({fixedBugsCount} fix)
-              </span>
-            </p>
-          </div>
-          <div className="surface-card rounded-2xl p-4">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
-              Support Milestone
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#FFBD59]">
-              ${formatUsdAmount(raisedVal)}{" "}
-              <span className="text-sm text-[#8496B7]">/ ${formatUsdAmount(targetVal)}</span>
-            </p>
-          </div>
-          <div className="surface-card rounded-2xl p-4">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
-              Supporter Wall
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#F5F8FF]">
-              {publishedCount}{" "}
-              <span className="text-xs font-normal text-[#AAB9D4]">
-                tampil ({supporters.length} total)
-              </span>
-            </p>
-          </div>
-          <div className="surface-card rounded-2xl p-4">
-            <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
-              Roadmap Progress
-            </p>
-            <p className="mt-1.5 font-mono text-2xl font-semibold tabular-nums text-[#38D996]">
-              {roadmapDoneCount}/{roadmapItems.length}{" "}
-              <span className="text-xs font-normal text-[#AAB9D4]">selesai</span>
-            </p>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-[#263957] pb-4">
-          {(
-            [
-              {
-                id: "bugs",
-                label: `Bug Reports (${openBugsCount > 0 ? `${openBugsCount} open` : bugReports.length})`,
-                icon: Bug,
-              },
-              {
-                id: "survey",
-                label: `Pro Survey (${surveyResponses.length})`,
-                icon: BarChart3,
-              },
-              {
-                id: "pro-pricing",
-                label: "Pro & Promo",
-                icon: Tag,
-              },
-              {
-                id: "pro-licenses",
-                label: "Lisensi Pro",
-                icon: KeyRound,
-              },
-              { id: "milestone", label: "Milestone Dukungan", icon: ShieldCheck },
-              {
-                id: "supporters",
-                label: `Supporter Wall (${supporters.length})`,
-                icon: MessageSquareHeart,
-              },
-              {
-                id: "roadmap",
-                label: `Roadmap (${roadmapItems.length})`,
-                icon: ListChecks,
-              },
-            ] as const
-          ).map((tab) => {
-            const Icon = tab.icon;
-            const active = activeTab === tab.id;
-            return (
+      {/* Main Content Shell */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Sticky Clean Top Header */}
+        <header className="sticky top-0 z-30 border-b border-[#1E2E4D] bg-[#080F24]/90 backdrop-blur-md">
+          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
               <button
-                key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition ${
-                  active
-                    ? "bg-[#2878FF] text-white shadow-[0_6px_18px_-6px_rgba(40,120,255,0.65)]"
-                    : "border border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:border-[#31C8FF]/45 hover:text-[#F5F8FF]"
-                }`}
+                onClick={() => setMobileNavOpen(true)}
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#263957] bg-[#111D38] text-[#CBD8EE] hover:border-[#31C8FF]/50 hover:text-white lg:hidden"
+                aria-label="Buka menu admin"
               >
-                <Icon className="h-3.5 w-3.5" />
-                {tab.label}
+                <Menu className="h-4 w-4" />
               </button>
-            );
-          })}
-        </div>
+              <div className="min-w-0">
+                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#31C8FF]">
+                  <span>{activeMeta.group}</span>
+                </div>
+                <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+                  {activeMeta.title}
+                </h1>
+              </div>
+            </div>
 
-        <div className="mt-6">
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                onClick={refreshData}
+                disabled={loadingData}
+                title="Refresh data"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-2 text-xs font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/50 hover:text-white disabled:opacity-60"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#31C8FF]" : ""}`}
+                />
+                <span className="hidden sm:inline">Refresh</span>
+              </button>
+              <Link
+                href="/pro"
+                target="_blank"
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-2 text-xs font-medium text-[#F5F8FF] transition hover:border-[#31C8FF]/50"
+              >
+                Halaman /pro
+                <ExternalLink className="h-3 w-3 text-[#31C8FF]" />
+              </Link>
+            </div>
+          </div>
+
+          {/* Mobile Quick Horizontal Tab Bar */}
+          <div className="flex gap-1.5 overflow-x-auto border-t border-[#182542] px-4 py-2 lg:hidden">
+            {navGroups.flatMap((g) => g.items).map((item) => {
+              const Icon = item.icon;
+              const isActive = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => selectTab(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
+                    isActive
+                      ? "bg-[#2878FF] text-white"
+                      : "border border-[#223454] bg-[#101C36] text-[#AAB9D4]"
+                  }`}
+                >
+                  <Icon className="h-3.5 w-3.5" />
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
+        </header>
+
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
+          <p className="mb-5 text-xs leading-relaxed text-[#94A7C8]">
+            {activeMeta.desc}
+          </p>
+
+          {activeTab === "pro-pricing" && <ProPricingManager />}
+          {activeTab === "pro-licenses" && <ProLicenseManager />}
           {activeTab === "bugs" && (
             <BugReportManager
               reports={bugReports}
@@ -575,8 +783,6 @@ export function AdminDashboard() {
               onRefresh={refreshData}
             />
           )}
-          {activeTab === "pro-pricing" && <ProPricingManager />}
-          {activeTab === "pro-licenses" && <ProLicenseManager />}
           {activeTab === "milestone" && (
             <MilestoneEditor
               settings={settings}
@@ -589,8 +795,8 @@ export function AdminDashboard() {
           {activeTab === "roadmap" && (
             <RoadmapManager items={roadmapItems} onRefresh={refreshData} />
           )}
-        </div>
-      </main>
+        </main>
+      </div>
     </div>
   );
 }

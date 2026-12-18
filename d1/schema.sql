@@ -64,16 +64,26 @@ CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
 
 CREATE TABLE IF NOT EXISTS pro_pricing (
-  id               TEXT PRIMARY KEY DEFAULT 'default',
-  base_price_idr   INTEGER NOT NULL DEFAULT 49000,
-  promo_enabled    INTEGER NOT NULL DEFAULT 1, -- 0 | 1
-  discount_type    TEXT NOT NULL DEFAULT 'fixed_price', -- 'fixed_price' | 'percent'
-  promo_price_idr  INTEGER DEFAULT 39000,
-  discount_percent INTEGER DEFAULT 20,
-  promo_label      TEXT DEFAULT 'Launch Promo',
-  promo_starts_at  INTEGER,
-  promo_ends_at    INTEGER,
-  updated_at       INTEGER NOT NULL DEFAULT 0
+  id                       TEXT PRIMARY KEY DEFAULT 'default',
+  base_price_idr           INTEGER NOT NULL DEFAULT 49000,
+  promo_enabled            INTEGER NOT NULL DEFAULT 1, -- 0 | 1
+  discount_type            TEXT NOT NULL DEFAULT 'fixed_price', -- 'fixed_price' | 'percent'
+  promo_price_idr          INTEGER DEFAULT 39000,
+  discount_percent         INTEGER DEFAULT 20,
+  promo_label              TEXT DEFAULT 'Launch Promo',
+  promo_starts_at          INTEGER,
+  promo_ends_at            INTEGER,
+  kofi_url                 TEXT DEFAULT 'https://ko-fi.com/s/06637f73c1',
+  kofi_item_code           TEXT DEFAULT '06637f73c1',
+  kofi_base_price_usd      REAL DEFAULT 3.99,
+  kofi_promo_enabled       INTEGER NOT NULL DEFAULT 0, -- 0 | 1
+  kofi_promo_url           TEXT,
+  kofi_promo_price_usd     REAL,
+  kofi_promo_label         TEXT,
+  kofi_promo_starts_at     INTEGER,
+  kofi_promo_ends_at       INTEGER,
+  kofi_previous_item_codes TEXT,
+  updated_at               INTEGER NOT NULL DEFAULT 0
 );
 
 INSERT OR IGNORE INTO pro_pricing (
