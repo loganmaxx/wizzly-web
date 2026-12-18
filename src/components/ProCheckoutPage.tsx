@@ -324,6 +324,8 @@ export function ProCheckoutPage() {
 
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
+  const [agreedTerms, setAgreedTerms] = useState(false);
+  const [termsWarning, setTermsWarning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -574,6 +576,16 @@ export function ProCheckoutPage() {
     e.preventDefault();
     setErrorMsg(null);
     setResendNotice(null);
+
+    if (!agreedTerms) {
+      setTermsWarning(true);
+      setErrorMsg(
+        isId
+          ? "Centang persetujuan Syarat & Ketentuan terlebih dahulu sebelum melanjutkan pembayaran."
+          : "Please agree to the Terms & Conditions and Privacy Policy before proceeding."
+      );
+      return;
+    }
 
     const cleanEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
@@ -1251,18 +1263,111 @@ export function ProCheckoutPage() {
                         </ol>
                       </div>
 
-                      <a
-                        href={config.kofiUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6]"
-                      >
-                        <Globe className="h-4 w-4" />
-                        {isId
-                          ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
-                          : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
-                        <ExternalLink className="h-4 w-4" />
-                      </a>
+                      <div className="mt-4">
+                        <label
+                          htmlFor="pro-agree-terms-kofi"
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[11px] leading-relaxed transition ${
+                            termsWarning && !agreedTerms
+                              ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
+                              : agreedTerms
+                                ? "border-[#2878FF]/40 bg-[#2878FF]/6 text-[var(--text-primary)] dark:border-[#31C8FF]/40 dark:bg-[#31C8FF]/8"
+                                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                          }`}
+                        >
+                          <input
+                            id="pro-agree-terms-kofi"
+                            type="checkbox"
+                            checked={agreedTerms}
+                            onChange={(e) => {
+                              setAgreedTerms(e.target.checked);
+                              if (e.target.checked) setTermsWarning(false);
+                            }}
+                            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#2878FF]"
+                          />
+                          <span>
+                            {isId ? (
+                              <>
+                                Saya telah membaca dan menyetujui{" "}
+                                <Link
+                                  href="/terms"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                                >
+                                  Syarat &amp; Ketentuan
+                                </Link>{" "}
+                                (termasuk kebijakan tidak dapat di-refund setelah License Key diterbitkan) serta{" "}
+                                <Link
+                                  href="/privacy"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                                >
+                                  Kebijakan Privasi
+                                </Link>
+                                .
+                              </>
+                            ) : (
+                              <>
+                                I have read and agree to the{" "}
+                                <Link
+                                  href="/terms"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                                >
+                                  Terms &amp; Conditions
+                                </Link>{" "}
+                                (including the no-refund policy once a License Key is issued) and{" "}
+                                <Link
+                                  href="/privacy"
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                                >
+                                  Privacy Policy
+                                </Link>
+                                .
+                              </>
+                            )}
+                          </span>
+                        </label>
+                        {termsWarning && !agreedTerms && (
+                          <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-300">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" />
+                            {isId
+                              ? "Centang kotak persetujuan Syarat & Ketentuan di atas terlebih dahulu."
+                              : "Please check the Terms & Conditions box above before continuing."}
+                          </p>
+                        )}
+                      </div>
+
+                      {agreedTerms ? (
+                        <a
+                          href={config.kofiUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6]"
+                        >
+                          <Globe className="h-4 w-4" />
+                          {isId
+                            ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
+                            : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
+                          <ExternalLink className="h-4 w-4" />
+                        </a>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => setTermsWarning(true)}
+                          className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white opacity-55 shadow-[0_10px_28px_rgba(40,120,255,0.2)] transition"
+                        >
+                          <Globe className="h-4 w-4" />
+                          {isId
+                            ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
+                            : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
+                          <ExternalLink className="h-4 w-4" />
+                        </button>
+                      )}
 
                       <button
                         type="button"
@@ -1292,45 +1397,6 @@ export function ProCheckoutPage() {
                         {isId
                           ? "Diproses aman via Ko-fi & PayPal. Lisensi seumur hidup untuk hingga 2 PC Windows."
                           : "Processed securely via Ko-fi & PayPal. Lifetime license valid for up to 2 Windows PCs."}
-                      </p>
-                      <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                        {isId ? (
-                          <>
-                            Dengan melanjutkan pembayaran, kamu menyetujui{" "}
-                            <Link
-                              href="/terms"
-                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                            >
-                              Syarat &amp; Ketentuan
-                            </Link>{" "}
-                            (termasuk kebijakan non-refundable setelah key terbit) serta{" "}
-                            <Link
-                              href="/privacy"
-                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                            >
-                              Kebijakan Privasi
-                            </Link>
-                            .
-                          </>
-                        ) : (
-                          <>
-                            By proceeding with payment, you agree to our{" "}
-                            <Link
-                              href="/terms"
-                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                            >
-                              Terms &amp; Conditions
-                            </Link>{" "}
-                            (including non-refundable web keys once issued) and{" "}
-                            <Link
-                              href="/privacy"
-                              className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                            >
-                              Privacy Policy
-                            </Link>
-                            .
-                          </>
-                        )}
                       </p>
                     </>
                   ) : (
@@ -1462,6 +1528,80 @@ export function ProCheckoutPage() {
                       />
                     </div>
 
+                    <div>
+                      <label
+                        htmlFor="pro-agree-terms-midtrans"
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[11px] leading-relaxed transition ${
+                          termsWarning && !agreedTerms
+                            ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
+                            : agreedTerms
+                              ? "border-[#2878FF]/40 bg-[#2878FF]/6 text-[var(--text-primary)] dark:border-[#31C8FF]/40 dark:bg-[#31C8FF]/8"
+                              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <input
+                          id="pro-agree-terms-midtrans"
+                          type="checkbox"
+                          checked={agreedTerms}
+                          onChange={(e) => {
+                            setAgreedTerms(e.target.checked);
+                            if (e.target.checked) {
+                              setTermsWarning(false);
+                              setErrorMsg(null);
+                            }
+                          }}
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#2878FF]"
+                        />
+                        <span>
+                          {isId ? (
+                            <>
+                              Saya telah membaca dan menyetujui{" "}
+                              <Link
+                                href="/terms"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                              >
+                                Syarat &amp; Ketentuan
+                              </Link>{" "}
+                              (termasuk kebijakan tidak dapat di-refund setelah License Key diterbitkan) serta{" "}
+                              <Link
+                                href="/privacy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                              >
+                                Kebijakan Privasi
+                              </Link>
+                              .
+                            </>
+                          ) : (
+                            <>
+                              I have read and agree to the{" "}
+                              <Link
+                                href="/terms"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                              >
+                                Terms &amp; Conditions
+                              </Link>{" "}
+                              (including the no-refund policy once a License Key is issued) and{" "}
+                              <Link
+                                href="/privacy"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
+                              >
+                                Privacy Policy
+                              </Link>
+                              .
+                            </>
+                          )}
+                        </span>
+                      </label>
+                    </div>
+
                     {errorMsg && (
                       <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
@@ -1471,7 +1611,7 @@ export function ProCheckoutPage() {
 
                     <button
                       type="submit"
-                      disabled={submitting || (configLoaded && !config.configured)}
+                      disabled={submitting || !agreedTerms || (configLoaded && !config.configured)}
                       className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6] disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {submitting ? (
@@ -1507,45 +1647,6 @@ export function ProCheckoutPage() {
                     {isId
                       ? "Diproses aman oleh Midtrans. License Key langsung tampil di layar setelah pembayaran terverifikasi."
                       : "Processed securely by Midtrans. Your license key appears immediately on screen once verified."}
-                  </p>
-                  <p className="mt-2.5 text-[11px] leading-relaxed text-[var(--text-muted)]">
-                    {isId ? (
-                      <>
-                        Dengan melanjutkan pembayaran, kamu menyetujui{" "}
-                        <Link
-                          href="/terms"
-                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                        >
-                          Syarat &amp; Ketentuan
-                        </Link>{" "}
-                        (termasuk kebijakan non-refundable setelah key terbit) serta{" "}
-                        <Link
-                          href="/privacy"
-                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                        >
-                          Kebijakan Privasi
-                        </Link>
-                        .
-                      </>
-                    ) : (
-                      <>
-                        By proceeding with payment, you agree to our{" "}
-                        <Link
-                          href="/terms"
-                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                        >
-                          Terms &amp; Conditions
-                        </Link>{" "}
-                        (including non-refundable web keys once issued) and{" "}
-                        <Link
-                          href="/privacy"
-                          className="font-medium text-[var(--text-secondary)] underline decoration-[var(--border-strong)] underline-offset-2 transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-                        >
-                          Privacy Policy
-                        </Link>
-                        .
-                      </>
-                    )}
                   </p>
                     </>
                   )}

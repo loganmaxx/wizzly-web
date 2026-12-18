@@ -6,7 +6,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Terms & Conditions",
     heading: "Terms & Conditions — Wizzly & Wizzly Pro",
     updatedLabel: "Last updated",
-    updatedDate: "December 17, 2026",
+    updatedDate: "December 18, 2026",
     appLabel: "Application",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Official Website",
@@ -44,47 +44,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. License Purchases & Device Limits",
         intro: [
-          "Wizzly Pro is offered as a one-time lifetime purchase (no monthly or annual recurring subscription) via two official channels:",
+          "Wizzly Pro is offered as a one-time lifetime purchase (no monthly or annual recurring subscription) via two official payment channels:",
         ],
         ordered: [
           {
-            label: "Web Purchase (wizzly.web.id/pro/)",
-            text: "Direct checkout on the official website:",
+            label: "Indonesia Checkout — Midtrans (wizzly.web.id/pro/)",
+            text: "Direct IDR checkout on the official website (QRIS, GoPay, Virtual Account):",
             subItems: [
-              "Issues a personal License / Redeem Key (WIZZ-XXXX-XXXX-XXXX).",
-              "Valid for up to 2 Windows PCs simultaneously.",
-              "You can release a device slot anytime via Deactivate this PC in Settings → Wizzly Pro to transfer your license to another PC.",
-              "Redeemable in both the Standalone (.exe) and Microsoft Store (MSIX) builds via Redeem Key.",
+              "Issues a personal License / Redeem Key (WIZZ-XXXX-XXXX-XXXX) immediately on screen and via email once settled.",
             ],
           },
           {
-            label: "Microsoft Store Purchase (Durable Add-on)",
-            text: "In-app purchase directly through Microsoft Store:",
+            label: "International Checkout — Ko-fi Shop (PayPal & International Cards)",
+            text: "Official USD checkout via Wizzly's Ko-fi Shop page:",
             subItems: [
-              "Handled directly by Microsoft Store and permanently tied to the buyer's Microsoft account under official Microsoft Store device terms.",
-              "Automatically activated and restored whenever you sign in with the same Microsoft account in the Microsoft Store version of Wizzly.",
+              "Automatically sends your personal License / Redeem Key (WIZZ-XXXX-XXXX-XXXX) to your checkout email within ~1 minute.",
+              "You can also look up or recover your key anytime at wizzly.web.id/pro/ (Find My License) using your checkout email and Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Note",
-          text: "Microsoft Store add-on purchases do not generate a separate web Redeem Key for the Standalone (.exe) installer, and vice versa.",
+          label: "Device Quota (Same for Midtrans & Ko-fi)",
+          text: "Every License Key is valid for up to 2 Windows PCs simultaneously, can be transferred anytime via Deactivate this PC in Settings → Wizzly Pro, and works on both Standalone (.exe) and Microsoft Store (MSIX) builds via Redeem Key.",
         },
       },
       {
-        title: "4. Refund Policy (No Refunds on Web License Keys)",
+        title: "4. Refund Policy (No Refunds Once Issued)",
         bullets: [
           {
-            label: "Web Purchases (wizzly.web.id)",
-            text: "All Web license key purchases are final once issued:",
+            label: "All Wizzly Pro Purchases (Midtrans & Ko-fi)",
+            text: "All license key purchases are final once issued:",
             subItems: [
-              "Because Wizzly offers a full 7-Day Free Trial to verify features, performance, and compatibility on your PC before buying, all Web license key purchases are final and non-refundable once the license key has been issued/delivered.",
+              "Because Wizzly offers a full 7-Day Free Trial (no card required) to verify features, performance, and compatibility on your PC before buying, all Wizzly Pro license key purchases via Midtrans or Ko-fi are final and non-refundable once the license key has been issued/delivered.",
               "The sole exception is a verified duplicate charge caused by a payment processing error, in which case the duplicate transaction will be refunded upon proof of payment.",
+              "Filing an unauthorized chargeback or PayPal dispute after a license key has been issued will result in permanent license revocation.",
             ],
-          },
-          {
-            label: "Microsoft Store Purchases",
-            text: "Any refund requests for purchases made through Microsoft Store are governed exclusively by the official Microsoft Store refund policy and must be submitted through your Microsoft account order history.",
           },
         ],
       },
@@ -143,7 +137,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Syarat & Ketentuan",
     heading: "Syarat & Ketentuan — Wizzly & Wizzly Pro",
     updatedLabel: "Terakhir diperbarui",
-    updatedDate: "17 Desember 2026",
+    updatedDate: "18 Desember 2026",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Situs Resmi",
@@ -181,47 +175,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Pembelian Lisensi & Batas Perangkat",
         intro: [
-          "Wizzly Pro menggunakan model sekali bayar (one-time payment / lifetime) tanpa langganan bulanan atau tahunan. Tersedia dua jalur pembelian resmi:",
+          "Wizzly Pro menggunakan model sekali bayar (one-time payment / lifetime) tanpa langganan bulanan atau tahunan. Tersedia dua jalur pembayaran resmi:",
         ],
         ordered: [
           {
-            label: "Pembelian melalui Web (wizzly.web.id/pro/)",
-            text: "Pembelian langsung di situs resmi:",
+            label: "Pembelian Indonesia — Midtrans (wizzly.web.id/pro/)",
+            text: "Pembayaran Rupiah langsung di situs resmi (QRIS, GoPay, Virtual Account):",
             subItems: [
-              "Pembeli menerima Redeem Key / License Key berformat WIZZ-XXXX-XXXX-XXXX.",
-              "1 (satu) kunci lisensi berlaku untuk maksimal 2 (dua) perangkat PC Windows secara bersamaan.",
-              "Anda dapat melepas slot perangkat kapan saja melalui tombol Nonaktifkan PC Ini (Deactivate this PC) di Settings → Wizzly Pro untuk memindahkan lisensi ke PC lain.",
-              "Kunci lisensi dapat digunakan baik pada versi Standalone (.exe) maupun versi Microsoft Store (MSIX) melalui kolom Redeem Key.",
+              "Redeem Key / License Key (WIZZ-XXXX-XXXX-XXXX) langsung tampil di layar dan dikirim otomatis ke email setelah pembayaran lunas.",
             ],
           },
           {
-            label: "Pembelian melalui Microsoft Store (Durable Add-on)",
-            text: "Pembelian langsung di dalam aplikasi versi Microsoft Store:",
+            label: "Pembelian Internasional — Ko-fi Shop (PayPal & Kartu Global)",
+            text: "Pembayaran USD resmi melalui halaman Ko-fi Shop Wizzly:",
             subItems: [
-              "Pembayaran dan kepemilikan lisensi dikelola langsung oleh Microsoft Store dan terikat pada akun Microsoft pembeli (mengikuti ketentuan instalasi perangkat resmi Microsoft Store).",
-              "Lisensi otomatis aktif dan dipulihkan saat Anda masuk dengan akun Microsoft yang sama pada aplikasi Wizzly versi Microsoft Store.",
+              "Redeem Key / License Key (WIZZ-XXXX-XXXX-XXXX) dikirim otomatis ke email checkout Anda dalam ~1 menit.",
+              "Kunci lisensi juga dapat dicari/dipulihkan kapan saja di wizzly.web.id/pro/ (Cek / Pulihkan Key) menggunakan email dan Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Catatan",
-          text: "Pembelian via Microsoft Store tidak menghasilkan Redeem Key terpisah untuk versi Standalone (.exe), dan sebaliknya.",
+          label: "Ketentuan Kuota Perangkat (Midtrans & Ko-fi)",
+          text: "Setiap License Key berlaku untuk maksimal 2 PC Windows secara bersamaan, dapat dipindah kapan saja lewat Nonaktifkan PC Ini (Deactivate this PC) di Settings → Wizzly Pro, serta dapat di-redeem di versi Standalone (.exe) maupun Microsoft Store (MSIX).",
         },
       },
       {
         title: "4. Kebijakan Pengembalian Dana (No Refund Policy)",
         bullets: [
           {
-            label: "Pembelian melalui Web (wizzly.web.id)",
-            text: "Seluruh pembelian lisensi Web bersifat final:",
+            label: "Seluruh Pembelian Wizzly Pro (Midtrans & Ko-fi)",
+            text: "Seluruh pembelian lisensi bersifat final setelah kode terbit:",
             subItems: [
-              "Karena Wizzly menyediakan Trial Gratis 7 Hari agar pengguna dapat menguji seluruh fitur Pro, performa, dan kompatibilitas perangkat sebelum membeli, maka seluruh pembelian lisensi Wizzly Pro melalui Web bersifat final dan TIDAK dapat dikembalikan (non-refundable) setelah kode lisensi diterbitkan/dikirim.",
+              "Karena Wizzly menyediakan Trial Gratis 7 Hari tanpa kartu kredit agar pengguna dapat menguji seluruh fitur Pro, performa, dan kompatibilitas perangkat sebelum membeli, maka seluruh pembelian lisensi Wizzly Pro melalui Midtrans maupun Ko-fi bersifat final dan TIDAK dapat dikembalikan (non-refundable) setelah kode lisensi diterbitkan/dikirim.",
               "Pengecualian hanya berlaku apabila terjadi kesalahan tagihan ganda (duplicate charge) yang terverifikasi pada sistem pembayaran (dana transaksi duplikat akan dikembalikan setelah verifikasi bukti transaksi).",
+              "Pengajuan chargeback atau sengketa PayPal sepihak setelah kode lisensi terbit akan mengakibatkan pencabutan (revoke) lisensi secara permanen.",
             ],
-          },
-          {
-            label: "Pembelian melalui Microsoft Store",
-            text: "Segala permintaan pengembalian dana untuk pembelian yang dilakukan langsung melalui Microsoft Store sepenuhnya tunduk pada kebijakan pengembalian dana resmi Microsoft Store dan diajukan melalui halaman riwayat pesanan akun Microsoft Anda.",
           },
         ],
       },
@@ -280,7 +268,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Terma & Syarat",
     heading: "Terma & Syarat — Wizzly & Wizzly Pro",
     updatedLabel: "Kemas kini terakhir",
-    updatedDate: "17 Disember 2026",
+    updatedDate: "18 Disember 2026",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Laman Rasmi",
@@ -318,47 +306,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Pembelian Lesen & Had Peranti",
         intro: [
-          "Wizzly Pro ditawarkan sebagai pembelian sekali bayar seumur hidup (tiada langganan bulanan atau tahunan) melalui dua saluran rasmi:",
+          "Wizzly Pro ditawarkan sebagai pembelian sekali bayar seumur hidup (tiada langganan bulanan atau tahunan) melalui dua saluran pembayaran rasmi:",
         ],
         ordered: [
           {
-            label: "Pembelian melalui Web (wizzly.web.id/pro/)",
-            text: "Pembelian terus di laman web rasmi:",
+            label: "Pembelian Indonesia — Midtrans (wizzly.web.id/pro/)",
+            text: "Pembayaran terus IDR di laman rasmi (QRIS, GoPay, Virtual Account):",
             subItems: [
-              "Menerima Redeem Key / Kunci Lesen peribadi (WIZZ-XXXX-XXXX-XXXX).",
-              "Sah sehingga maksimum 2 buah PC Windows secara serentak.",
-              "Anda boleh melepaskan slot peranti pada bila-bila masa melalui Deactivate this PC di Settings → Wizzly Pro untuk memindahkan lesen ke PC lain.",
-              "Boleh ditebus pada versi Standalone (.exe) dan juga Microsoft Store (MSIX) melalui ruangan Redeem Key.",
+              "Mengeluarkan Redeem Key / Kunci Lesen (WIZZ-XXXX-XXXX-XXXX) serta-merta di skrin dan melalui e-mel selepas bayaran disahkan.",
             ],
           },
           {
-            label: "Pembelian melalui Microsoft Store (Durable Add-on)",
-            text: "Pembelian terus melalui Microsoft Store:",
+            label: "Pembelian Antarabangsa — Ko-fi Shop (PayPal & Kad Global)",
+            text: "Pembayaran USD rasmi melalui halaman Ko-fi Shop Wizzly:",
             subItems: [
-              "Diuruskan secara langsung oleh Microsoft Store dan terikat secara kekal pada akaun Microsoft pembeli mengikut syarat peranti Microsoft Store.",
-              "Aktif dan dipulihkan secara automatik apabila anda log masuk dengan akaun Microsoft yang sama dalam Wizzly versi Microsoft Store.",
+              "Menghantar Redeem Key / Kunci Lesen (WIZZ-XXXX-XXXX-XXXX) secara automatik ke e-mel pembelian anda dalam ~1 minit.",
+              "Anda juga boleh memulihkan kunci anda pada bila-bila masa di wizzly.web.id/pro/ (Find My License) menggunakan e-mel dan Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Nota",
-          text: "Pembelian melalui Microsoft Store tidak menjana Redeem Key web yang berasingan untuk pemasang Standalone (.exe), dan begitu juga sebaliknya.",
+          label: "Kuota Peranti (Midtrans & Ko-fi)",
+          text: "Setiap Kunci Lesen sah sehingga 2 PC Windows serentak, boleh dipindahkan pada bila-bila masa melalui Deactivate this PC di Settings → Wizzly Pro, dan boleh ditebus pada versi Standalone (.exe) mahupun Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Dasar Bayaran Balik (Tiada Bayaran Balik untuk Kunci Lesen Web)",
+        title: "4. Dasar Bayaran Balik (Tiada Bayaran Balik Selepas Dikeluarkan)",
         bullets: [
           {
-            label: "Pembelian Web (wizzly.web.id)",
-            text: "Semua pembelian kunci lesen Web adalah muktamad:",
+            label: "Semua Pembelian Wizzly Pro (Midtrans & Ko-fi)",
+            text: "Semua pembelian kunci lesen adalah muktamad setelah dikeluarkan:",
             subItems: [
-              "Memandangkan Wizzly menyediakan Percubaan Percuma 7 Hari untuk menguji ciri, prestasi, dan keserasian PC anda sebelum membeli, semua pembelian kunci lesen Web adalah muktamad dan TIDAK boleh dikembalikan (non-refundable) setelah kunci lesen dikeluarkan/dihantar.",
+              "Memandangkan Wizzly menyediakan Percubaan Percuma 7 Hari tanpa kad kredit untuk menguji ciri, prestasi, dan keserasian PC anda sebelum membeli, semua pembelian kunci lesen melalui Midtrans atau Ko-fi adalah muktamad dan TIDAK boleh dikembalikan (non-refundable) setelah kunci lesen dikeluarkan/dihantar.",
               "Satu-satunya pengecualian ialah caj berganda (duplicate charge) yang disahkan akibat ralat sistem pembayaran, di mana transaksi pendua akan dikembalikan selepas pengesahan bukti bayaran.",
+              "Pertikaian caj balik (chargeback) atau PayPal tanpa kebenaran selepas kunci dikeluarkan akan menyebabkan pembatalan lesen secara kekal.",
             ],
-          },
-          {
-            label: "Pembelian Microsoft Store",
-            text: "Sebarang permintaan bayaran balik bagi pembelian melalui Microsoft Store tertakluk sepenuhnya kepada dasar bayaran balik rasmi Microsoft Store dan mesti dikemukakan melalui sejarah pesanan akaun Microsoft anda.",
           },
         ],
       },
@@ -417,7 +399,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Kullanım Koşulları",
     heading: "Kullanım Koşulları — Wizzly & Wizzly Pro",
     updatedLabel: "Son güncelleme",
-    updatedDate: "17 Aralık 2026",
+    updatedDate: "18 Aralık 2026",
     appLabel: "Uygulama",
     appValue: "Wizzly (Windows Masaüstü — Bağımsız .exe & Microsoft Store MSIX)",
     websiteLabel: "Resmi Web Sitesi",
@@ -455,47 +437,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Lisans Satın Alımları ve Cihaz Sınırları",
         intro: [
-          "Wizzly Pro, aylık veya yıllık abonelik olmadan tek seferlik ömür boyu satın alma olarak iki resmi kanaldan sunulur:",
+          "Wizzly Pro, aylık veya yıllık abonelik olmadan tek seferlik ömür boyu satın alma olarak iki resmi ödeme kanalından sunulur:",
         ],
         ordered: [
           {
-            label: "Web Satın Alımı (wizzly.web.id/pro/)",
-            text: "Resmi web sitesi üzerinden doğrudan satın alma:",
+            label: "Endonezya Ödemesi — Midtrans (wizzly.web.id/pro/)",
+            text: "Resmi web sitesi üzerinden doğrudan IDR ödeme (QRIS, GoPay, Sanal Hesap):",
             subItems: [
-              "Kişisel bir Lisans / Redeem Key (WIZZ-XXXX-XXXX-XXXX) verilir.",
-              "Aynı anda en fazla 2 Windows PC'de geçerlidir.",
-              "Lisansınızı başka bir bilgisayara taşımak için Ayarlar → Wizzly Pro içindeki Bu PC'yi Devre Dışı Bırak (Deactivate this PC) seçeneğiyle cihaz yuvasını istediğiniz zaman boşaltabilirsiniz.",
-              "Redeem Key alanı aracılığıyla hem Bağımsız (.exe) hem de Microsoft Store (MSIX) sürümlerinde kullanılabilir.",
+              "Ödeme onaylandığında kişisel Lisans / Redeem Key (WIZZ-XXXX-XXXX-XXXX) anında ekranda gösterilir ve e-posta ile gönderilir.",
             ],
           },
           {
-            label: "Microsoft Store Satın Alımı (Kalıcı Eklenti / Durable Add-on)",
-            text: "Microsoft Store üzerinden uygulama içi satın alma:",
+            label: "Uluslararası Ödeme — Ko-fi Shop (PayPal ve Uluslararası Kartlar)",
+            text: "Wizzly'nin resmi Ko-fi Shop sayfası üzerinden USD ödeme:",
             subItems: [
-              "Doğrudan Microsoft Store tarafından yönetilir ve Microsoft Store cihaz koşulları uyarınca alıcının Microsoft hesabına kalıcı olarak bağlanır.",
-              "Microsoft Store sürümünde aynı Microsoft hesabıyla oturum açtığınızda otomatik olarak etkinleşir ve geri yüklenir.",
+              "Kişisel Lisans / Redeem Key (WIZZ-XXXX-XXXX-XXXX) ~1 dakika içinde otomatik olarak e-posta adresinize gönderilir.",
+              "Ayrıca anahtarınızı wizzly.web.id/pro/ (Find My License) üzerinden e-posta ve Ko-fi Transaction ID ile istediğiniz zaman geri alabilirsiniz.",
             ],
           },
         ],
         note: {
-          label: "Not",
-          text: "Microsoft Store eklenti satın alımları, Bağımsız (.exe) sürüm için ayrı bir web Redeem Key üretmez; bunun tersi de geçerlidir.",
+          label: "Cihaz Kotası (Midtrans ve Ko-fi için Aynı)",
+          text: "Her Lisans Anahtarı aynı anda en fazla 2 Windows PC'de geçerlidir, Ayarlar → Wizzly Pro içindeki Deactivate this PC seçeneğiyle başka bir bilgisayara taşınabilir ve hem Bağımsız (.exe) hem de Microsoft Store (MSIX) sürümlerinde kullanılabilir.",
         },
       },
       {
-        title: "4. İade Politikası (Web Lisans Anahtarlarında İade Yoktur)",
+        title: "4. İade Politikası (Düzenlenen Anahtarlarda İade Yoktur)",
         bullets: [
           {
-            label: "Web Satın Alımları (wizzly.web.id)",
-            text: "Web lisans anahtarı satın alımları kesindir:",
+            label: "Tüm Wizzly Pro Satın Alımları (Midtrans ve Ko-fi)",
+            text: "Lisans anahtarı düzenlendikten sonra tüm satın alımlar kesindir:",
             subItems: [
-              "Wizzly, satın almadan önce özellikleri, performansı ve uyumluluğu test edebilmeniz için tam kapsamlı 7 Günlük Ücretsiz Deneme sunduğundan, lisans anahtarı düzenlendikten/teslim edildikten sonra tüm Web lisans anahtarı satın alımları kesindir ve iade edilemez (non-refundable).",
+              "Wizzly, satın almadan önce özellikleri, performansı ve uyumluluğu test edebilmeniz için kart gerektirmeyen 7 Günlük Ücretsiz Deneme sunduğundan, lisans anahtarı düzenlendikten/teslim edildikten sonra Midtrans veya Ko-fi üzerinden yapılan tüm satın alımlar kesindir ve iade edilemez (non-refundable).",
               "Tek istisna, ödeme işleme hatasından kaynaklanan doğrulanmış çift çekim (duplicate charge) durumudur; ödeme kanıtının doğrulanması üzerine mükerrer işlem iade edilir.",
+              "Anahtar teslim edildikten sonra yetkisiz ters ibraz (chargeback) veya PayPal itirazı açılması lisansın kalıcı olarak iptal edilmesine yol açar.",
             ],
-          },
-          {
-            label: "Microsoft Store Satın Alımları",
-            text: "Microsoft Store üzerinden yapılan satın alımlar için tüm iade talepleri yalnızca resmi Microsoft Store iade politikasına tabidir ve Microsoft hesabı sipariş geçmişinizden iletilmelidir.",
           },
         ],
       },
@@ -554,7 +530,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "服务条款",
     heading: "条款与条件 — Wizzly 与 Wizzly Pro",
     updatedLabel: "最后更新",
-    updatedDate: "2026年12月17日",
+    updatedDate: "2026年12月18日",
     appLabel: "应用程序",
     appValue: "Wizzly（Windows 桌面端 — 独立版 .exe 与 Microsoft Store MSIX）",
     websiteLabel: "官方网站",
@@ -591,46 +567,40 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       },
       {
         title: "3. 许可购买与设备限制",
-        intro: ["Wizzly Pro 采用一次性买断（终身许可）模式，无按月或按年订阅，提供两个官方购买渠道："],
+        intro: ["Wizzly Pro 采用一次性买断（终身许可）模式，无按月或按年订阅，提供两个官方支付渠道："],
         ordered: [
           {
-            label: "网站购买（wizzly.web.id/pro/）",
-            text: "通过官网直接购买：",
+            label: "印尼本地支付 — Midtrans（wizzly.web.id/pro/）",
+            text: "通过官网直接支付印尼盾（QRIS、GoPay、虚拟账户）：",
             subItems: [
-              "发放个人许可 / 兑换密钥（格式为 WIZZ-XXXX-XXXX-XXXX）。",
-              "最多可同时在 2 台 Windows PC 上有效使用。",
-              "您随时可在「设置 → Wizzly Pro」中点击「停用此电脑（Deactivate this PC）」释放设备名额，并将许可迁移到另一台电脑。",
-              "可通过兑换密钥同时用于独立安装包（.exe）与 Microsoft Store（MSIX）版本。",
+              "付款确认后，个人许可／兑换密钥（WIZZ-XXXX-XXXX-XXXX）将立即显示在屏幕上并自动发送至您的邮箱。",
             ],
           },
           {
-            label: "Microsoft Store 购买（持久附加组件 / Durable Add-on）",
-            text: "在 Microsoft Store 版本中直接购买：",
+            label: "国际支付 — Ko-fi Shop（PayPal 与国际银行卡）",
+            text: "通过 Wizzly 官方 Ko-fi Shop 页面以美元结算：",
             subItems: [
-              "由 Microsoft Store 直接管理，并依照 Microsoft Store 官方设备条款永久绑定至购买者的 Microsoft 账号。",
-              "在 Microsoft Store 版 Wizzly 中使用同一 Microsoft 账号登录时将自动激活并恢复。",
+              "个人许可／兑换密钥（WIZZ-XXXX-XXXX-XXXX）将在约 1 分钟内自动发送至您的结账邮箱。",
+              "您也可随时访问 wizzly.web.id/pro/（Find My License），凭邮箱和 Ko-fi Transaction ID 找回密钥。",
             ],
           },
         ],
         note: {
-          label: "注意",
-          text: "通过 Microsoft Store 购买的附加组件不会生成用于独立版（.exe）的网页兑换密钥，反之亦然。",
+          label: "设备名额（Midtrans 与 Ko-fi 规则一致）",
+          text: "每枚许可密钥最多可同时用于 2 台 Windows PC，随时可在「设置 → Wizzly Pro」中点击「停用此电脑（Deactivate this PC）」迁移设备，且同时支持独立版（.exe）与 Microsoft Store（MSIX）版本兑换。",
         },
       },
       {
-        title: "4. 退款政策（网站许可密钥不予退款）",
+        title: "4. 退款政策（密钥签发后不予退款）",
         bullets: [
           {
-            label: "网站购买（wizzly.web.id）",
-            text: "网站发放的许可密钥一经交付即不可退款：",
+            label: "所有 Wizzly Pro 购买（Midtrans 与 Ko-fi）",
+            text: "许可密钥一经签发即不可退款：",
             subItems: [
-              "由于 Wizzly 提供完整的 7 天免费试用，便于您在购买前充分验证所有 Pro 功能、性能与设备兼容性，因此许可密钥一经签发或送达，所有通过网站购买的 Wizzly Pro 许可均为最终交易且不予退款（non-refundable）。",
+              "由于 Wizzly 提供无需信用卡的完整 7 天免费试用，便于您在购买前充分验证所有 Pro 功能、性能与兼容性，因此许可密钥一经签发或送达，通过 Midtrans 或 Ko-fi 完成的所有购买均为最终交易且不予退款（non-refundable）。",
               "唯一例外是因支付系统故障导致并经核实的重复扣款（duplicate charge）；在核验付款凭证后，我们将退还重复扣除的金额。",
+              "密钥签发后若恶意发起拒付（chargeback）或 PayPal 争议，将导致该许可被永久撤销。",
             ],
-          },
-          {
-            label: "Microsoft Store 购买",
-            text: "直接通过 Microsoft Store 完成的购买，其所有退款申请均完全受 Microsoft Store 官方退款政策约束，并需通过您的 Microsoft 账号订单历史页面提交。",
           },
         ],
       },
@@ -687,7 +657,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "服務條款",
     heading: "條款與條件 — Wizzly 與 Wizzly Pro",
     updatedLabel: "最後更新",
-    updatedDate: "2026年12月17日",
+    updatedDate: "2026年12月18日",
     appLabel: "應用程式",
     appValue: "Wizzly（Windows 桌面版 — 獨立安裝版 .exe 與 Microsoft Store MSIX）",
     websiteLabel: "官方網站",
@@ -724,46 +694,40 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       },
       {
         title: "3. 授權購買與裝置上限",
-        intro: ["Wizzly Pro 採一次性買斷（終身授權）制，無月費或年費訂閱，提供兩種官方購買管道："],
+        intro: ["Wizzly Pro 採一次性買斷（終身授權）制，無月費或年費訂閱，提供兩種官方付款管道："],
         ordered: [
           {
-            label: "網站購買（wizzly.web.id/pro/）",
-            text: "透過官方網站直接購買：",
+            label: "印尼本地付款 — Midtrans（wizzly.web.id/pro/）",
+            text: "透過官方網站直接以印尼盾付款（QRIS、GoPay、虛擬帳戶）：",
             subItems: [
-              "核發個人授權／兌換金鑰（格式為 WIZZ-XXXX-XXXX-XXXX）。",
-              "最多可同時在 2 台 Windows 電腦上有效使用。",
-              "您隨時可於「設定 → Wizzly Pro」點擊「停用此電腦（Deactivate this PC）」釋放裝置名額，將授權轉移至另一台電腦。",
-              "可透過兌換金鑰同時用於獨立安裝版（.exe）與 Microsoft Store（MSIX）版本。",
+              "付款完成後，個人授權／兌換金鑰（WIZZ-XXXX-XXXX-XXXX）會立即顯示於畫面並自動寄送至您的信箱。",
             ],
           },
           {
-            label: "Microsoft Store 購買（永久附加元件 / Durable Add-on）",
-            text: "透過 Microsoft Store 直接於應用程式內購買：",
+            label: "國際付款 — Ko-fi Shop（PayPal 與國際卡片）",
+            text: "透過 Wizzly 官方 Ko-fi Shop 頁面以美元結帳：",
             subItems: [
-              "由 Microsoft Store 直接管理，並依 Microsoft Store 官方裝置條款永久綁定至購買者的 Microsoft 帳號。",
-              "在 Microsoft Store 版 Wizzly 登入相同 Microsoft 帳號時即自動啟用並還原。",
+              "個人授權／兌換金鑰（WIZZ-XXXX-XXXX-XXXX）將於約 1 分鐘內自動寄送至您的結帳信箱。",
+              "您也可隨時於 wizzly.web.id/pro/（Find My License）輸入信箱與 Ko-fi Transaction ID 找回金鑰。",
             ],
           },
         ],
         note: {
-          label: "注意",
-          text: "透過 Microsoft Store 購買的附加元件不會產生獨立版（.exe）專用的網站兌換金鑰，反之亦然。",
+          label: "裝置名額（Midtrans 與 Ko-fi 規範相同）",
+          text: "每組授權金鑰最多可同時啟用於 2 台 Windows 電腦，隨時可於「設定 → Wizzly Pro」點擊「停用此電腦（Deactivate this PC）」轉移裝置，且同時適用於獨立版（.exe）與 Microsoft Store（MSIX）版本兌換。",
         },
       },
       {
-        title: "4. 退款政策（網站授權金鑰恕不退款）",
+        title: "4. 退款政策（金鑰核發後恕不退款）",
         bullets: [
           {
-            label: "網站購買（wizzly.web.id）",
-            text: "網站購買之授權金鑰一經核發即屬最終交易：",
+            label: "所有 Wizzly Pro 購買（Midtrans 與 Ko-fi）",
+            text: "授權金鑰一經核發即屬最終交易：",
             subItems: [
-              "由於 Wizzly 提供完整的 7 天免費試用，讓您在購買前充分驗證 Pro 功能、效能與裝置相容性，因此授權金鑰一經核發或寄送，所有透過網站購買的 Wizzly Pro 授權均為最終交易且恕不退款（non-refundable）。",
+              "由於 Wizzly 提供免信用卡的完整 7 天免費試用，讓您在購買前充分驗證 Pro 功能、效能與相容性，因此授權金鑰一經核發或寄送，透過 Midtrans 或 Ko-fi 完成的所有購買均為最終交易且恕不退款（non-refundable）。",
               "唯一例外為因付款系統異常造成並經核實的重複扣款（duplicate charge）；驗證付款憑證後，將退還重複扣除之款項。",
+              "金鑰核發後若惡意提出拒付（chargeback）或 PayPal 爭議，將導致授權永久撤銷。",
             ],
-          },
-          {
-            label: "Microsoft Store 購買",
-            text: "透過 Microsoft Store 完成的購買，其退款申請完全受 Microsoft Store 官方退款政策規範，並須透過您的 Microsoft 帳號訂單紀錄提出。",
           },
         ],
       },
@@ -820,7 +784,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Términos y Condiciones",
     heading: "Términos y Condiciones — Wizzly y Wizzly Pro",
     updatedLabel: "Última actualización",
-    updatedDate: "17 de diciembre de 2026",
+    updatedDate: "18 de diciembre de 2026",
     appLabel: "Aplicación",
     appValue: "Wizzly (Escritorio Windows — Instalador .exe y Microsoft Store MSIX)",
     websiteLabel: "Sitio Web Oficial",
@@ -858,47 +822,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Compra de Licencias y Límite de Dispositivos",
         intro: [
-          "Wizzly Pro se ofrece mediante pago único de por vida (sin suscripciones mensuales ni anuales) a través de dos canales oficiales:",
+          "Wizzly Pro se ofrece mediante pago único de por vida (sin suscripciones mensuales ni anuales) a través de dos canales oficiales de pago:",
         ],
         ordered: [
           {
-            label: "Compra Web (wizzly.web.id/pro/)",
-            text: "Compra directa en el sitio oficial:",
+            label: "Pago en Indonesia — Midtrans (wizzly.web.id/pro/)",
+            text: "Compra directa en IDR en el sitio oficial (QRIS, GoPay, Cuenta Virtual):",
             subItems: [
-              "Emite una clave personal (License / Redeem Key) con formato WIZZ-XXXX-XXXX-XXXX.",
-              "Válida hasta en 2 PC Windows de forma simultánea.",
-              "Puedes liberar un equipo en cualquier momento desde Desactivar este PC (Deactivate this PC) en Configuración → Wizzly Pro para transferir la licencia a otro PC.",
-              "Canjeable tanto en la versión Standalone (.exe) como en la versión de Microsoft Store (MSIX) mediante el campo Redeem Key.",
+              "Muestra tu clave personal (WIZZ-XXXX-XXXX-XXXX) al instante en pantalla y la envía por correo electrónico tras confirmarse el pago.",
             ],
           },
           {
-            label: "Compra en Microsoft Store (Complemento Duradero)",
-            text: "Compra directa dentro de Microsoft Store:",
+            label: "Pago Internacional — Ko-fi Shop (PayPal y Tarjetas Internacionales)",
+            text: "Compra oficial en USD a través de la página de Ko-fi Shop de Wizzly:",
             subItems: [
-              "Gestionada directamente por Microsoft Store y vinculada permanentemente a la cuenta Microsoft del comprador según las condiciones de dispositivos de Microsoft Store.",
-              "Se activa y restaura automáticamente al iniciar sesión con la misma cuenta de Microsoft en la versión Microsoft Store de Wizzly.",
+              "Envía automáticamente tu clave personal (WIZZ-XXXX-XXXX-XXXX) a tu correo de compra en ~1 minuto.",
+              "También puedes recuperar tu clave en cualquier momento en wizzly.web.id/pro/ (Find My License) usando tu correo y tu Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Nota",
-          text: "Las compras en Microsoft Store no generan una Redeem Key web independiente para el instalador Standalone (.exe), y viceversa.",
+          label: "Cuota de Dispositivos (Igual para Midtrans y Ko-fi)",
+          text: "Cada clave es válida hasta en 2 PC Windows simultáneamente, puede transferirse en cualquier momento mediante Deactivate this PC en Configuración → Wizzly Pro y funciona tanto en la versión Standalone (.exe) como en Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Política de Reembolsos (Sin Reembolsos en Claves Web)",
+        title: "4. Política de Reembolsos (Sin Reembolsos Tras la Emisión)",
         bullets: [
           {
-            label: "Compras Web (wizzly.web.id)",
-            text: "Todas las compras de claves web son definitivas:",
+            label: "Todas las Compras de Wizzly Pro (Midtrans y Ko-fi)",
+            text: "Todas las compras de claves son definitivas una vez emitidas:",
             subItems: [
-              "Dado que Wizzly ofrece una Prueba Gratuita completa de 7 Días para comprobar funciones, rendimiento y compatibilidad en tu PC antes de comprar, todas las compras de claves de licencia Web son definitivas y no reembolsables una vez emitida o entregada la clave.",
+              "Dado que Wizzly ofrece una Prueba Gratuita completa de 7 Días sin tarjeta para comprobar funciones, rendimiento y compatibilidad antes de comprar, todas las compras realizadas vía Midtrans o Ko-fi son definitivas y no reembolsables una vez emitida o entregada la clave.",
               "La única excepción es un cobro duplicado (duplicate charge) verificado por error del procesador de pagos, en cuyo caso se reembolsará el importe duplicado tras verificar el comprobante.",
+              "Abrir un contracargo (chargeback) o disputa en PayPal sin autorización tras recibir la clave conllevará la revocación permanente de la licencia.",
             ],
-          },
-          {
-            label: "Compras en Microsoft Store",
-            text: "Cualquier solicitud de reembolso para compras realizadas a través de Microsoft Store se rige exclusivamente por la política oficial de reembolsos de Microsoft Store y debe tramitarse desde el historial de pedidos de tu cuenta de Microsoft.",
           },
         ],
       },
@@ -957,7 +915,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Termos e Condições",
     heading: "Termos e Condições — Wizzly e Wizzly Pro",
     updatedLabel: "Última atualização",
-    updatedDate: "17 de dezembro de 2026",
+    updatedDate: "18 de dezembro de 2026",
     appLabel: "Aplicativo",
     appValue: "Wizzly (Desktop Windows — Instalador .exe e Microsoft Store MSIX)",
     websiteLabel: "Site Oficial",
@@ -995,47 +953,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Compra de Licenças e Limite de Dispositivos",
         intro: [
-          "O Wizzly Pro é oferecido por pagamento único vitalício (sem assinatura mensal ou anual) por meio de dois canais oficiais:",
+          "O Wizzly Pro é oferecido por pagamento único vitalício (sem assinatura mensal ou anual) por meio de dois canais oficiais de pagamento:",
         ],
         ordered: [
           {
-            label: "Compra pela Web (wizzly.web.id/pro/)",
-            text: "Checkout direto no site oficial:",
+            label: "Pagamento na Indonésia — Midtrans (wizzly.web.id/pro/)",
+            text: "Checkout direto em IDR no site oficial (QRIS, GoPay, Conta Virtual):",
             subItems: [
-              "Emite uma chave pessoal (License / Redeem Key) no formato WIZZ-XXXX-XXXX-XXXX.",
-              "Válida para até 2 PCs Windows simultaneamente.",
-              "Você pode liberar um dispositivo a qualquer momento em Desativar este PC (Deactivate this PC) em Configurações → Wizzly Pro para transferir sua licença para outro PC.",
-              "Resgatável tanto na versão Standalone (.exe) quanto na versão da Microsoft Store (MSIX) pelo campo Redeem Key.",
+              "Exibe sua chave pessoal (WIZZ-XXXX-XXXX-XXXX) imediatamente na tela e envia uma cópia por e-mail após a confirmação.",
             ],
           },
           {
-            label: "Compra na Microsoft Store (Complemento Durável)",
-            text: "Compra direta via Microsoft Store:",
+            label: "Pagamento Internacional — Ko-fi Shop (PayPal e Cartões Internacionais)",
+            text: "Checkout oficial em USD pela página Ko-fi Shop do Wizzly:",
             subItems: [
-              "Gerenciada diretamente pela Microsoft Store e vinculada permanentemente à conta Microsoft do comprador segundo as regras de dispositivos da Microsoft Store.",
-              "Ativada e restaurada automaticamente ao entrar com a mesma conta Microsoft na versão Microsoft Store do Wizzly.",
+              "Envia automaticamente sua chave pessoal (WIZZ-XXXX-XXXX-XXXX) para o e-mail usado na compra em ~1 minuto.",
+              "Você também pode recuperar sua chave a qualquer momento em wizzly.web.id/pro/ (Find My License) usando seu e-mail e o Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Observação",
-          text: "Compras feitas na Microsoft Store não geram uma Redeem Key web separada para o instalador Standalone (.exe), e vice-versa.",
+          label: "Cota de Dispositivos (Midtrans e Ko-fi)",
+          text: "Cada chave é válida para até 2 PCs Windows simultaneamente, pode ser transferida a qualquer momento via Deactivate this PC em Configurações → Wizzly Pro e funciona tanto na versão Standalone (.exe) quanto na Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Política de Reembolso (Sem Reembolso para Chaves Web)",
+        title: "4. Política de Reembolso (Sem Reembolso Após Emissão)",
         bullets: [
           {
-            label: "Compras pela Web (wizzly.web.id)",
-            text: "Todas as compras de chaves web são finais:",
+            label: "Todas as Compras do Wizzly Pro (Midtrans e Ko-fi)",
+            text: "Todas as compras de chaves são finais após a emissão:",
             subItems: [
-              "Como o Wizzly oferece um Teste Gratuito completo de 7 Dias para verificar recursos, desempenho e compatibilidade no seu PC antes da compra, todas as compras de chaves de licença pela Web são definitivas e NÃO reembolsáveis (non-refundable) após a emissão/entrega da chave.",
+              "Como o Wizzly oferece um Teste Gratuito completo de 7 Dias sem cartão para verificar recursos, desempenho e compatibilidade antes da compra, todas as compras via Midtrans ou Ko-fi são definitivas e NÃO reembolsáveis após a emissão/entrega da chave.",
               "A única exceção é uma cobrança duplicada (duplicate charge) comprovada causada por erro no processamento do pagamento, caso em que o valor duplicado será estornado após verificação do comprovante.",
+              "Abrir chargeback ou disputa indevida no PayPal após a emissão da chave resultará na revogação permanente da licença.",
             ],
-          },
-          {
-            label: "Compras na Microsoft Store",
-            text: "Qualquer pedido de reembolso para compras realizadas na Microsoft Store segue exclusivamente a política oficial de reembolso da Microsoft Store e deve ser solicitado no histórico de pedidos da sua conta Microsoft.",
           },
         ],
       },
@@ -1094,7 +1046,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Умови використання",
     heading: "Умови та положення — Wizzly та Wizzly Pro",
     updatedLabel: "Останнє оновлення",
-    updatedDate: "17 грудня 2026 р.",
+    updatedDate: "18 грудня 2026 р.",
     appLabel: "Застосунок",
     appValue: "Wizzly (Windows Desktop — Окремий .exe та Microsoft Store MSIX)",
     websiteLabel: "Офіційний сайт",
@@ -1132,47 +1084,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Придбання ліцензії та ліміт пристроїв",
         intro: [
-          "Wizzly Pro пропонується за моделлю разової довічної оплати (без щомісячних чи щорічних підписок) через два офіційні канали:",
+          "Wizzly Pro пропонується за моделлю разової довічної оплати (без щомісячних чи щорічних підписок) через два офіційні платіжні канали:",
         ],
         ordered: [
           {
-            label: "Покупка через вебсайт (wizzly.web.id/pro/)",
-            text: "Пряме оформлення на офіційному сайті:",
+            label: "Оплата в Індонезії — Midtrans (wizzly.web.id/pro/)",
+            text: "Пряме оформлення в IDR на офіційному сайті (QRIS, GoPay, віртуальний рахунок):",
             subItems: [
-              "Видається персональний ключ ліцензії (Redeem Key) формату WIZZ-XXXX-XXXX-XXXX.",
-              "Діє одночасно на до 2 ПК під керуванням Windows.",
-              "Ви можете будь-коли звільнити слот пристрою через Deactivate this PC у Settings → Wizzly Pro, щоб перенести ліцензію на інший ПК.",
-              "Можна активувати як у версії Standalone (.exe), так і у версії Microsoft Store (MSIX) через поле Redeem Key.",
+              "Персональний ключ ліцензії (WIZZ-XXXX-XXXX-XXXX) одразу з'являється на екрані та автоматично надсилається на email.",
             ],
           },
           {
-            label: "Покупка в Microsoft Store (Durable Add-on)",
-            text: "Покупка безпосередньо в Microsoft Store:",
+            label: "Міжнародна оплата — Ko-fi Shop (PayPal і міжнародні картки)",
+            text: "Офіційна оплата в USD через сторінку Wizzly у Ko-fi Shop:",
             subItems: [
-              "Керується безпосередньо Microsoft Store і назавжди прив'язується до акаунту Microsoft покупця відповідно до правил Microsoft Store.",
-              "Автоматично активується й відновлюється під час входу в той самий акаунт Microsoft у версії Wizzly з Microsoft Store.",
+              "Персональний ключ ліцензії (WIZZ-XXXX-XXXX-XXXX) автоматично надсилається на email покупки протягом ~1 хвилини.",
+              "Ви також можете будь-коли відновити ключ на wizzly.web.id/pro/ (Find My License) за допомогою email і Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Примітка",
-          text: "Покупки через Microsoft Store не генерують окремий вебключ Redeem Key для версії Standalone (.exe), і навпаки.",
+          label: "Квота пристроїв (Однакова для Midtrans і Ko-fi)",
+          text: "Кожен ключ діє одночасно на до 2 ПК Windows, його можна будь-коли перенести через Deactivate this PC у Settings → Wizzly Pro, і він активується як у версії Standalone (.exe), так і в Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Політика повернення коштів (Без повернення за вебключі)",
+        title: "4. Політика повернення коштів (Без повернення після видачі)",
         bullets: [
           {
-            label: "Покупки через вебсайт (wizzly.web.id)",
-            text: "Усі покупки вебключів є остаточними:",
+            label: "Усі покупки Wizzly Pro (Midtrans і Ko-fi)",
+            text: "Усі покупки ключів є остаточними після видачі:",
             subItems: [
-              "Оскільки Wizzly надає повноцінну 7-денну безкоштовну пробну версію для перевірки функцій, продуктивності та сумісності на вашому ПК до покупки, усі покупки вебключів ліцензії є остаточними та НЕ підлягають поверненню (non-refundable) після видачі/доставки ключа.",
+              "Оскільки Wizzly надає повноцінну 7-денну безкоштовну пробну версію без картки для перевірки функцій, продуктивності та сумісності до покупки, усі покупки через Midtrans або Ko-fi є остаточними та НЕ підлягають поверненню після видачі/доставки ключа.",
               "Єдиним винятком є підтверджене подвійне списання (duplicate charge) через збій платіжної системи — дубльована сума повертається після перевірки квитанції.",
+              "Несанкціонований chargeback або спір у PayPal після видачі ключа призведе до безстрокового відкликання ліцензії.",
             ],
-          },
-          {
-            label: "Покупки в Microsoft Store",
-            text: "Усі запити на повернення коштів за покупки через Microsoft Store регулюються виключно офіційною політикою повернення Microsoft Store і подаються через історію замовлень вашого акаунту Microsoft.",
           },
         ],
       },
@@ -1231,7 +1177,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Regulamin",
     heading: "Regulamin — Wizzly i Wizzly Pro",
     updatedLabel: "Ostatnia aktualizacja",
-    updatedDate: "17 grudnia 2026",
+    updatedDate: "18 grudnia 2026",
     appLabel: "Aplikacja",
     appValue: "Wizzly (Windows Desktop — Wersja .exe i Microsoft Store MSIX)",
     websiteLabel: "Oficjalna strona",
@@ -1269,47 +1215,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Zakup licencji i limity urządzeń",
         intro: [
-          "Wizzly Pro jest dostępny w modelu jednorazowego zakupu dożywotniego (bez subskrypcji miesięcznych ani rocznych) w dwóch oficjalnych kanałach:",
+          "Wizzly Pro jest dostępny w modelu jednorazowego zakupu dożywotniego (bez subskrypcji miesięcznych ani rocznych) w dwóch oficjalnych kanałach płatności:",
         ],
         ordered: [
           {
-            label: "Zakup przez stronę (wizzly.web.id/pro/)",
-            text: "Bezpośredni zakup na oficjalnej stronie:",
+            label: "Płatność w Indonezji — Midtrans (wizzly.web.id/pro/)",
+            text: "Bezpośredni zakup w IDR na oficjalnej stronie (QRIS, GoPay, Virtual Account):",
             subItems: [
-              "Wydawany jest osobisty klucz licencyjny (Redeem Key) w formacie WIZZ-XXXX-XXXX-XXXX.",
-              "Ważny jednocześnie na maksymalnie 2 komputerach z systemem Windows.",
-              "Możesz w dowolnym momencie zwolnić stanowisko opcją Dezaktywuj ten PC (Deactivate this PC) w Ustawienia → Wizzly Pro, aby przenieść licencję na inny komputer.",
-              "Do zrealizowania zarówno w wersji Standalone (.exe), jak i Microsoft Store (MSIX) w polu Redeem Key.",
+              "Osobisty klucz licencyjny (WIZZ-XXXX-XXXX-XXXX) pojawia się natychmiast na ekranie i jest wysyłany e-mailem po zaksięgowaniu wpłaty.",
             ],
           },
           {
-            label: "Zakup w Microsoft Store (Durable Add-on)",
-            text: "Zakup bezpośrednio w Microsoft Store:",
+            label: "Płatność międzynarodowa — Ko-fi Shop (PayPal i karty międzynarodowe)",
+            text: "Oficjalny zakup w USD na stronie Ko-fi Shop Wizzly:",
             subItems: [
-              "Obsługiwany bezpośrednio przez Microsoft Store i na stałe przypisany do konta Microsoft kupującego zgodnie z zasadami urządzeń Microsoft Store.",
-              "Automatycznie aktywowany i przywracany po zalogowaniu się na to samo konto Microsoft w wersji Wizzly z Microsoft Store.",
+              "Osobisty klucz licencyjny (WIZZ-XXXX-XXXX-XXXX) jest automatycznie wysyłany na adres e-mail zakupu w ciągu ~1 minuty.",
+              "Klucz można również w dowolnym momencie odzyskać na wizzly.web.id/pro/ (Find My License), podając e-mail i Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Uwaga",
-          text: "Zakup w Microsoft Store nie generuje osobnego klucza webowego Redeem Key dla wersji Standalone (.exe), i odwrotnie.",
+          label: "Limit urządzeń (Identyczny dla Midtrans i Ko-fi)",
+          text: "Każdy klucz jest ważny jednocześnie na maksymalnie 2 komputerach z Windows, można go w każdej chwili przenieść opcją Deactivate this PC w Ustawienia → Wizzly Pro i działa zarówno w wersji Standalone (.exe), jak i Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Polityka zwrotów (Brak zwrotów dla kluczy ze strony)",
+        title: "4. Polityka zwrotów (Brak zwrotów po wydaniu klucza)",
         bullets: [
           {
-            label: "Zakupy przez stronę (wizzly.web.id)",
-            text: "Wszystkie zakupy kluczy ze strony są ostateczne:",
+            label: "Wszystkie zakupy Wizzly Pro (Midtrans i Ko-fi)",
+            text: "Wszystkie zakupy kluczy są ostateczne po ich wydaniu:",
             subItems: [
-              "Ponieważ Wizzly oferuje pełny 7-dniowy darmowy okres próbny pozwalający sprawdzić funkcje, wydajność i zgodność przed zakupem, wszystkie zakupy kluczy licencyjnych przez stronę są ostateczne i NIE podlegają zwrotowi (non-refundable) po wydaniu/dostarczeniu klucza.",
+              "Ponieważ Wizzly oferuje pełny 7-dniowy darmowy okres próbny bez karty pozwalający sprawdzić funkcje, wydajność i zgodność przed zakupem, wszystkie zakupy przez Midtrans lub Ko-fi są ostateczne i NIE podlegają zwrotowi po wydaniu/dostarczeniu klucza.",
               "Jedynym wyjątkiem jest zweryfikowane podwójne obciążenie (duplicate charge) wynikające z błędu operatora płatności — zduplikowana kwota zostanie zwrócona po weryfikacji dowodu wpłaty.",
+              "Nieuprawniony chargeback lub spór PayPal po wydaniu klucza skutkuje trwałym unieważnieniem licencji.",
             ],
-          },
-          {
-            label: "Zakupy w Microsoft Store",
-            text: "Wszelkie prośby o zwrot dotyczące zakupów w Microsoft Store podlegają wyłącznie oficjalnej polityce zwrotów Microsoft Store i należy je zgłaszać poprzez historię zamówień na koncie Microsoft.",
           },
         ],
       },
@@ -1368,7 +1308,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Điều khoản & Điều kiện",
     heading: "Điều khoản & Điều kiện — Wizzly & Wizzly Pro",
     updatedLabel: "Cập nhật lần cuối",
-    updatedDate: "17 tháng 12, 2026",
+    updatedDate: "18 tháng 12, 2026",
     appLabel: "Ứng dụng",
     appValue: "Wizzly (Windows Desktop — Bản độc lập .exe & Microsoft Store MSIX)",
     websiteLabel: "Trang web chính thức",
@@ -1406,47 +1346,41 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "3. Mua bản quyền & Giới hạn thiết bị",
         intro: [
-          "Wizzly Pro áp dụng mô hình thanh toán một lần trọn đời (không thu phí định kỳ hằng tháng hay hằng năm) qua hai kênh chính thức:",
+          "Wizzly Pro áp dụng mô hình thanh toán một lần trọn đời (không thu phí định kỳ hằng tháng hay hằng năm) qua hai kênh thanh toán chính thức:",
         ],
         ordered: [
           {
-            label: "Mua qua Web (wizzly.web.id/pro/)",
-            text: "Thanh toán trực tiếp trên trang web chính thức:",
+            label: "Thanh toán tại Indonesia — Midtrans (wizzly.web.id/pro/)",
+            text: "Thanh toán trực tiếp bằng IDR trên trang web chính thức (QRIS, GoPay, Tài khoản ảo):",
             subItems: [
-              "Cấp khóa bản quyền cá nhân (Redeem Key / License Key) theo định dạng WIZZ-XXXX-XXXX-XXXX.",
-              "Có hiệu lực tối đa trên 2 máy tính Windows cùng lúc.",
-              "Bạn có thể giải phóng lượt thiết bị bất cứ lúc nào qua nút Hủy kích hoạt PC này (Deactivate this PC) trong Settings → Wizzly Pro để chuyển sang máy tính khác.",
-              "Sử dụng được trên cả bản Độc lập (.exe) lẫn bản Microsoft Store (MSIX) thông qua mục Redeem Key.",
+              "Khóa bản quyền cá nhân (WIZZ-XXXX-XXXX-XXXX) hiển thị ngay trên màn hình và được gửi tự động qua email sau khi xác nhận thanh toán.",
             ],
           },
           {
-            label: "Mua qua Microsoft Store (Durable Add-on)",
-            text: "Mua trực tiếp trong ứng dụng bản Microsoft Store:",
+            label: "Thanh toán quốc tế — Ko-fi Shop (PayPal & Thẻ quốc tế)",
+            text: "Thanh toán chính thức bằng USD qua trang Ko-fi Shop của Wizzly:",
             subItems: [
-              "Thanh toán và quyền sở hữu do Microsoft Store trực tiếp quản lý và gắn cố định với tài khoản Microsoft của người mua theo chính sách thiết bị của Microsoft Store.",
-              "Tự động kích hoạt và khôi phục khi bạn đăng nhập đúng tài khoản Microsoft đó trên ứng dụng Wizzly bản Microsoft Store.",
+              "Khóa bản quyền cá nhân (WIZZ-XXXX-XXXX-XXXX) được gửi tự động đến email thanh toán của bạn trong ~1 phút.",
+              "Bạn cũng có thể tra cứu hoặc khôi phục mã bất cứ lúc nào tại wizzly.web.id/pro/ (Find My License) bằng email và Ko-fi Transaction ID.",
             ],
           },
         ],
         note: {
-          label: "Lưu ý",
-          text: "Giao dịch mua qua Microsoft Store không tạo ra Redeem Key web riêng cho bản cài đặt Độc lập (.exe), và ngược lại.",
+          label: "Giới hạn thiết bị (Giống nhau cho Midtrans & Ko-fi)",
+          text: "Mỗi khóa bản quyền có hiệu lực đồng thời trên tối đa 2 máy tính Windows, có thể chuyển sang máy khác bất cứ lúc nào qua Deactivate this PC trong Settings → Wizzly Pro và dùng được trên cả bản Standalone (.exe) lẫn Microsoft Store (MSIX).",
         },
       },
       {
-        title: "4. Chính sách hoàn tiền (Không hoàn tiền đối với Khóa bản quyền Web)",
+        title: "4. Chính sách hoàn tiền (Không hoàn tiền sau khi cấp mã)",
         bullets: [
           {
-            label: "Mua qua Web (wizzly.web.id)",
-            text: "Mọi giao dịch mua khóa bản quyền qua Web đều là giao dịch cuối cùng:",
+            label: "Tất cả giao dịch Wizzly Pro (Midtrans & Ko-fi)",
+            text: "Mọi giao dịch mua khóa bản quyền đều là giao dịch cuối cùng sau khi cấp mã:",
             subItems: [
-              "Vì Wizzly cung cấp bản Dùng thử miễn phí đầy đủ 7 ngày để bạn kiểm tra tính năng, hiệu năng và khả năng tương thích trên máy trước khi mua, toàn bộ giao dịch mua khóa bản quyền Wizzly Pro qua Web là cuối cùng và KHÔNG được hoàn tiền (non-refundable) sau khi khóa đã được cấp/gửi.",
+              "Vì Wizzly cung cấp bản Dùng thử miễn phí đầy đủ 7 ngày không cần thẻ để bạn kiểm tra tính năng, hiệu năng và khả năng tương thích trước khi mua, toàn bộ giao dịch qua Midtrans hoặc Ko-fi đều là cuối cùng và KHÔNG được hoàn tiền (non-refundable) sau khi khóa bản quyền đã được cấp/gửi.",
               "Trường hợp ngoại lệ duy nhất là lỗi thu phí trùng lặp (duplicate charge) đã được xác minh từ hệ thống thanh toán; giao dịch bị trùng sẽ được hoàn lại sau khi xác minh chứng từ thanh toán.",
+              "Việc mở khiếu nại hoàn tiền (chargeback / tranh chấp PayPal) trái phép sau khi khóa đã được cấp sẽ dẫn đến việc thu hồi bản quyền vĩnh viễn.",
             ],
-          },
-          {
-            label: "Mua qua Microsoft Store",
-            text: "Mọi yêu cầu hoàn tiền cho giao dịch thực hiện trực tiếp qua Microsoft Store hoàn toàn tuân theo chính sách hoàn tiền chính thức của Microsoft Store và phải được gửi qua trang lịch sử đơn hàng tài khoản Microsoft của bạn.",
           },
         ],
       },
