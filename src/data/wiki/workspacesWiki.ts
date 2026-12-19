@@ -5,7 +5,7 @@ export const WORKSPACES_WIKI: TutorialItem = {
   slug: "workspaces-and-profiles",
   category: "pro",
   tier: "pro",
-  updatedAt: "v0.1.8",
+  updatedAt: "v1.0.0",
   title: {
     en: "Workspaces / Profiles — 1-Click Work Modes (Wizzly Pro)",
     id: "Workspaces / Profiles — 1-Klik Mode Kerja (Wizzly Pro)",

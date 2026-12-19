@@ -5,8 +5,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
+  ArrowDownToLine,
   ArrowLeft,
   ArrowLeftRight,
+  BadgeCheck,
+  CalendarClock,
   Check,
   CheckCircle2,
   Clock,
@@ -981,9 +984,55 @@ export function ProCheckoutPage() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
             {isId
-              ? `Sekali bayar ${formatIdr(config.amountIdr)} (Indonesia) atau $${config.kofiPriceUsd.toFixed(2)} USD (Internasional) untuk ${config.maxDevices} perangkat Windows — tanpa langganan bulanan.`
-              : `One-time payment of $${config.kofiPriceUsd.toFixed(2)} USD (International via Ko-fi) or ${formatIdr(config.amountIdr)} (Indonesia via Midtrans) for up to ${config.maxDevices} Windows PCs — no recurring subscription.`}
+              ? `Coba semua fitur Wizzly Pro gratis 7 hari dulu tanpa kartu kredit dan tanpa tagihan saat habis — atau miliki selamanya dengan sekali bayar ${formatIdr(config.amountIdr)} (Indonesia) / $${config.kofiPriceUsd.toFixed(2)} USD (Internasional) untuk ${config.maxDevices} PC Windows.`
+              : `Try every Wizzly Pro feature free for 7 days first with no credit card and zero charge when it expires — or unlock lifetime access with a one-time payment of $${config.kofiPriceUsd.toFixed(2)} USD (International via Ko-fi) or ${formatIdr(config.amountIdr)} (Indonesia via Midtrans) for up to ${config.maxDevices} Windows PCs.`}
           </p>
+        </motion.div>
+
+        {/* Prominent 7-Day Free Trial Banner (No Credit Card · No Auto-Charge) */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.38, delay: 0.06 }}
+          className="mt-6 rounded-3xl border border-[#159B68]/30 bg-[#159B68]/[0.07] p-5 dark:border-[#38D996]/28 dark:bg-[#38D996]/[0.07] sm:p-6"
+        >
+          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#159B68]/35 bg-[#159B68]/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#159B68] dark:border-[#38D996]/35 dark:bg-[#38D996]/15 dark:text-[#38D996]">
+                  <CalendarClock className="h-3 w-3" />
+                  {isId ? "Trial Gratis 7 Hari" : "7-Day Free Trial"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
+                  <BadgeCheck className="h-3 w-3 text-[#159B68] dark:text-[#38D996]" />
+                  {isId ? "Tanpa Kartu Kredit" : "No Credit Card Required"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
+                  <ShieldCheck className="h-3 w-3 text-[#159B68] dark:text-[#38D996]" />
+                  {isId ? "Nol Tagihan Saat Habis" : "No Charge When Expired"}
+                </span>
+              </div>
+              <h2 className="mt-2.5 text-sm font-bold text-[var(--text-primary)] sm:text-base">
+                {isId
+                  ? "Belum yakin? Coba Wizzly Pro gratis 7 hari penuh langsung di aplikasi!"
+                  : "Want to test before buying? Try Wizzly Pro free for 7 full days in the app!"}
+              </h2>
+              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                {isId
+                  ? "Buka Wizzly v1.0.0 → Settings → Wizzly Pro → klik Start 7-Day Free Trial. Tidak perlu kartu kredit, tidak perlu login, dan tidak ada penagihan otomatis — setelah 7 hari berakhir, Wizzly otomatis kembali ke mode Gratis."
+                  : "Open Wizzly v1.0.0 → Settings → Wizzly Pro → click Start 7-Day Free Trial. No credit card, no account, and zero auto-billing — after 7 days, Wizzly cleanly reverts to the Free Core with zero charges."}
+              </p>
+            </div>
+            <a
+              href={WIZZLY_META.downloadUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#159B68] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(21,155,104,0.28)] transition hover:bg-[#118055] dark:bg-[#38D996] dark:text-[#080F24] dark:hover:bg-[#52E5A8]"
+            >
+              <ArrowDownToLine className="h-3.5 w-3.5" />
+              {isId ? `Unduh v${WIZZLY_META.version} (.exe)` : `Download v${WIZZLY_META.version} (.exe)`}
+            </a>
+          </div>
         </motion.div>
 
         <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
@@ -2255,8 +2304,8 @@ export function ProCheckoutPage() {
                   </h3>
                   <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                     {isId
-                      ? "Single-monitor Dock & Dynamic Island, Follow Cursor, Desktop Widgets multi-monitor, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa login."
-                      : "Single-monitor Dock & Dynamic Island, Follow Cursor, multi-monitor Desktop Widgets, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no card or login."}
+                      ? "Single-monitor Dock & Dynamic Island, Corner Toast, Lirik Per-Kata, Follow Cursor, 9 Desktop Widgets multi-monitor, Wizzly Drop, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa kartu kredit dan tanpa tagihan saat habis."
+                      : "Single-monitor Dock & Dynamic Island, Corner Toast, Word-by-Word Lyrics, Follow Cursor, 9 multi-monitor Desktop Widgets, Wizzly Drop, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no credit card and zero charge when it expires."}
                   </p>
                 </div>
               </div>

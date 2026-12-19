@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: `${WIZZLY_META.siteUrl}/pro/`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
       url: `${WIZZLY_META.siteUrl}/tutorial/`,
       lastModified: now,
       changeFrequency: "weekly",

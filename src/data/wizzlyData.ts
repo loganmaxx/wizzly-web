@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "0.1.8",
-  releaseDate: "2026-12-13",
-  installerFile: "Wizzly_0.1.8_x64-setup.exe",
-  installerSize: "7.4 MB",
-  binarySize: "8.6 MB",
-  sha256: "6be03eb9cbfbc9bb9487f6570013c4018a23454504f9fb4f382d3f9eea72012e",
+  version: "1.0.0",
+  releaseDate: "2026-12-19",
+  installerFile: "Wizzly_1.0.0_x64-setup.exe",
+  installerSize: "8.2 MB",
+  binarySize: "9.4 MB",
+  sha256: "e1d067a92ab6b8482206f18aef359b460dd25e24aa592285a2d91d6fecfc1b3c",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v0.1.8/Wizzly_0.1.8_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v1.0.0/Wizzly_1.0.0_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v0.1.8",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v1.0.0",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -234,6 +234,221 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V100: ReleaseNotes = {
+  version: "1.0.0",
+  date: "2026-12-19",
+  summary: {
+    id: "Peluncuran Wizzly v1.0.0 & Wizzly Pro dengan Trial Gratis 7 Hari (tanpa kartu kredit & tanpa tagihan otomatis saat habis), Corner Toast Direct2D, Lirik Per-Kata (Smooth Sweep & Word Pop + LyricsPlus), 3-Slot Idle Notch Customizer + Empty Notch, 3 Widget Native baru (Clock Card, System Monitor, World Clock), iOS Tall & Samsung One UI Clock + Floating Live Customizer, Wizzly Drop (AirDrop LAN Wi-Fi), Notes/Memo v2, Keyboard Layout Switcher, plus fitur Pro (Quick Convert, Workspaces, Top Menu Bar & Multi-Monitor) dan 9 perbaikan stabilitas krusial.",
+    en: "Wizzly v1.0.0 milestone launch introducing Wizzly Pro with a 7-Day Free Trial (no credit card required, no auto-charge when it ends), Native Direct2D Corner Toast notifications, Word-by-Word Synced Lyrics (Smooth Sweep & Word Pop + LyricsPlus), 3-Slot Idle Notch Customizer & Empty Notch, 3 new Native Direct2D Widgets (Clock Card, System Monitor, World Clock), iOS Tall & Samsung One UI Adaptive Clock + Floating Live Customizer, Wizzly Drop LAN transfer, Notes/Memo v2, Keyboard Layout Switcher, Pro Workspaces & Quick Convert, and 9 major stability fixes.",
+  },
+  added: [
+    {
+      title: {
+        id: "Coba Wizzly Pro Gratis 7 Hari (Tanpa Kartu Kredit · Tanpa Tagihan Saat Habis)",
+        en: "7-Day Free Wizzly Pro Trial (No Credit Card · No Auto-Charge When Expired)",
+      },
+      detail: {
+        id: "Klaim trial Wizzly Pro 7 hari dalam 1 klik langsung dari Settings → Wizzly Pro — tanpa kartu kredit, tanpa perpanjangan otomatis, dan otomatis kembali ke versi Core 100% Gratis setelah selesai. Mendukung lisensi Lifetime 2 PC via wizzly.web.id/pro/ (Midtrans/QRIS & Ko-fi) maupun Microsoft Store Add-on.",
+        en: "Try all Wizzly Pro features free for 7 days in 1 click directly inside Settings → Wizzly Pro — no credit card required, no automatic billing, and it cleanly returns to the 100% Free Core when the trial ends. Supports Lifetime 2-PC keys via wizzly.web.id/pro/ and Microsoft Store Add-on.",
+      },
+    },
+    {
+      title: {
+        id: "Pilihan Posisi Notifikasi Aplikasi — Notch vs Corner Toast Native Direct2D (100% Gratis)",
+        en: "App Notification Position Picker — Dynamic Island vs Native Direct2D Corner Toast (100% Free)",
+      },
+      detail: {
+        id: "Pilih notifikasi aplikasi tampil di Dynamic Island atau sebagai kartu Corner Toast native Direct2D (Frosted Adaptive & Obsidian Glass, 0 WebView2) di pojok kanan bawah dengan stacking 3 kartu, animasi spring 60 FPS, hover-to-pause, klik kiri fokus, klik kanan dismiss, tombol Hapus Semua, serta otomatis menghindari Taskbar/Dock.",
+        en: "Choose whether app notifications appear in Dynamic Island or as native Direct2D Corner Toast cards (Frosted Adaptive & Obsidian Glass, 0 WebView2) in the bottom-right corner with 3-card stacking, 60 FPS spring animations, hover-to-pause, left-click focus, right-click dismiss, Clear All, and smart Taskbar/Dock avoidance.",
+      },
+    },
+    {
+      title: {
+        id: "Lirik Berjalan Per-Kata (Smooth Sweep & Word Pop) + LyricsPlus & Tab Lyrics (100% Gratis)",
+        en: "Word-by-Word Synced Lyrics (Smooth Sweep & Word Pop) + LyricsPlus & Lyrics Tab (100% Free)",
+      },
+      detail: {
+        id: "Menambahkan sumber LyricsPlus (Apple Music, Musixmatch, Spotify, QQ Music) & Enhanced LRC (<mm:ss.xx>) dengan fallback otomatis ke LRCLIB, renderer 60 FPS bergaya Classic, Smooth Sweep ala Apple Music, dan Word Pop di Notch, Live Lyric Pill, dan Karaoke Window.",
+        en: "Added LyricsPlus (Apple Music, Musixmatch, Spotify, QQ Music) & Enhanced LRC (<mm:ss.xx>) word-level timing with automatic fallback to LRCLIB, plus a 60 FPS renderer supporting Classic, Apple Music-style Smooth Sweep, and Word Pop across Notch, Live Lyric Pill, and Floating Karaoke.",
+      },
+    },
+    {
+      title: {
+        id: "Kustomisasi Notch Idle 3-Slot (Kiri / Tengah / Kanan) + Mode Empty Notch (100% Gratis)",
+        en: "3-Slot Idle Notch Customizer (Left / Center / Right) + Empty Notch Mode (100% Free)",
+      },
+      detail: {
+        id: "Atur isi pil Notch saat idle dengan 12 pilihan item (Kosong, Ikon Langit, Cuaca + Suhu, Jam, Tanggal, Baterai, Volume, CPU/RAM, Net Speed, Kamera, Logo Wizzly) atau pilih mode Empty Notch hitam polos minimalis lengkap dengan Live Preview interaktif.",
+        en: "Customize the idle Notch pill across 3 symmetric slots with 12 item choices (None, Sky, Weather + Temp, Clock, Date, Battery, Volume, CPU/RAM, Net Speed, Camera Dot, Wizzly Logo) or switch to minimalist Empty Notch with interactive Live Preview.",
+      },
+    },
+    {
+      title: {
+        id: "Widget Desktop Clock Card Native Direct2D — 3 Layout (100% Gratis & 0 WebView2)",
+        en: "Native Direct2D Desktop Clock Card Widget — 3 Layouts (100% Free & 0 WebView2)",
+      },
+      detail: {
+        id: "Widget jam kartu kaca frosted dengan 3 layout — Pill Weather (336×88 dengan cuaca Open-Meteo), Flip Card (318×104), dan Analog Hybrid (318×104) — dalam gaya Auto Glass, Frosted Light, dan Frosted Dark, lengkap dengan snap, resize 65%–250%, & multi-monitor.",
+        en: "Draggable frosted glass clock card widget with 3 layouts — Pill Weather (336×88 with live Open-Meteo weather), Flip Card (318×104), and Analog Hybrid (318×104) — in Auto Glass, Frosted Light, and Frosted Dark styles with snapping, 65%–250% resize, and multi-monitor support.",
+      },
+    },
+    {
+      title: {
+        id: "Upgrade Besar Desktop Clock — iOS Tall & Samsung One UI Adaptive + Floating Live Customizer",
+        en: "Major Desktop Clock Upgrade — iOS Tall & Samsung One UI Adaptive + Floating Live Customizer",
+      },
+      detail: {
+        id: "Menambahkan gaya iOS Tall (stem-stretch vektor 100%–280% tanpa distorsi) dan Samsung One UI (Inline mengikuti siluet Depth Cutout PNG & Stacked), pilihan Digit Shapes, Weights, 5 mode warna, serta panel melayang Customize Live dengan drag & center snap langsung di desktop.",
+        en: "Added iOS Tall (100%–280% true stem-stretch parametric digits) and Samsung One UI (Inline silhouette hugging against Depth Cutout PNG & Stacked), selectable Digit Shapes, Weights, 5 color modes, and a floating Customize Live sheet with direct desktop drag & magnetic center-snap.",
+      },
+    },
+    {
+      title: {
+        id: "Widget Desktop System Monitor & World Clock Native Direct2D (100% Gratis)",
+        en: "Native Direct2D Desktop System Monitor & World Clock Widgets (100% Free)",
+      },
+      detail: {
+        id: "System Monitor super ringan (Compact gauge CPU/RAM/Uptime/Net & Detailed sparkline 24-titik + bar SSD C:) serta World Clock 100% offline dengan tabel zona waktu dinamis Windows, bendera vektor bulat, dan 46 preset kota.",
+        en: "Lightweight System Monitor (Compact CPU/RAM/Uptime/Net gauges & Detailed 24-point sparklines + SSD C: bar) and 100% offline DST-aware World Clock using Windows Dynamic Time Zones with vector flags and 46 city presets.",
+      },
+    },
+    {
+      title: {
+        id: "Wizzly Drop — Transfer File & Teks Ala AirDrop HP ↔ Laptop di Tab Drop Notch (100% Gratis)",
+        en: "Wizzly Drop — AirDrop-Style Local Wi-Fi File & Text Transfer in Notch Drop Tab (100% Free)",
+      },
+      detail: {
+        id: "Server HTTP LAN pure-Rust (0% CPU saat idle) — scan QR Code dari HP tanpa aplikasi tambahan untuk kirim/terima file hingga 2 GB langsung ke Downloads, kirim teks/link dua arah, Clipboard 1-klik, dan drag-drop ke Notch.",
+        en: "Pure-Rust local HTTP server (0% idle CPU) — scan the SVG QR Code from your phone with no app required to stream files up to 2 GB straight to Downloads, share bidirectional text/links, 1-click clipboard, and drag-and-drop onto the Notch.",
+      },
+    },
+    {
+      title: {
+        id: "Notes/Memo v2, Menu Klik Kanan Widget Native & Keyboard Layout Switcher (100% Gratis)",
+        en: "Desktop Notes/Memo v2, Native Widget Context Menu & Keyboard Layout Switcher (100% Free)",
+      },
+      detail: {
+        id: "Notes v2 mendukung hingga 12 halaman catatan, 3 layout (Wide/Square/Tall), Export/Import .json & .md, serta Auto-Backup folder; ditambah menu klik kanan native Windows 11 di widget serta indikator/switcher bahasa keyboard (ENG/IDN/UKR/JPN) di Dock & Top Menu Bar.",
+        en: "Notes v2 adds up to 12 multi-note pages, 3 layouts (Wide/Square/Tall), .json/.md Export/Import, and automatic folder backup; plus native Windows 11 right-click menus on desktop widgets and a Win32 Keyboard Layout indicator/switcher in Dock & Top Menu Bar.",
+      },
+    },
+    {
+      title: {
+        id: "Wizzly Pro — Notch Quick Convert, 1-Klik Workspaces & Ukuran Ikon Dock Per-Monitor",
+        en: "Wizzly Pro — Notch Quick Convert, 1-Click Workspaces & Per-Monitor Dock Icon Size",
+      },
+      detail: {
+        id: "Tab Convert 100% offline di Notch (JPG/PNG/WebP/ICO/PDF/Base64/ZIP/JSON/Markdown + FFmpeg opsional), Workspaces 1-klik (Coding, Design, Gaming, Meeting) yang ganti Dock, Tema, DND & auto-tile jendela, serta ukuran ikon Dock independen per monitor (24–68px) dan opsi Keep Clock/Spaces di Dock bawah.",
+        en: "100% offline Notch Convert tab (JPG/PNG/WebP/ICO/PDF/Base64/ZIP/JSON/Markdown + optional FFmpeg), 1-click Workspaces (Coding, Design, Gaming, Meeting) switching Dock snapshots, Theme, DND & window tiling, plus per-display Dock icon sizing (24–68px) and Keep Clock/Spaces toggles.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Pembukaan Pertama Wizzly Launchpad (Tombol Win) Kini Instan (TrySuspend Pre-Warm)",
+        en: "Instant First-Open Wizzly Launchpad (Win Key) with TrySuspend Pre-Warm",
+      },
+      detail: {
+        id: "Menyiapkan shell Launchpad tersembunyi dalam mode rendah memori (TrySuspend, 0% CPU idle) dan deduplikasi indeks Start Menu agar menekan tombol Win langsung membuka Launchpad seketika sejak klik pertama.",
+        en: "Pre-warms a hidden low-memory suspended Launchpad shell (TrySuspend, zero idle CPU) and deduplicates Start Menu scanning so pressing Win opens Launchpad immediately even on the first press.",
+      },
+    },
+    {
+      title: {
+        id: "OSD Volume & Kecerahan Dynamic Island Mengikuti Tema & Warna Aksen Wizzly",
+        en: "Dynamic Island Volume & Brightness OSD Syncs with Active Wizzly Themes",
+      },
+      detail: {
+        id: "Bar pengisi, track, ikon OSD Volume & Brightness, serta slider ramping kini otomatis menyelaraskan warna dengan tema aktif (Match Wallpaper, tema kustom gelap/terang, & warna aksen) sambil menjaga indikator merah saat Muted.",
+        en: "Volume, Brightness, and slim OSD bars/icons now adapt to your active theme (Match Wallpaper, custom dark/light themes, and accents across Classic & Horizon) while preserving the red Muted indicator.",
+      },
+    },
+    {
+      title: {
+        id: "Upgrade Top Menu Bar Pro — Logo Maskot Wizzly & Bar Menu Kiri Lengkap ala macOS",
+        en: "Upgraded Pro Top Menu Bar with Wizzly Mascot Logo & Full macOS Left Menus",
+      },
+      detail: {
+        id: "Menghadirkan logo maskot Wizzly monokrom adaptif dan bar menu lengkap [Wizzly] · [Active App] · File · Edit · View · Go · Window · Help dengan hover-switching, aksi Win32 native, dan label shortcut Window Tiling kustom di tooltip.",
+        en: "Adaptive monochrome Wizzly mascot silhouette and full [Wizzly] · [Active App] · File · Edit · View · Go · Window · Help bar with hover-switching, native Win32 commands, and synced Window Tiling shortcut tooltips.",
+      },
+    },
+    {
+      title: {
+        id: "Sidebar Settings Bergaya macOS + Tab Khusus Top Menu Bar (PRO)",
+        en: "macOS-Style Grouped Settings Sidebar + Dedicated Top Menu Bar (PRO) Tab",
+      },
+      detail: {
+        id: "Mengelompokkan navigasi sidebar menjadi kategori yang rapi (Umum, Tampilan & Antarmuka, Modul & Notifikasi, Aplikasi) serta memisahkan pengaturan Top Menu Bar & Window Tiling ke tab tersendiri.",
+        en: "Organized Settings navigation into clean category groups (General, Appearance & Shell, Modules & Alerts, App) and moved Top Menu Bar & Window Tiling into their own dedicated Top Menu Bar tab.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Discord Freeze Saat Dibuka dari Tray & Pemakaian CPU Idle Tinggi di wizzly.exe",
+        en: "Discord Freezing After Restore from System Tray & High Idle CPU in wizzly.exe",
+      },
+      detail: {
+        id: "Menghapus flood global EVENT_OBJECT_LOCATIONCHANGE (dibatasi hanya ke PID ShellExperienceHost/ShellHost), mengecualikan Discord dari PrintWindow/WS_EX_LAYERED Genie, membatasi AttachThreadInput ke klik kanan tray, dan mengoptimalkan loop heartbeat idle.",
+        en: "Scoped EVENT_OBJECT_LOCATIONCHANGE strictly to ShellExperienceHost/ShellHost PIDs, excluded Discord builds from PrintWindow/WS_EX_LAYERED Genie mutations, limited tray AttachThreadInput to right-click menus, and optimized the idle heartbeat loop.",
+      },
+    },
+    {
+      title: {
+        id: "Menu Klik Kanan Tombol Start (Win + X) Muncul di Belakang Dock pada Percobaan Pertama",
+        en: "Right-Click Start Button (Win + X) Opening Behind the Dock on First Try",
+      },
+      detail: {
+        id: "Menambahkan Z-order yielding otomatis di bawah Shell_TrayWnd dan popup flyout shell pada seluruh mode Dock agar menu Win + X beserta submenunya langsung tampil di depan sejak klik kanan pertama.",
+        en: "Added automatic Z-order yielding below Shell_TrayWnd and shell flyout popups across all Dock modes so Win + X menus and submenus always appear in front on the first right-click.",
+      },
+    },
+    {
+      title: {
+        id: "Posisi & Ukuran Desktop Widget Otomatis Kembali ke Semula",
+        en: "Desktop Widgets Automatically Reverting Position & Size",
+      },
+      detail: {
+        id: "Memperbaiki re-entrancy ReleaseCapture() → WM_CAPTURECHANGED di 8 widget interaktif, serialisasi penulisan config.json (CONFIG_IO_LOCK), pemulihan pasca restart Explorer dari disk, serta pembaruan penghitung widget Overview menjadi /9.",
+        en: "Fixed ReleaseCapture() → WM_CAPTURECHANGED re-entrancy across all 8 interactive desktop widgets, serialized config persistence with CONFIG_IO_LOCK, refreshed Explorer-restart recovery, and updated the Settings widget counter to /9.",
+      },
+    },
+    {
+      title: {
+        id: "Animasi Genie Minimize/Restore Freeze di Multi-Monitor (Terutama Mode Free)",
+        en: "Genie Minimize/Restore Animation Freezing on Multi-Monitor Setups",
+      },
+      detail: {
+        id: "Membatasi permukaan Genie per-monitor tempat jendela berada, mengganti frame pacing ke Present(0, 0) + DwmFlush() + dcomp_dev.Commit(), batas waktu keras, dukungan monitor 8K, dan pemulihan DXGI otomatis.",
+        en: "Confined Genie D3D11/DirectComposition surfaces to the window's own monitor, switched frame pacing to Present(0, 0) + DwmFlush() with explicit Commit(), added a hard deadline, 8K support, and automatic DXGI recovery.",
+      },
+    },
+    {
+      title: {
+        id: "Tanggal Kalender Popover Reset, Delay Sinkronisasi Lirik & Auto-Scroll Saat Hover",
+        en: "Calendar Popover Date Resetting & Lyrics Sync Drift / Hover Auto-Scroll",
+      },
+      detail: {
+        id: "Menstabilkan callback Kalender Status Pill/Top Bar agar tanggal pilihan tidak reset, menambahkan timeline anchor anti-drift SMTC, tick lirik 90 ms, validasi durasi LyricsPlus, dan centering otomatis saat hover Notch.",
+        en: "Stabilized Status Pill/Top Bar calendar callbacks so selected dates never reset, added SMTC anti-drift timeline anchoring, 90 ms lyric ticking, LyricsPlus duration validation, and unscaled hover auto-centering.",
+      },
+    },
+    {
+      title: {
+        id: "Bug Tombol Alt/AltGr Nyangkut, Delay Ketik Notes & Audit Stabilitas Pra-Rilis",
+        en: "Stuck Alt/AltGr Keys, Notes Typing Lag, Fullscreen Video Detection & Stability Audit",
+      },
+      detail: {
+        id: "Menghapus injeksi VK_MENU & SwitchToThisWindow agar Alt/AltGr tidak pernah nyangkut, menambahkan debounce ketik < 1 ms di Notes, menyempurnakan deteksi fullscreen video non-browser + panduan izin lokasi Wi-Fi Win11, serta shortcut Window Tiling Pro opt-in (default OFF).",
+        en: "Removed split VK_MENU injection so Alt/AltGr never gets stuck, added < 1 ms fast-path Notes repaints, tightened non-browser fullscreen detection + Win11 Wi-Fi location permission guidance, and made Pro Window Tiling shortcuts opt-in (default OFF).",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V018: ReleaseNotes = {
   version: "0.1.8",
@@ -1663,12 +1878,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v0.1.8",
-      en: "v0.1.2 Withdrawn — Please Update to v0.1.8",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v1.0.0",
+      en: "v0.1.2 Withdrawn — Please Update to v1.0.0",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v0.1.8 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v0.1.8 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v1.0.0 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v1.0.0 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -1979,6 +2194,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V100,
   RELEASE_NOTES_V018,
   RELEASE_NOTES_V017,
   RELEASE_NOTES_V016,
@@ -2327,10 +2543,17 @@ export const ROADMAP_ITEMS: Array<{ done: boolean; title: LocalizedString }> = [
     },
   },
   {
-    done: false,
+    done: true,
     title: {
-      id: "Live System Stats HUD (CPU / RAM / Network Speed) di Notch",
-      en: "Live System Stats HUD (CPU / RAM / Network Speed) in Notch",
+      id: "Corner Toast, Lirik Per-Kata, Wizzly Drop & 9 Native Desktop Widgets",
+      en: "Corner Toast, Word-by-Word Lyrics, Wizzly Drop & 9 Native Widgets",
+    },
+  },
+  {
+    done: true,
+    title: {
+      id: "Wizzly Pro v1.0.0 (Trial Gratis 7 Hari, Multi-Monitor, Top Bar & Workspaces)",
+      en: "Wizzly Pro v1.0.0 (7-Day Free Trial, Multi-Monitor, Top Bar & Workspaces)",
     },
   },
 ];
@@ -2463,22 +2686,22 @@ export const PRIVACY_ITEMS: PrivacyItem[] = [
 export const FAQ_ITEMS: Array<{ q: LocalizedString; a: LocalizedString }> = [
   {
     q: {
-      id: "Apakah Wizzly gratis? Bagaimana dengan rencana versi Pro?",
-      en: "Is Wizzly free? What about the planned Pro version?",
+      id: "Apakah Wizzly gratis? Bagaimana cara kerja Wizzly Pro & Trial 7 Hari?",
+      en: "Is Wizzly free? How do Wizzly Pro & the 7-Day Free Trial work?",
     },
     a: {
-      id: `Ya, Wizzly v${WIZZLY_META.version} gratis untuk diunduh. Semua fitur inti saat ini (Notch, Dock + Spaces Switcher, 4 Desktop Widgets, Genie Effect, dan Spotlight) serta update fitur standar ke depan tetap gratis selamanya tanpa iklan. Tidak semua fitur baru berbayar — hanya fitur lanjutan yang kompleks (seperti dukungan Dual-Monitor Dock & Notch secara bersamaan) yang direncanakan masuk ke Wizzly Pro secara terpisah.`,
-      en: `Yes! Wizzly v${WIZZLY_META.version} is free to download. All existing core features (Notch, Dock + Spaces Switcher, 4 Desktop Widgets, Genie Effect, and Spotlight) as well as standard future updates will stay free forever with zero ads. Not all new features will be paid — only advanced, complex capabilities (such as simultaneous Dual-Monitor Dock & Notch) are planned separately for Wizzly Pro.`,
+      id: `Ya, Wizzly v${WIZZLY_META.version} Core 100% gratis selamanya tanpa iklan — mencakup Dynamic Island Notch, Corner Toast, Lirik Per-Kata, Liquid Dock + Genie Effect, 9 Native Desktop Widgets, Wizzly Drop, Spotlight, & Quiet Mode. Untuk fitur power-user seperti Multi-Monitor Dock & Notch bersamaan, Top Menu Bar, Window Tiling, Workspaces, & Quick Convert, kamu bisa mencoba Wizzly Pro gratis 7 hari langsung di Settings → Wizzly Pro tanpa kartu kredit dan tanpa tagihan otomatis saat habis (otomatis kembali ke Free Core).`,
+      en: `Yes! Wizzly v${WIZZLY_META.version} Free Core stays 100% free forever with zero ads — including Dynamic Island Notch, Corner Toast, Word-by-Word Lyrics, Liquid Dock + Genie Effect, 9 Native Desktop Widgets, Wizzly Drop, Spotlight, and Quiet Mode. For power-user tools like Simultaneous Multi-Monitor Dock & Notch, Top Menu Bar, Window Tiling, Workspaces, and Quick Convert, you can activate a 7-Day Free Trial in 1 click inside Settings → Wizzly Pro with no credit card required and zero charges when it expires (it cleanly reverts to Free Core).`,
     },
   },
   {
     q: {
       id: "Apakah Desktop Widgets dan Genie Effect memakan banyak RAM/CPU?",
-      en: "Do the new Desktop Widgets and Genie Effect use a lot of RAM or CPU?",
+      en: "Do the Desktop Widgets and Genie Effect use a lot of RAM or CPU?",
     },
     a: {
-      id: "Keempat Desktop Widget (Clock, Vinyl, Calendar, Memo) dirender native menggunakan Win32 + Direct2D/DirectWrite tanpa membuka proses WebView2 tambahan. Animasi Genie Effect juga berjalan dengan akselerasi GPU Direct3D11 + DirectComposition dan hanya aktif saat jendela di-minimize atau di-restore.",
-      en: "All four Desktop Widgets (Clock, Vinyl, Calendar, Memo) are rendered natively via Win32 + Direct2D/DirectWrite without spawning extra WebView2 processes. The Genie Effect runs with Direct3D11 + DirectComposition GPU acceleration and only activates during minimize/restore.",
+      id: "Seluruh 9 Native Desktop Widget (Depth Clock iOS Tall/One UI, Clock Card, Vinyl, Calendar, Notes v2, Prayer Times, System Monitor, World Clock, & Weather) dirender native menggunakan Win32 + Direct2D/DirectWrite tanpa membuka proses WebView2 tambahan. Animasi Genie Effect juga berjalan dengan akselerasi GPU Direct3D11 + DirectComposition dan hanya aktif saat jendela di-minimize atau di-restore.",
+      en: "All 9 Native Desktop Widgets (Depth Clock iOS Tall/One UI, Clock Card, Vinyl, Calendar, Notes v2, Prayer Times, System Monitor, World Clock, & Weather) are rendered natively via Win32 + Direct2D/DirectWrite without spawning extra WebView2 processes. The Genie Effect runs with Direct3D11 + DirectComposition GPU acceleration and only activates during minimize/restore.",
     },
   },
   {

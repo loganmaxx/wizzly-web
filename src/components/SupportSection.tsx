@@ -202,7 +202,7 @@ export function DonateShowcase({
                   {copy.proSurveyHint}
                 </p>
                 <Link
-                  href="/survey"
+                  href="/pro"
                   className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#2878FF]/35 bg-[#2878FF]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[#2878FF] transition hover:bg-[#2878FF] hover:text-white dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF] dark:hover:bg-[#31C8FF] dark:hover:text-[#080F24]"
                 >
                   {copy.proSurveyCta}

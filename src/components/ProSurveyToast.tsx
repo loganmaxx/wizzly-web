@@ -7,8 +7,7 @@ import { ArrowRight, Sparkles, X } from "lucide-react";
 import { UI_COPY } from "@/data/translations/uiCopy";
 import type { Lang } from "@/lib/i18n";
 
-const TOAST_DISMISSED_KEY = "wizzly_pro_survey_toast_dismissed_v1";
-const SURVEY_SUBMITTED_KEY = "wizzly_pro_survey_submitted_v1";
+const TOAST_DISMISSED_KEY = "wizzly_pro_v1_trial_toast_dismissed_v1";
 
 export function ProSurveyToast({ lang }: { lang: Lang }) {
   const [visible, setVisible] = useState(false);
@@ -17,8 +16,7 @@ export function ProSurveyToast({ lang }: { lang: Lang }) {
   useEffect(() => {
     try {
       const dismissed = localStorage.getItem(TOAST_DISMISSED_KEY) === "1";
-      const submitted = localStorage.getItem(SURVEY_SUBMITTED_KEY) === "1";
-      if (dismissed || submitted) return;
+      if (dismissed) return;
     } catch {
       // Ignore storage errors
     }
@@ -82,7 +80,7 @@ export function ProSurveyToast({ lang }: { lang: Lang }) {
                 {copy.dismiss}
               </button>
               <Link
-                href="/survey"
+                href="/pro"
                 className="inline-flex items-center gap-1 rounded-full bg-[#2878FF] px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-[0_6px_16px_-6px_rgba(40,120,255,0.75)] transition hover:bg-[#1765E8] dark:hover:bg-[#4590FF]"
               >
                 <span>{copy.cta}</span>

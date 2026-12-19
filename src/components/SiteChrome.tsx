@@ -14,6 +14,7 @@ import {
   Globe,
   Menu,
   Moon,
+  Sparkles,
   Sun,
   X,
 } from "lucide-react";
@@ -51,6 +52,7 @@ export function SiteHeader({ lang, onSelectLang }: SiteHeaderProps) {
   const activeLangMeta = getLanguageMeta(lang);
 
   const isHome = pathname === "/";
+  const isPro = pathname?.startsWith("/pro");
   const isTutorial = pathname?.startsWith("/tutorial") || pathname?.startsWith("/wiki");
   const isBugReport = pathname?.startsWith("/bug-report");
   const showSurveyToast = isHome || Boolean(isTutorial);
@@ -79,6 +81,7 @@ export function SiteHeader({ lang, onSelectLang }: SiteHeaderProps) {
     { href: anchorHref("#preview"), label: copy.preview, active: false },
     { href: anchorHref("#features"), label: copy.features, active: false },
     { href: anchorHref("#whats-new"), label: copy.changelog, active: false },
+    { href: "/pro", label: "Pro", active: Boolean(isPro), icon: Sparkles },
     { href: "/tutorial", label: copy.tutorials, active: Boolean(isTutorial), icon: BookOpen },
     { href: "/bug-report", label: copy.bugReport, active: Boolean(isBugReport), icon: Bug },
   ];
@@ -308,6 +311,15 @@ export function SiteFooter({ lang }: { lang: Lang }) {
                 <li>
                   <Link href="/#whats-new" className="transition hover:text-[var(--text-primary)]">
                     {nav.changelog}
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    href="/pro"
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#2878FF] transition hover:opacity-80 dark:text-[#31C8FF]"
+                  >
+                    <Sparkles className="h-3 w-3" />
+                    Wizzly Pro (7-Day Trial)
                   </Link>
                 </li>
                 <li>

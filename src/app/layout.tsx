@@ -26,10 +26,11 @@ export const metadata: Metadata = {
     template: "%s | Wizzly",
   },
   description:
-    "Download Wizzly v0.1.8 (7.4 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch with WASAPI 5-Band Audio Equalizer, Unified Calendar v2, Adhan Audio & Wellness Reminders, Left/Bottom/Right Liquid Glass Dock with Quiet Mode & Fullscreen Exceptions, 5 Native Direct2D Desktop Widgets (incl. Offline Prayer Times), Dedicated Launchpad, 11 languages, and upgraded Alt+Space Spotlight.",
+    "Download Wizzly v1.0.0 (8.2 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch, Native Direct2D Corner Toast, Word-by-Word Synced Lyrics, Left/Bottom/Right Liquid Glass Dock with Genie Effect & Quiet Mode, 9 Native Direct2D Desktop Widgets, Wizzly Drop LAN transfer, 11 languages, Spotlight — plus Wizzly Pro with a 7-Day Free Trial (no credit card required, no charge when it ends).",
   keywords: [
     "Wizzly",
-    "Wizzly v0.1.8",
+    "Wizzly v1.0.0",
+    "Wizzly Pro",
     "Wizzly Microsoft Store",
     "Wizzly download",
     "Windows Dynamic Island",
@@ -49,24 +50,24 @@ export const metadata: Metadata = {
     alternateLocale: ["id_ID"],
     url: WIZZLY_META.siteUrl,
     siteName: "Wizzly",
-    title: "Wizzly v0.1.8 — Notch, Liquid Dock & Desktop Widgets for Windows",
+    title: "Wizzly v1.0.0 — Notch, Liquid Dock, 9 Native Widgets & Wizzly Pro for Windows",
     description:
-      "Transform your Windows 10/11 desktop with Dynamic Island Notch + WASAPI 5-Band FFT Equalizer, Quiet Mode & Fullscreen Exceptions, Left/Bottom/Right Liquid Glass Dock, 5 Native Direct2D Widgets (incl. Offline Prayer Times), 11 languages & upgraded Alt+Space Spotlight (7.4 MB).",
+      "Transform your Windows 10/11 desktop with Dynamic Island Notch, Direct2D Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 9 Native Direct2D Widgets, Wizzly Drop & Wizzly Pro 7-Day Free Trial — no credit card required, zero charge when it ends (8.2 MB).",
     images: [
       {
         url: "/images/og-cover.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Wizzly v0.1.8 — Notch, Liquid Dock, Desktop Widgets & Spotlight for Windows",
+        alt: "Wizzly v1.0.0 — Notch, Liquid Dock, Desktop Widgets & Wizzly Pro for Windows",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wizzly v0.1.8 — Notch, Liquid Dock & Desktop Widgets for Windows",
+    title: "Wizzly v1.0.0 — Notch, Liquid Dock, 9 Native Widgets & Wizzly Pro for Windows",
     description:
-      "Left/Bottom/Right Liquid Glass Dock with Quiet Mode & Genie Effect, Dynamic Island Notch + WASAPI Equalizer, 5 Direct2D Widgets (incl. Prayer Times), 11 languages & upgraded Alt+Space Spotlight for Windows 10/11 (7.4 MB).",
+      "Dynamic Island Notch, Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 9 Direct2D Widgets, Wizzly Drop & Wizzly Pro 7-Day Free Trial (no card, no charge when expired) for Windows 10/11 (8.2 MB).",
     images: ["/images/og-cover.png"],
   },
   robots: {

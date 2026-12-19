@@ -5,7 +5,7 @@ export const SPOTLIGHT_WIKI: TutorialItem = {
   slug: "spotlight-complete-guide",
   category: "spotlight",
   tier: "free",
-  updatedAt: "v0.1.8",
+  updatedAt: "v1.0.0",
   title: {
     en: "Wizzly Spotlight (Alt + Space) — Cheat Sheet, Files, Converters & Quick Capture",
     id: "Panduan Lengkap Wizzly Spotlight (Alt + Space) — File, Konverter & Quick Capture",

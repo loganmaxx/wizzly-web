@@ -78,6 +78,7 @@ const SEVERITY_OPTIONS: Array<{
 const APP_VERSION_OPTIONS = [
   `v${WIZZLY_META.version} (Direct .exe)`,
   `v${WIZZLY_META.version} (Microsoft Store)`,
+  "v0.1.8",
   "v0.1.7",
   "v0.1.6",
   "v0.1.5",

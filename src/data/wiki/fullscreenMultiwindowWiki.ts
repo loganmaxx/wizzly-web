@@ -5,7 +5,7 @@ export const FULLSCREEN_MULTIWINDOW_WIKI: TutorialItem = {
   slug: "fullscreen-exceptions-and-multiwindow",
   category: "dock",
   tier: "free",
-  updatedAt: "v0.1.8",
+  updatedAt: "v1.0.0",
   title: {
     en: "Fullscreen Detection, Exceptions & Multi-Window (CAD / MDI / 3D)",
     id: "Deteksi Fullscreen, Pengecualian Fullscreen & Multi-Window (CAD / MDI / 3D)",

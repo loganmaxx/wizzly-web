@@ -5,7 +5,7 @@ export const WINDOW_TILING_WIKI: TutorialItem = {
   slug: "window-tiling-manager",
   category: "pro",
   tier: "pro",
-  updatedAt: "v0.1.8",
+  updatedAt: "v1.0.0",
   title: {
     en: "Window Tiling Manager & Multi-Monitor Move (Wizzly Pro)",
     id: "Window Tiling Manager + Pindah Monitor (Wizzly Pro)",

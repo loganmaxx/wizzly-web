@@ -451,7 +451,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "smartscreen-and-direct-install",
     category: "getting-started",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "Install Wizzly Safely & Bypass Windows SmartScreen",
       id: "Cara Install Wizzly & Lewati Windows SmartScreen",
@@ -503,7 +503,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "taskbar-mode-and-dock-autohide",
     category: "dock",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "Taskbar Replacement, Smart Auto-Hide & Genie Effect",
       id: "Sembunyikan Taskbar Windows, Smart Auto-Hide & Efek Genie",
@@ -552,7 +552,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "dynamic-island-shelf-karaoke-prayer",
     category: "notch",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "Dynamic Island: File Shelf, Floating Karaoke & Prayer Times",
       id: "Dynamic Island: File Shelf, Karaoke Lirik LRCLIB & Jadwal Sholat",
@@ -601,7 +601,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "direct2d-widgets-depth-ical",
     category: "widgets",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "Desktop Widgets, Clock Depth Effect & iCal Calendar Sync",
       id: "Widget Desktop Direct2D, Efek Kedalaman Jam & Sinkronisasi iCal",
@@ -650,7 +650,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "launchpad-and-browser-profiles",
     category: "getting-started",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "Windows Key Launchpad, Dock Icon Packs & Multi-Profile Browsers",
       id: "Launchpad Tombol Windows, Paket Ikon Dock & Profil Browser Terpisah",
@@ -695,7 +695,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "troubleshooting-games-uipi-languages",
     category: "troubleshooting",
     tier: "free",
-    updatedAt: "v0.1.8",
+    updatedAt: "v1.0.0",
     title: {
       en: "General Troubleshooting: Multi-Monitor DPI, UIPI & 11 Languages Backup",
       id: "Troubleshooting Umum: DPI Multi-Monitor, UIPI & Backup 11 Bahasa",

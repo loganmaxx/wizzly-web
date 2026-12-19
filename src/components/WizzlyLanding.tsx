@@ -12,7 +12,6 @@ import {
   CheckCircle2,
   ChevronRight,
   CircleDashed,
-  Coffee,
   Copy,
   Cpu,
   Database,
@@ -23,6 +22,7 @@ import {
   Lock,
   Plus,
   ShieldCheck,
+  Sparkles,
   Star,
   Wifi,
 } from "lucide-react";
@@ -39,6 +39,7 @@ import { DesktopSandbox } from "@/components/DesktopSandbox";
 import { DonateShowcase, PostDownloadModal, QrisModal } from "@/components/SupportSection";
 import { VisualShowcase } from "@/components/VisualShowcase";
 import { WhatsNewSection } from "@/components/WhatsNewSection";
+import { WizzlyProIntroSection } from "@/components/WizzlyProIntroSection";
 import { MicrosoftStoreIcon, SiteFooter, SiteHeader } from "@/components/SiteChrome";
 import { WizzlyIcon } from "@/components/WizzlyBrand";
 import { getLanguageMeta, tr } from "@/lib/i18n";
@@ -300,7 +301,7 @@ export function WizzlyLanding() {
             </span>
           </motion.p>
 
-          {/* Compact Support Note (no duplicate header links cluttering the hero) */}
+          {/* Wizzly Pro v1.0.0 Free Trial Announcement Pill */}
           <motion.div
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
@@ -308,16 +309,16 @@ export function WizzlyLanding() {
             className="mt-4 flex justify-center"
           >
             <a
-              href="#donate"
-              className="group inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#C78318]/25 bg-[#C78318]/8 px-3.5 py-1 text-[11.5px] transition hover:border-[#C78318]/45 hover:bg-[#C78318]/14 dark:border-[#FFBD59]/25 dark:bg-[#FFBD59]/[0.07] dark:hover:border-[#FFBD59]/50 dark:hover:bg-[#FFBD59]/[0.13]"
+              href="#pro"
+              className="group inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-[#2878FF]/28 bg-[#2878FF]/8 px-3.5 py-1.5 text-[11.5px] transition hover:border-[#2878FF]/50 hover:bg-[#2878FF]/14 dark:border-[#31C8FF]/28 dark:bg-[#31C8FF]/[0.08] dark:hover:border-[#31C8FF]/50 dark:hover:bg-[#31C8FF]/[0.14]"
             >
-              <span className="inline-flex items-center gap-1.5 font-semibold text-[#9B620E] dark:text-[#FFBD59]">
-                <Coffee className="h-3 w-3" />
+              <span className="inline-flex items-center gap-1.5 font-semibold text-[#2878FF] dark:text-[#31C8FF]">
+                <Sparkles className="h-3 w-3" />
                 {copy.hero.coreFreePill}
               </span>
               <span className="hidden opacity-35 sm:inline">•</span>
               <span className="text-[var(--text-secondary)]">{copy.hero.proPlannedPill}</span>
-              <span className="inline-flex items-center gap-0.5 font-semibold text-[#9B620E] dark:text-[#FFBD59]">
+              <span className="inline-flex items-center gap-0.5 font-semibold text-[#159B68] dark:text-[#38D996]">
                 {copy.hero.supportCta}
                 <ArrowRight className="h-3 w-3 transition-transform group-hover:translate-x-0.5" />
               </span>
@@ -379,6 +380,12 @@ export function WizzlyLanding() {
 
         {/* Compact 4-Card Capabilities Bento */}
         <VisualShowcase lang={lang} />
+
+        {/* Introducing Wizzly Pro + 7-Day Free Trial (No CC · No Auto-Charge) */}
+        <WizzlyProIntroSection
+          lang={lang}
+          onDownloadClick={() => setPostDownloadOpen(true)}
+        />
 
         {/* Unified Compact Specs, Roadmap & Privacy Strip */}
         <section id="specs" className="mt-16 scroll-mt-24 sm:mt-20">

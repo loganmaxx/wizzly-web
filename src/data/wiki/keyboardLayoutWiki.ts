@@ -5,7 +5,7 @@ export const KEYBOARD_LAYOUT_WIKI: TutorialItem = {
   slug: "keyboard-layout-indicator",
   category: "dock",
   tier: "mixed",
-  updatedAt: "v0.1.8",
+  updatedAt: "v1.0.0",
   title: {
     en: "Keyboard Layout / Input Language Indicator (Tray Dock & Top Bar)",
     id: "Indikator Tata Letak Keyboard (Keyboard Layout / Input Language)",
