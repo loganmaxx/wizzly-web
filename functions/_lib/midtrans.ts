@@ -42,6 +42,7 @@ export interface ProPricingRow {
   kofi_promo_starts_at?: number | null;
   kofi_promo_ends_at?: number | null;
   kofi_previous_item_codes?: string | null;
+  stats_reset_at?: number | null;
   updated_at: number;
 }
 
@@ -245,6 +246,7 @@ const KOFI_PRICING_ALTER_COLUMNS: Array<[string, string]> = [
   ["kofi_promo_starts_at", "INTEGER"],
   ["kofi_promo_ends_at", "INTEGER"],
   ["kofi_previous_item_codes", "TEXT"],
+  ["stats_reset_at", "INTEGER"],
 ];
 
 export async function ensureKofiPricingColumns(env: Partial<ProApiEnv>): Promise<void> {

@@ -24,23 +24,23 @@ import { DockAppSvg } from "@/components/AppIcons";
 export function VisualShowcase({ lang }: { lang: Lang }) {
   const copy = UI_COPY[lang]?.showcase ?? UI_COPY.en.showcase;
   return (
-    <section id="features" className="mt-20 scroll-mt-24 sm:mt-24">
-      <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+    <section id="features" className="mt-24 scroll-mt-24 sm:mt-28">
+      <div className="mb-10 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
         <div className="max-w-xl">
-          <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.2em] text-[#2878FF] dark:text-[#31C8FF]">
+          <p className="section-eyebrow">
             {copy.eyebrow}
           </p>
-          <h2 className="mt-2 text-3xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl">
+          <h2 className="font-display mt-2 text-2xl font-bold tracking-[-0.025em] text-[var(--text-primary)] sm:text-4xl">
             {copy.title}
           </h2>
         </div>
-        <p className="max-w-md text-xs leading-relaxed text-[var(--text-secondary)] sm:text-sm">
+        <p className="max-w-md text-[14.5px] leading-[1.65] text-[var(--text-secondary)]">
           {copy.subtitle}
         </p>
       </div>
 
-      {/* Minimalist 4-Card Bento with Wizzly Icon Accent Dots */}
-      <div className="grid gap-4 md:grid-cols-12">
+      {/* Minimalist 4-Card Bento */}
+      <div className="grid gap-5 md:grid-cols-12">
         <div className="md:col-span-7">
           <DesktopWidgetsCard lang={lang} />
         </div>
@@ -77,23 +77,23 @@ function BentoShell({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
-      className="surface-card flex h-full flex-col justify-between overflow-hidden rounded-3xl p-5 transition hover:border-[var(--border-strong)] sm:p-6"
+      className="surface-card flex h-full flex-col justify-between overflow-hidden rounded-3xl p-6 transition hover:border-[var(--border-strong)] sm:p-7"
     >
       <div>
-        <p className="inline-flex items-center gap-2 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--text-muted)]">
+        <p className="inline-flex items-center gap-2 text-xs font-semibold tracking-[0.04em] text-[var(--text-muted)]">
           <span className={`h-2 w-2 rounded-full ${accentDot}`} />
           {eyebrow}
         </p>
-        <h3 className="mt-2 text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
+        <h3 className="font-display mt-2.5 text-xl font-bold tracking-[-0.02em] text-[var(--text-primary)]">
           {title}
         </h3>
-        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+        <p className="mt-1.5 text-[14px] leading-[1.6] text-[var(--text-secondary)]">
           {subtitle}
         </p>
       </div>
 
-      {/* Sleek Deep Navy Mini-Stage (harmonizes with Wizzly Dock in both Light & Dark) */}
-      <div className="relative mt-5 flex h-40 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#263957] bg-gradient-to-b from-[#111D38] to-[#080F24] shadow-inner">
+      {/* Sleek Deep Navy Mini-Stage */}
+      <div className="relative mt-6 flex h-44 w-full items-center justify-center overflow-hidden rounded-2xl border border-[#1E2E4A] bg-gradient-to-b from-[#0E1830] to-[#070D1D] shadow-inner">
         {children}
       </div>
     </motion.div>

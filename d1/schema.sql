@@ -83,6 +83,7 @@ CREATE TABLE IF NOT EXISTS pro_pricing (
   kofi_promo_starts_at     INTEGER,
   kofi_promo_ends_at       INTEGER,
   kofi_previous_item_codes TEXT,
+  stats_reset_at           INTEGER,
   updated_at               INTEGER NOT NULL DEFAULT 0
 );
 

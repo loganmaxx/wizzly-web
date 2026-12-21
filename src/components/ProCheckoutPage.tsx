@@ -1149,16 +1149,16 @@ export function ProCheckoutPage() {
                       )}
                     </button>
 
-                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[11px] text-[var(--text-secondary)]">
+                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[11.5px] text-[var(--text-secondary)]">
                       <p className="font-semibold text-[var(--text-primary)]">
                         {isId
-                          ? "Sudah bayar tapi kode belum ketemu?"
-                          : "Already paid but still can't find your key?"}
+                          ? "Kode belum ketemu atau kendala saat redeem key?"
+                          : "Missing your key or having trouble redeeming it?"}
                       </p>
                       <p className="mt-0.5 leading-relaxed">
                         {isId
-                          ? "Hubungi kami dengan menyertakan email checkout & bukti pembayaran:"
-                          : "Contact us with your checkout email & payment receipt:"}
+                          ? "Hubungi kami dengan menyertakan email checkout, bukti pembayaran, dan pesan error (jika ada):"
+                          : "Contact us with your checkout email, payment receipt, and any error message:"}
                       </p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         <a
@@ -2209,13 +2209,13 @@ export function ProCheckoutPage() {
                 <div className="min-w-0 flex-1">
                   <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
                     {isId
-                      ? "Sudah Bayar Tapi Belum Dapat Kode? Hubungi Kami"
-                      : "Already Paid & Missing Your Key? Contact Us"}
+                      ? "Belum Dapat Kode atau Kendala Redeem Key? Hubungi Kami"
+                      : "Missing Your Key or Redeem Issue? Contact Us"}
                   </h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-[var(--text-secondary)]">
+                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--text-secondary)]">
                     {isId
-                      ? "Sertakan email checkout & bukti transaksi / Order ID agar kami bantu kirimkan License Key secepatnya:"
-                      : "Reach out with your checkout email & receipt / Order ID and we'll send your License Key right away:"}
+                      ? "Jika sudah bayar tapi key belum masuk atau gagal saat redeem, hubungi kami dengan email checkout, bukti transaksi / Order ID, dan screenshot error (bila ada):"
+                      : "Paid & missing your key, or running into a problem redeeming it? Reach out with your checkout email, receipt / Order ID, and error screenshot (if any):"}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a

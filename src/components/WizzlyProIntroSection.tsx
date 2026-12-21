@@ -108,95 +108,91 @@ export function WizzlyProIntroSection({
   ];
 
   return (
-    <section id="pro" className="mt-20 scroll-mt-24 sm:mt-24">
+    <section id="pro" className="mt-24 scroll-mt-24 sm:mt-28">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.12 }}
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="surface-card relative overflow-hidden rounded-[28px] p-6 sm:p-9 lg:p-10"
+        className="surface-card relative overflow-hidden rounded-[28px] p-7 sm:p-10 lg:p-12"
       >
-        {/* Subtle sapphire/emerald top aura */}
+        {/* Subtle sapphire/emerald ambient top accent */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-[#2878FF]/70 to-transparent dark:via-[#31C8FF]/70"
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-[#2563EB]/50 to-transparent dark:via-[#38BDF8]/50"
         />
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-[#2878FF]/10 blur-3xl dark:bg-[#31C8FF]/12"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-[#159B68]/10 blur-3xl dark:bg-[#38D996]/10"
+          className="pointer-events-none absolute -right-28 -top-28 h-80 w-80 rounded-full bg-[#2563EB]/8 blur-3xl dark:bg-[#38BDF8]/10"
         />
 
         <div className="relative z-10">
           {/* Header Row */}
-          <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="flex flex-col justify-between gap-6 xl:flex-row xl:items-end">
             <div className="max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.14em] text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-                  <Sparkles className="h-3 w-3" />
-                  {isId ? "Baru di v1.0.0 · Memperkenalkan Wizzly Pro" : "New in v1.0.0 · Introducing Wizzly Pro"}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3 py-1 text-xs font-semibold text-[#2563EB] dark:bg-[#38BDF8]/12 dark:text-[#38BDF8]">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  {isId ? "Baru di v1.0.0 · Wizzly Pro" : "New in v1.0.0 · Wizzly Pro"}
                 </span>
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-[0.12em] text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
-                  <BadgeCheck className="h-3 w-3" />
-                  {isId ? "Gratis 7 Hari · Tanpa CC · Nol Tagihan" : "7-Day Free Trial · No Card · Zero Auto-Charge"}
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0F9F6E]/10 px-3 py-1 text-xs font-semibold text-[#0F9F6E] dark:bg-[#34D399]/12 dark:text-[#34D399]">
+                  <BadgeCheck className="h-3.5 w-3.5" />
+                  {isId ? "Gratis 7 Hari · Tanpa CC" : "7-Day Free Trial · No Card"}
                 </span>
               </div>
 
-              <h2 className="mt-4 text-3xl font-bold leading-[1.08] tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl">
+              <h2 className="font-display mt-5 text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl">
                 {isId ? "Kenalan dengan Wizzly Pro. " : "Meet Wizzly Pro. "}
-                <span className="bg-gradient-to-r from-[#2878FF] via-[#159EDB] to-[#159B68] bg-clip-text text-transparent dark:from-[#4590FF] dark:via-[#31C8FF] dark:to-[#38D996]">
+                <span className="bg-gradient-to-r from-[#2563EB] via-[#0EA5E9] to-[#0F9F6E] bg-clip-text text-transparent dark:from-[#60A5FA] dark:via-[#38BDF8] dark:to-[#34D399]">
                   {isId ? "Coba gratis 7 hari dulu." : "Try it free for 7 days."}
                 </span>
               </h2>
 
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)]">
+              <p className="mt-3.5 text-[15px] leading-[1.68] text-[var(--text-secondary)]">
                 {isId
                   ? "Fitur inti Wizzly Core tetap 100% gratis selamanya. Ingin naik kelas ke Multi-Monitor Dock & Notch, Top Menu Bar ala macOS, Window Tiling, Workspaces, & Quick Convert? Aktifkan trial gratis 7 hari langsung di dalam aplikasi — tanpa kartu kredit, dan tidak ada biaya apa pun ketika masa trial habis."
                   : "All Wizzly Core features stay 100% free forever. Want simultaneous Multi-Monitor Dock & Notch, a macOS-style Top Menu Bar, Window Tiling, Workspaces, and Quick Convert? Start a 7-day free trial right inside the app — no credit card required, and zero charge when the trial ends."}
               </p>
             </div>
 
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center gap-3 xl:shrink-0">
               <a
                 href={WIZZLY_META.downloadUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={onDownloadClick}
-                className="wizzly-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition active:scale-[0.98] sm:text-sm"
+                className="wizzly-btn-primary inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-[0.98]"
               >
                 <ArrowDownToLine className="h-4 w-4" />
                 {isId ? "Unduh v1.0.0 & Mulai Trial" : "Download v1.0.0 & Try Free"}
               </a>
               <Link
                 href="/pro"
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF] hover:text-[#2878FF] dark:hover:border-[#31C8FF] dark:hover:text-[#31C8FF] sm:text-sm"
+                className="inline-flex h-11 items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 text-sm font-semibold text-[var(--text-primary)] transition hover:border-[#2563EB] hover:text-[#2563EB] dark:hover:border-[#38BDF8] dark:hover:text-[#38BDF8]"
               >
                 <span>{isId ? "Lihat Harga Lifetime" : "Explore Pro & Pricing"}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
-          {/* 3-Pillar Zero-Risk Free Trial Guarantee Strip */}
-          <div className="mt-6 grid gap-3 sm:grid-cols-3">
+          {/* Clean Hairline-Divided Guarantee Strip */}
+          <div className="mt-9 grid divide-y divide-[var(--border-hairline)] rounded-2xl border border-[#0F9F6E]/20 bg-[#0F9F6E]/[0.04] dark:border-[#34D399]/18 dark:bg-[#34D399]/[0.05] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {guarantees.map((item) => {
               const Icon = item.icon;
               return (
                 <div
                   key={item.title}
-                  className="flex items-start gap-3 rounded-2xl border border-[#159B68]/25 bg-[#159B68]/[0.06] p-4 dark:border-[#38D996]/25 dark:bg-[#38D996]/[0.07]"
+                  className="flex items-start gap-3.5 p-5"
                 >
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#159B68]/15 text-[#159B68] dark:bg-[#38D996]/18 dark:text-[#38D996]">
+                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#0F9F6E]/12 text-[#0F9F6E] dark:bg-[#34D399]/15 dark:text-[#34D399]">
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[var(--text-primary)] sm:text-[13px]">
+                    <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
                       {item.title}
                     </p>
-                    <p className="mt-0.5 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       {item.desc}
                     </p>
                   </div>
@@ -205,25 +201,25 @@ export function WizzlyProIntroSection({
             })}
           </div>
 
-          {/* 6-Card Compact Pro Capabilities Grid */}
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {/* 6-Card Airy Pro Capabilities Grid */}
+          <div className="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
             {proHighlights.map((feat) => {
               const Icon = feat.icon;
               return (
                 <div
                   key={feat.title}
-                  className="flex items-start gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/65 p-4 transition hover:border-[var(--border-strong)] dark:bg-[#1B2B49]/35"
+                  className="tonal-tile flex items-start gap-3.5 rounded-2xl p-5"
                 >
                   <span
-                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${feat.tint}`}
+                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${feat.tint}`}
                   >
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-[13px]">
+                    <h3 className="font-display text-[14.5px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">
                       {feat.title}
                     </h3>
-                    <p className="mt-1 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       {feat.desc}
                     </p>
                   </div>
@@ -232,32 +228,32 @@ export function WizzlyProIntroSection({
             })}
           </div>
 
-          {/* Bottom 3-Step Trial Guide + Lifetime Note */}
-          <div className="mt-5 flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)]/80 px-4 py-3.5 text-xs sm:flex-row sm:items-center dark:bg-[#080F24]/60">
+          {/* Bottom 3-Step Trial Guide */}
+          <div className="mt-7 flex flex-col justify-between gap-4 border-t border-[var(--border-hairline)] pt-6 text-[13px] sm:flex-row sm:items-center">
             <div className="flex flex-wrap items-center gap-2 text-[var(--text-secondary)]">
               <span className="inline-flex items-center gap-1.5 font-semibold text-[var(--text-primary)]">
-                <Palette className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
+                <Palette className="h-4 w-4 text-[#2563EB] dark:text-[#38BDF8]" />
                 {isId ? "Cara mulai trial:" : "How to start:"}
               </span>
-              <span className="rounded-lg bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span className="rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]">
                 1. {isId ? "Install v1.0.0" : "Install v1.0.0"}
               </span>
-              <span className="opacity-40">→</span>
-              <span className="rounded-lg bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[11px] text-[var(--text-primary)]">
+              <span className="opacity-35">→</span>
+              <span className="rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]">
                 2. Settings → Wizzly Pro
               </span>
-              <span className="opacity-40">→</span>
-              <span className="rounded-lg bg-[#159B68]/12 px-2 py-0.5 font-mono text-[11px] font-semibold text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]">
+              <span className="opacity-35">→</span>
+              <span className="rounded-lg bg-[#0F9F6E]/10 px-2.5 py-1 text-xs font-semibold text-[#0F9F6E] dark:bg-[#34D399]/14 dark:text-[#34D399]">
                 3. {isId ? "Klik Start 7-Day Free Trial" : "Click Start 7-Day Free Trial"}
               </span>
             </div>
 
             <Link
               href="/pro"
-              className="inline-flex shrink-0 items-center gap-1 font-mono text-[11px] font-semibold text-[#2878FF] hover:underline dark:text-[#31C8FF]"
+              className="inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#2563EB] hover:underline dark:text-[#38BDF8]"
             >
               {isId ? "Suka? Upgrade sekali bayar (2 PC Lifetime)" : "Love it? One-time Lifetime (2 PCs)"}
-              <ArrowRight className="h-3 w-3" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </div>

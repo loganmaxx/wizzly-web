@@ -71,6 +71,7 @@ interface AdminStats {
   midtransPendingCount: number;
   kofiPaidCount: number;
   kofiRevenueUsdCents: number;
+  statsResetAt?: number | null;
 }
 
 interface AdminPricingResponse {
@@ -95,6 +96,16 @@ function formatIdr(amount: number): string {
 
 function formatUsd(amount: number): string {
   return `$${amount.toFixed(2)}`;
+}
+
+function formatResetTimestamp(unixSecs: number): string {
+  return new Date(unixSecs * 1000).toLocaleString("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
 }
 
 function unixToLocalInput(unixSecs: number | null): string {
@@ -162,6 +173,9 @@ const KOFI_PROMO_PRESETS = [1.99, 2.49, 2.99, 3.49];
 export function ProPricingManager() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [statsBusy, setStatsBusy] = useState(false);
+  const [confirmResetStats, setConfirmResetStats] = useState(false);
+  const [statsNotice, setStatsNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [channelTab, setChannelTab] = useState<ChannelTab>("kofi");
@@ -187,6 +201,7 @@ export function ProPricingManager() {
     midtransPendingCount: 0,
     kofiPaidCount: 0,
     kofiRevenueUsdCents: 0,
+    statsResetAt: null,
   });
 
   // Midtrans (IDR) form state
@@ -558,6 +573,57 @@ export function ProPricingManager() {
     setStatusMsg(null);
   };
 
+  const handleStatsAction = async (action: "reset_stats" | "restore_stats") => {
+    setStatsBusy(true);
+    setStatsNotice(null);
+    try {
+      const supabase = getSupabaseClient();
+      const { data: sessionData } = await supabase.auth.getSession();
+      const token = sessionData.session?.access_token;
+      if (!token) {
+        setStatsNotice({ type: "err", text: "Sesi admin berakhir. Silakan login ulang." });
+        return;
+      }
+
+      const res = await fetch("/api/admin/pricing", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action }),
+      });
+      const data = (await res.json().catch(() => null)) as AdminPricingResponse | null;
+      if (!res.ok || !data?.ok || !data.stats) {
+        setStatsNotice({
+          type: "err",
+          text: data?.message || "Gagal memperbarui hitungan omzet di Cloudflare D1.",
+        });
+        return;
+      }
+
+      setStats(data.stats);
+      if (data.midtrans) setMidtransInfo(data.midtrans);
+      if (data.kofi) setKofiInfo(data.kofi);
+      setConfirmResetStats(false);
+
+      setStatsNotice({
+        type: "ok",
+        text:
+          action === "reset_stats"
+            ? "Omzet berhasil di-soft reset ke 0. Riwayat order & Find My License tetap tersimpan aman."
+            : "Menampilkan kembali total omzet keseluruhan (all-time).",
+      });
+    } catch {
+      setStatsNotice({
+        type: "err",
+        text: "Gagal terhubung ke /api/admin/pricing.",
+      });
+    } finally {
+      setStatsBusy(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="surface-card flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-[#AAB9D4]">
@@ -624,7 +690,7 @@ export function ProPricingManager() {
             {formatIdr(stats.midtransRevenueIdr)}
           </div>
           <div className="mt-0.5 text-[11px] text-[#8496B7]">
-            {stats.midtransPaidCount} lunas · {stats.midtransPendingCount} pending
+            {stats.midtransPaidCount} berhasil · {stats.midtransPendingCount} pending
           </div>
         </div>
 
@@ -637,10 +703,111 @@ export function ProPricingManager() {
             <span className="text-xs font-medium text-[#8496B7]">USD</span>
           </div>
           <div className="mt-0.5 text-[11px] text-[#8496B7]">
-            {stats.kofiPaidCount} order lunas
+            {stats.kofiPaidCount} order berhasil
           </div>
         </div>
       </div>
+
+      {/* Soft Reset Omzet Control Bar */}
+      <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs">
+        <div className="flex min-w-0 items-center gap-2 text-[#9BB0D3]">
+          <span
+            className={`h-2 w-2 shrink-0 rounded-full ${
+              stats.statsResetAt ? "bg-[#31C8FF]" : "bg-[#38D996]"
+            }`}
+          />
+          <span className="truncate sm:whitespace-normal">
+            {stats.statsResetAt ? (
+              <>
+                Soft reset aktif · Omzet dihitung sejak{" "}
+                <strong className="font-mono text-[#E3ECFA]">
+                  {formatResetTimestamp(stats.statsResetAt)}
+                </strong>{" "}
+                <span className="text-[#7D91B4]">(riwayat order &amp; recovery key tetap aman)</span>
+              </>
+            ) : (
+              <>
+                Menampilkan omzet <strong className="text-[#E3ECFA]">all-time</strong> Midtrans &amp; Ko-fi.{" "}
+                <span className="text-[#7D91B4]">Soft reset tidak menghapus data order.</span>
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {confirmResetStats ? (
+            <>
+              <span className="text-[11px] font-medium text-amber-200">
+                Reset omzet ke 0 sekarang?
+              </span>
+              <button
+                type="button"
+                disabled={statsBusy}
+                onClick={() => void handleStatsAction("reset_stats")}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/20 px-3 py-1.5 text-[11px] font-semibold text-amber-100 transition hover:bg-amber-500/30 disabled:opacity-50"
+              >
+                {statsBusy ? (
+                  <Loader2 className="h-3 w-3 animate-spin" />
+                ) : (
+                  <RotateCcw className="h-3 w-3" />
+                )}
+                Ya, Reset ke 0
+              </button>
+              <button
+                type="button"
+                disabled={statsBusy}
+                onClick={() => setConfirmResetStats(false)}
+                className="rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#AAB9D4] transition hover:text-white disabled:opacity-50"
+              >
+                Batal
+              </button>
+            </>
+          ) : (
+            <>
+              {stats.statsResetAt && (
+                <button
+                  type="button"
+                  disabled={statsBusy}
+                  onClick={() => void handleStatsAction("restore_stats")}
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/50 hover:text-white disabled:opacity-50"
+                >
+                  {statsBusy && <Loader2 className="h-3 w-3 animate-spin" />}
+                  Tampilkan All-Time
+                </button>
+              )}
+              <button
+                type="button"
+                disabled={statsBusy}
+                onClick={() => {
+                  setStatsNotice(null);
+                  setConfirmResetStats(true);
+                }}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#AAB9D4] transition hover:border-amber-400/50 hover:text-amber-200 disabled:opacity-50"
+              >
+                <RotateCcw className="h-3 w-3" />
+                Reset Omzet ke 0
+              </button>
+            </>
+          )}
+        </div>
+      </div>
+
+      {statsNotice && (
+        <div
+          className={`flex items-start gap-2.5 rounded-2xl border p-3 text-xs ${
+            statsNotice.type === "ok"
+              ? "border-[#38D996]/35 bg-[#38D996]/10 text-[#38D996]"
+              : "border-rose-500/35 bg-rose-500/10 text-rose-300"
+          }`}
+        >
+          {statsNotice.type === "ok" ? (
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
+          ) : (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+          )}
+          <span>{statsNotice.text}</span>
+        </div>
+      )}
 
       {loadError && (
         <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-200">

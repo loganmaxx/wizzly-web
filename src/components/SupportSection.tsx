@@ -75,19 +75,19 @@ function CoffeeTierPicker({
                 : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-amber-500/40 dark:bg-white/[0.03] dark:hover:border-amber-400/40"
             }`}
           >
-            {!compact && tier.recommended && (
-              <span className="absolute -top-2.5 right-2.5 rounded-full bg-[#FFBD59] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#101D36]">
+              {!compact && tier.recommended && (
+              <span className="absolute -top-2.5 right-2.5 rounded-full bg-[#F5B441] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#101D36]">
                 {lang === "id" ? "Populer" : "Popular"}
               </span>
             )}
-            <span className="block text-xs font-bold text-[var(--text-primary)]">
+            <span className="block text-[13px] font-bold text-[var(--text-primary)]">
               {tr(tier.label, lang)}
             </span>
-            <span className="mt-0.5 block font-mono text-xs font-bold tabular-nums text-amber-700 dark:text-amber-300">
+            <span className="mt-0.5 block font-mono text-[13px] font-bold tabular-nums text-amber-700 dark:text-amber-300">
               {lang === "id" ? tier.idrText : tier.usdText}
             </span>
             {!compact && (
-              <span className="mt-1 block truncate text-[10px] text-[var(--text-muted)]">
+              <span className="mt-1 block truncate text-[11px] text-[var(--text-muted)]">
                 {tr(tier.tagline, lang)}
               </span>
             )}
@@ -120,104 +120,104 @@ export function DonateShowcase({
   const copy = UI_COPY[lang]?.support ?? UI_COPY.en.support;
 
   return (
-    <section id="donate" className="mt-20 scroll-mt-24 sm:mt-24">
+    <section id="donate" className="mt-24 scroll-mt-24 sm:mt-28">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.12 }}
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-        className="donate-spotlight relative overflow-hidden rounded-[28px] p-6 sm:p-9 lg:p-10"
+        className="donate-spotlight relative overflow-hidden rounded-[28px] p-7 sm:p-10 lg:p-12"
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-10 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/70 to-transparent"
+          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/55 to-transparent"
         />
 
-        <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center lg:gap-10">
+        <div className="relative z-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           {/* Left Column: Mission, Live Milestone & Tier Picker */}
           <div className="lg:col-span-7">
-            <div className="flex flex-wrap items-center gap-2.5">
-              <span className="inline-flex items-center gap-2 rounded-full border border-amber-500/35 bg-amber-400/15 px-3 py-1 text-[11px] font-semibold tracking-wide text-amber-800 dark:border-amber-400/35 dark:bg-amber-400/12 dark:text-amber-300">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-400/12 dark:text-amber-300">
                 <span className="animate-gold-pulse h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
                 {copy.badge}
               </span>
-              <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--text-muted)]">
-                <Heart className="h-3 w-3 text-amber-500 dark:text-amber-400" />
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
+                <Heart className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
                 {copy.freeBadge}
               </span>
             </div>
 
-            <h2 className="mt-4 text-3xl font-bold leading-[1.1] tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl">
+            <h2 className="font-display mt-5 text-3xl font-bold leading-[1.1] tracking-[-0.03em] text-[var(--text-primary)] sm:text-4xl">
               {copy.headingPrefix}{" "}
               <span className="text-amber-600 dark:text-amber-300">{copy.headingAccent}</span>
               {copy.headingSuffix ? ` ${copy.headingSuffix}` : ""}
             </h2>
 
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[var(--text-secondary)]">
+            <p className="mt-3.5 max-w-xl text-[15px] leading-[1.68] text-[var(--text-secondary)]">
               {copy.body}
             </p>
 
             {/* Transparent Core Free + Planned Pro Commitment Card */}
-            <div className="mt-5 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/90 p-4 dark:border-[#263957] dark:bg-[#080F24]/70 sm:p-5">
+            <div className="tonal-tile mt-6 rounded-2xl p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-                  <span className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
+                  <span className="text-sm font-bold text-[var(--text-primary)]">
                     {copy.commitmentTitle}
                   </span>
                 </div>
-                <span className="rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
+                <span className="rounded-full bg-[#2563EB]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] dark:bg-[#38BDF8]/12 dark:text-[#38BDF8]">
                   {copy.proPlannedBadge}
                 </span>
               </div>
 
               {milestone?.note && tr(milestone.note, lang) && (
-                <p className="mt-2.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200/90">
+                <p className="mt-2.5 text-[13px] leading-relaxed text-amber-800 dark:text-amber-200/90">
                   {tr(milestone.note, lang)}
                 </p>
               )}
 
-              <div className="mt-3 grid gap-2 text-[11.5px] text-[var(--text-secondary)] sm:grid-cols-2">
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+              <div className="mt-4 grid gap-2.5 text-[13px] text-[var(--text-secondary)] sm:grid-cols-2">
+                <span className="inline-flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#0F9F6E] dark:text-[#34D399]" />
                   {copy.commit1}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                <span className="inline-flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" />
                   {copy.commit2}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
+                <span className="inline-flex items-center gap-2">
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#0F9F6E] dark:text-[#34D399]" />
                   {copy.commit3}
                 </span>
-                <span className="inline-flex items-center gap-1.5">
+                <span className="inline-flex items-center gap-2">
                   <Check className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
                   {copy.commit4}
                 </span>
               </div>
 
               {/* Non-intrusive Pro Survey CTA */}
-              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-3.5">
-                <p className="text-[11px] leading-snug text-[var(--text-secondary)]">
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
+                <p className="text-[12.5px] leading-snug text-[var(--text-secondary)]">
                   {copy.proSurveyHint}
                 </p>
                 <Link
                   href="/pro"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#2878FF]/35 bg-[#2878FF]/10 px-3.5 py-1.5 text-[11px] font-semibold text-[#2878FF] transition hover:bg-[#2878FF] hover:text-white dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF] dark:hover:bg-[#31C8FF] dark:hover:text-[#080F24]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3.5 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white dark:bg-[#38BDF8]/12 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8] dark:hover:text-[#070D1D]"
                 >
                   {copy.proSurveyCta}
-                  <ArrowRight className="h-3 w-3" />
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
 
             {/* Interactive Coffee Tier Picker */}
-            <div className="mt-5">
-              <div className="mb-2 flex items-center justify-between text-xs">
+            <div className="mt-6">
+              <div className="mb-2.5 flex items-center justify-between text-[13px]">
                 <span className="font-semibold text-[var(--text-primary)]">
                   {copy.chooseTier}
                 </span>
-                <span className="font-mono text-[11px] text-amber-700 dark:text-amber-300/90">
+                <span className="text-xs font-medium text-amber-700 dark:text-amber-300/90">
                   {copy.anyAmount}
                 </span>
               </div>

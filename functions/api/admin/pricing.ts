@@ -31,6 +31,19 @@ interface OrderStatsRow {
   kofi_revenue_usd_cents: number | null;
 }
 
+async function loadStatsResetAt(env: PagesContext["env"]): Promise<number | null> {
+  try {
+    const row = await env.DB.prepare(
+      "SELECT stats_reset_at FROM pro_pricing WHERE id = 'default'"
+    ).first<{ stats_reset_at: number | null }>();
+    const ts = Number(row?.stats_reset_at ?? 0);
+    return Number.isFinite(ts) && ts > 0 ? Math.round(ts) : null;
+  } catch {
+    // Column stats_reset_at may not exist yet before first reset/migration.
+    return null;
+  }
+}
+
 async function loadOrderStats(env: PagesContext["env"]): Promise<{
   paidCount: number;
   paidRevenueIdr: number;
@@ -40,17 +53,32 @@ async function loadOrderStats(env: PagesContext["env"]): Promise<{
   midtransPendingCount: number;
   kofiPaidCount: number;
   kofiRevenueUsdCents: number;
+  statsResetAt: number | null;
 }> {
+  const statsResetAt = await loadStatsResetAt(env);
+
   try {
-    const stats = await env.DB.prepare(
-      `SELECT
-        SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' THEN 1 ELSE 0 END) AS midtrans_paid_count,
-        SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' AND UPPER(COALESCE(currency, 'IDR')) = 'IDR' THEN amount_idr ELSE 0 END) AS midtrans_revenue_idr,
-        SUM(CASE WHEN status = 'pending' AND COALESCE(provider, 'midtrans') != 'kofi' THEN 1 ELSE 0 END) AS midtrans_pending_count,
-        SUM(CASE WHEN status = 'paid' AND provider = 'kofi' THEN 1 ELSE 0 END) AS kofi_paid_count,
-        SUM(CASE WHEN status = 'paid' AND provider = 'kofi' AND UPPER(COALESCE(currency, 'USD')) = 'USD' THEN amount_idr ELSE 0 END) AS kofi_revenue_usd_cents
-       FROM orders`
-    ).first<OrderStatsRow>();
+    const stats = statsResetAt
+      ? await env.DB.prepare(
+          `SELECT
+            SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' AND COALESCE(paid_at, created_at) > ? THEN 1 ELSE 0 END) AS midtrans_paid_count,
+            SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' AND UPPER(COALESCE(currency, 'IDR')) = 'IDR' AND COALESCE(paid_at, created_at) > ? THEN amount_idr ELSE 0 END) AS midtrans_revenue_idr,
+            SUM(CASE WHEN status = 'pending' AND COALESCE(provider, 'midtrans') != 'kofi' AND created_at > ? THEN 1 ELSE 0 END) AS midtrans_pending_count,
+            SUM(CASE WHEN status = 'paid' AND provider = 'kofi' AND COALESCE(paid_at, created_at) > ? THEN 1 ELSE 0 END) AS kofi_paid_count,
+            SUM(CASE WHEN status = 'paid' AND provider = 'kofi' AND UPPER(COALESCE(currency, 'USD')) = 'USD' AND COALESCE(paid_at, created_at) > ? THEN amount_idr ELSE 0 END) AS kofi_revenue_usd_cents
+           FROM orders`
+        )
+          .bind(statsResetAt, statsResetAt, statsResetAt, statsResetAt, statsResetAt)
+          .first<OrderStatsRow>()
+      : await env.DB.prepare(
+          `SELECT
+            SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' THEN 1 ELSE 0 END) AS midtrans_paid_count,
+            SUM(CASE WHEN status = 'paid' AND COALESCE(provider, 'midtrans') != 'kofi' AND UPPER(COALESCE(currency, 'IDR')) = 'IDR' THEN amount_idr ELSE 0 END) AS midtrans_revenue_idr,
+            SUM(CASE WHEN status = 'pending' AND COALESCE(provider, 'midtrans') != 'kofi' THEN 1 ELSE 0 END) AS midtrans_pending_count,
+            SUM(CASE WHEN status = 'paid' AND provider = 'kofi' THEN 1 ELSE 0 END) AS kofi_paid_count,
+            SUM(CASE WHEN status = 'paid' AND provider = 'kofi' AND UPPER(COALESCE(currency, 'USD')) = 'USD' THEN amount_idr ELSE 0 END) AS kofi_revenue_usd_cents
+           FROM orders`
+        ).first<OrderStatsRow>();
 
     const midtransPaidCount = Number(stats?.midtrans_paid_count ?? 0) || 0;
     const midtransRevenueIdr = Number(stats?.midtrans_revenue_idr ?? 0) || 0;
@@ -67,6 +95,7 @@ async function loadOrderStats(env: PagesContext["env"]): Promise<{
       midtransPendingCount,
       kofiPaidCount,
       kofiRevenueUsdCents,
+      statsResetAt,
     };
   } catch {
     return {
@@ -78,6 +107,7 @@ async function loadOrderStats(env: PagesContext["env"]): Promise<{
       midtransPendingCount: 0,
       kofiPaidCount: 0,
       kofiRevenueUsdCents: 0,
+      statsResetAt,
     };
   }
 }
@@ -141,6 +171,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
   }
 
   const body = await readJsonBody<{
+    action?: unknown;
     basePriceIdr?: unknown;
     promoEnabled?: unknown;
     discountType?: unknown;
@@ -166,6 +197,49 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       { ok: false, code: "invalid_json", message: "Invalid JSON body." },
       400
     );
+  }
+
+  const action = typeof body.action === "string" ? body.action.trim().toLowerCase() : "";
+  if (action === "reset_stats" || action === "restore_stats") {
+    try {
+      await ensureKofiPricingColumns(env);
+      const now = nowUnixSecs();
+      const nextResetAt = action === "reset_stats" ? now : null;
+
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO pro_pricing (id, updated_at) VALUES ('default', ?)"
+      )
+        .bind(now)
+        .run();
+
+      await env.DB.prepare(
+        "UPDATE pro_pricing SET stats_reset_at = ? WHERE id = 'default'"
+      )
+        .bind(nextResetAt)
+        .run();
+
+      const cfg = resolveMidtransConfig(env);
+      const pricing = await loadEffectivePricing(env);
+      const stats = await loadOrderStats(env);
+
+      return jsonResponse({
+        ok: true,
+        action,
+        pricing,
+        midtrans: {
+          configured: cfg.configured,
+          isSandbox: cfg.isSandbox,
+          emailConfigured: cfg.emailConfigured,
+        },
+        kofi: {
+          configured: Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()),
+          webhookUrl: `${cfg.siteUrl}/api/kofi-webhook`,
+        },
+        stats,
+      });
+    } catch (err) {
+      return internalErrorResponse(err);
+    }
   }
 
   const basePriceIdr = Math.round(Number(body.basePriceIdr));

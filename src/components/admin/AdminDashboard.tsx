@@ -22,6 +22,7 @@ import {
   ShieldCheck,
   Sparkles,
   Tag,
+  TrendingUp,
   X,
 } from "lucide-react";
 import {
@@ -40,9 +41,11 @@ import { ProLicenseManager } from "@/components/admin/ProLicenseManager";
 import { ProPricingManager } from "@/components/admin/ProPricingManager";
 import { ProSurveyManager } from "@/components/admin/ProSurveyManager";
 import { RoadmapManager } from "@/components/admin/RoadmapManager";
+import { RevenueManager } from "@/components/admin/RevenueManager";
 import { SupporterManager } from "@/components/admin/SupporterManager";
 
 type AdminTab =
+  | "revenue"
   | "pro-pricing"
   | "pro-licenses"
   | "bugs"
@@ -51,21 +54,26 @@ type AdminTab =
   | "milestone"
   | "supporters";
 
-const ADMIN_TAB_STORAGE_KEY = "wizzly_admin_active_tab_v2";
+const ADMIN_TAB_STORAGE_KEY = "wizzly_admin_active_tab_v3";
 
 const TAB_META: Record<
   AdminTab,
   { group: string; title: string; desc: string }
 > = {
+  revenue: {
+    group: "Bisnis & Pro",
+    title: "Penghasilan & Order",
+    desc: "Pantau total penghasilan kotor Midtrans (IDR) & Ko-fi (USD), jumlah order, tren harian, metode pembayaran, dan export CSV.",
+  },
   "pro-pricing": {
-    group: "Wizzly Pro",
+    group: "Bisnis & Pro",
     title: "Harga, Promo & Ko-fi",
-    desc: "Kelola harga Midtrans (IDR), link & diskon Ko-fi (USD), jadwal promo otomatis, serta pantau omzet.",
+    desc: "Kelola harga Midtrans (IDR), link & diskon Ko-fi (USD), jadwal promo otomatis, serta reset statistik.",
   },
   "pro-licenses": {
-    group: "Wizzly Pro",
-    title: "Lisensi & Order Pro",
-    desc: "Buat license key manual, cek aktivasi perangkat, dan kelola order Midtrans maupun Ko-fi.",
+    group: "Bisnis & Pro",
+    title: "Lisensi & Key Pro",
+    desc: "Buat license key manual, cek aktivasi perangkat, dan kelola status lisensi Wizzly Pro.",
   },
   bugs: {
     group: "Produk & Feedback",
@@ -105,7 +113,7 @@ export function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
 
-  const [activeTab, setActiveTab] = useState<AdminTab>("pro-pricing");
+  const [activeTab, setActiveTab] = useState<AdminTab>("revenue");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [settings, setSettings] = useState<WizzlySettingsRow | null>(null);
@@ -481,24 +489,32 @@ export function AdminDashboard() {
     items: Array<{
       id: AdminTab;
       label: string;
+      shortLabel?: string;
       icon: React.ComponentType<{ className?: string }>;
       badge?: string;
       badgeTone?: "default" | "accent" | "warn" | "ok";
     }>;
   }> = [
     {
-      label: "Wizzly Pro",
+      label: "Bisnis & Pro",
       items: [
         {
+          id: "revenue",
+          label: "Penghasilan",
+          icon: TrendingUp,
+          badge: "LIVE",
+          badgeTone: "ok",
+        },
+        {
           id: "pro-pricing",
-          label: "Harga, Promo & Ko-fi",
+          label: "Harga & Promo",
           icon: Tag,
           badge: "PRO",
           badgeTone: "accent",
         },
         {
           id: "pro-licenses",
-          label: "Lisensi & Order",
+          label: "Lisensi Key",
           icon: KeyRound,
         },
       ],
@@ -671,9 +687,9 @@ export function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen bg-[#070E22] text-[#F5F8FF] lg:flex">
+    <div className="min-h-screen overflow-x-clip bg-[#070D1D] text-[#F1F5FD] lg:flex">
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-[#1E2E4D] lg:bg-[#0B142C]">
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-white/[0.08] lg:bg-[#0B1328]">
         {renderSidebarContent()}
       </aside>
 
@@ -681,10 +697,10 @@ export function AdminDashboard() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 h-full w-72 max-w-[82vw] border-r border-[#1E2E4D] bg-[#0B142C] shadow-2xl">
+          <aside className="relative z-10 h-full w-72 max-w-[84vw] border-r border-white/[0.08] bg-[#0B1328] shadow-2xl">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -693,22 +709,22 @@ export function AdminDashboard() {
       {/* Main Content Shell */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Sticky Clean Top Header */}
-        <header className="sticky top-0 z-30 border-b border-[#1E2E4D] bg-[#080F24]/90 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070D1D]/88 backdrop-blur-xl">
           <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#263957] bg-[#111D38] text-[#CBD8EE] hover:border-[#31C8FF]/50 hover:text-white lg:hidden"
+                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0E172E] text-[#D6E2F5] transition hover:border-[#38BDF8]/40 hover:text-white lg:hidden"
                 aria-label="Buka menu admin"
               >
                 <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-wider text-[#31C8FF]">
-                  <span>{activeMeta.group}</span>
-                </div>
-                <h1 className="truncate text-base font-semibold tracking-tight text-white sm:text-lg">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8]">
+                  {activeMeta.group}
+                </p>
+                <h1 className="font-display truncate text-base font-bold tracking-[-0.02em] text-white sm:text-xl">
                   {activeMeta.title}
                 </h1>
               </div>
@@ -720,26 +736,26 @@ export function AdminDashboard() {
                 onClick={refreshData}
                 disabled={loadingData}
                 title="Refresh data"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-2 text-xs font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/50 hover:text-white disabled:opacity-60"
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-3 text-xs font-medium text-[#D6E2F5] transition hover:border-[#38BDF8]/40 hover:text-white disabled:opacity-60"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#31C8FF]" : ""}`}
+                  className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#38BDF8]" : ""}`}
                 />
                 <span className="hidden sm:inline">Refresh</span>
               </button>
               <Link
                 href="/pro"
                 target="_blank"
-                className="hidden sm:inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-2 text-xs font-medium text-[#F5F8FF] transition hover:border-[#31C8FF]/50"
+                className="hidden h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-3 text-xs font-medium text-white transition hover:border-[#38BDF8]/40 sm:inline-flex"
               >
-                Halaman /pro
-                <ExternalLink className="h-3 w-3 text-[#31C8FF]" />
+                <span>Buka /pro</span>
+                <ExternalLink className="h-3.5 w-3.5 text-[#38BDF8]" />
               </Link>
             </div>
           </div>
 
           {/* Mobile Quick Horizontal Tab Bar */}
-          <div className="flex gap-1.5 overflow-x-auto border-t border-[#182542] px-4 py-2 lg:hidden">
+          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-white/[0.06] px-4 py-2.5 lg:hidden">
             {navGroups.flatMap((g) => g.items).map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
@@ -748,25 +764,26 @@ export function AdminDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => selectTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-[11px] font-semibold transition ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                     isActive
-                      ? "bg-[#2878FF] text-white"
-                      : "border border-[#223454] bg-[#101C36] text-[#AAB9D4]"
+                      ? "bg-[#2F7BFF] text-white shadow-sm"
+                      : "bg-[#0E172E] text-[#9FB0CC] hover:text-white"
                   }`}
                 >
                   <Icon className="h-3.5 w-3.5" />
-                  {item.label}
+                  <span>{item.shortLabel ?? item.label}</span>
                 </button>
               );
             })}
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-7">
-          <p className="mb-5 text-xs leading-relaxed text-[#94A7C8]">
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
+          <p className="mb-5 max-w-3xl text-[13.5px] leading-relaxed text-[#9FB0CC]">
             {activeMeta.desc}
           </p>
 
+          {activeTab === "revenue" && <RevenueManager />}
           {activeTab === "pro-pricing" && <ProPricingManager />}
           {activeTab === "pro-licenses" && <ProLicenseManager />}
           {activeTab === "bugs" && (
