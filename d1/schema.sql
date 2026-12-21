@@ -35,6 +35,15 @@ CREATE INDEX IF NOT EXISTS idx_activations_device ON activations(device_id);
 CREATE INDEX IF NOT EXISTS idx_licenses_order ON licenses(order_id);
 CREATE INDEX IF NOT EXISTS idx_licenses_email ON licenses(email);
 
+CREATE TABLE IF NOT EXISTS deactivation_logs (
+  id             INTEGER PRIMARY KEY AUTOINCREMENT,
+  license_key    TEXT NOT NULL,
+  device_id      TEXT NOT NULL,
+  deactivated_at INTEGER NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_deactivation_logs_key_time ON deactivation_logs(license_key, deactivated_at);
+
 CREATE TABLE IF NOT EXISTS orders (
   order_id          TEXT PRIMARY KEY,
   provider          TEXT NOT NULL DEFAULT 'midtrans',

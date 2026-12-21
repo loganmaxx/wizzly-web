@@ -327,6 +327,13 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       } catch {
         // Ignore if orders table is absent
       }
+      try {
+        await env.DB.prepare("DELETE FROM deactivation_logs WHERE license_key = ?")
+          .bind(licenseKey)
+          .run();
+      } catch {
+        // Ignore if deactivation_logs table is absent
+      }
       await env.DB.prepare("DELETE FROM activations WHERE license_key = ?")
         .bind(licenseKey)
         .run();
