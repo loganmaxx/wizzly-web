@@ -5,9 +5,11 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowDownToLine,
   ArrowLeft,
   ArrowLeftRight,
+  ArrowRight,
   BadgeCheck,
   CalendarClock,
   Check,
@@ -156,9 +158,13 @@ function downloadLicenseBackupFile(params: {
     `Quota       : Up to 2 Windows PCs (Lifetime)`,
     "",
     "How to Activate / Cara Aktivasi:",
-    "1. Open Wizzly on Windows.",
+    "1. Open Wizzly v1.0.1 on Windows.",
     "2. Go to Settings -> Wizzly Pro.",
     "3. Paste the License Key into 'Redeem License Key' and click Redeem Key.",
+    "",
+    "Having trouble redeeming directly in the app?",
+    "Update to v1.0.1 and activate via browser:",
+    "https://wizzly.web.id/pro/activate/",
     "",
     "Need to look up your key again later?",
     "Visit https://wizzly.web.id/pro/ -> Find My License (Email + Order / Transaction ID).",
@@ -989,6 +995,114 @@ export function ProCheckoutPage() {
           </p>
         </motion.div>
 
+        {/* HIGHLIGHTED ANNOUNCEMENT: Can't Redeem Pro Key? Update to v1.0.1 & Browser Activation */}
+        <motion.section
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.36, delay: 0.04 }}
+          aria-label={
+            isId
+              ? "Pengumuman penting aktivasi Wizzly Pro"
+              : "Important Wizzly Pro activation notice"
+          }
+          className="relative mt-6 overflow-hidden rounded-3xl border-2 border-amber-500/60 bg-gradient-to-br from-amber-500/[0.13] via-amber-400/[0.06] to-[#2878FF]/[0.08] p-5 shadow-[0_14px_38px_rgba(245,158,11,0.14)] dark:border-amber-400/55 dark:from-amber-500/[0.16] dark:via-amber-400/[0.07] dark:to-[#31C8FF]/[0.10] sm:p-6"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/15"
+          />
+          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#0B1528] shadow-sm">
+                  <AlertTriangle className="h-3 w-3" />
+                  {isId ? "Pengumuman Penting" : "Important Notice"}
+                </span>
+                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:border-amber-400/40 dark:text-amber-300">
+                  {isId ? "Wajib Update v1.0.1" : "Update to v1.0.1"}
+                </span>
+              </div>
+
+              <h2 className="mt-3 text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
+                {isId
+                  ? "Tidak bisa redeem key Pro di aplikasi? Update ke v1.0.1 & aktifkan lewat browser!"
+                  : "Can't redeem your Pro key in the app? Update to v1.0.1 & activate via browser!"}
+              </h2>
+              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
+                {isId
+                  ? "Jika aktivasi langsung di aplikasi gagal atau error (karena firewall, VPN, proxy, atau antivirus), silakan update Wizzly ke versi v1.0.1 lalu ikuti panduan aktivasi resmi di "
+                  : "If direct activation fails inside Wizzly (due to firewall, VPN, proxy, or antivirus), update Wizzly to v1.0.1 and follow the official browser activation instructions at "}
+                <Link
+                  href="/pro/activate/"
+                  className="font-mono font-bold text-amber-700 underline decoration-amber-500/60 underline-offset-2 hover:opacity-85 dark:text-amber-300"
+                >
+                  wizzly.web.id/pro/activate/
+                </Link>
+                .
+              </p>
+
+              <ol className="mt-3.5 grid gap-2 sm:grid-cols-3">
+                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
+                    1
+                  </span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">
+                      {isId ? "Update ke v1.0.1" : "Update to v1.0.1"}
+                    </strong>
+                    <br />
+                    {isId ? "Install versi terbaru Wizzly" : "Install the latest build"}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
+                    2
+                  </span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">
+                      {isId ? "Salin Device ID" : "Copy Device ID"}
+                    </strong>
+                    <br />
+                    {isId ? "Settings → Wizzly Pro" : "Settings → Wizzly Pro"}
+                  </span>
+                </li>
+                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
+                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
+                    3
+                  </span>
+                  <span>
+                    <strong className="text-[var(--text-primary)]">
+                      {isId ? "Buat & Paste Token" : "Generate & Paste Token"}
+                    </strong>
+                    <br />
+                    {isId ? "Lewat /pro/activate/" : "Via /pro/activate/"}
+                  </span>
+                </li>
+              </ol>
+            </div>
+
+            <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
+              <Link
+                href="/pro/activate/"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 text-xs font-extrabold text-[#0B1528] shadow-[0_10px_24px_rgba(245,158,11,0.32)] transition hover:bg-amber-400"
+              >
+                <KeyRound className="h-4 w-4" />
+                <span>{isId ? "Ikuti Instruksi Aktivasi" : "Open Activation Guide"}</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+              <a
+                href={WIZZLY_META.downloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-500/45 bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500 hover:bg-amber-500/10"
+              >
+                <ArrowDownToLine className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
+                <span>{isId ? "Update Wizzly v1.0.1" : "Download v1.0.1"}</span>
+              </a>
+            </div>
+          </div>
+        </motion.section>
+
         {/* Prominent 7-Day Free Trial Banner (No Credit Card · No Auto-Charge) */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -1280,6 +1394,22 @@ export function ProCheckoutPage() {
                               </dd>
                             </div>
                           </dl>
+
+                          <div className="mt-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)] dark:border-amber-400/35">
+                            <span className="font-bold text-amber-700 dark:text-amber-300">
+                              {isId ? "Gagal redeem di aplikasi?" : "Trouble redeeming in the app?"}
+                            </span>{" "}
+                            {isId
+                              ? "Update ke v1.0.1 lalu aktifkan via browser: "
+                              : "Update to v1.0.1 and activate via browser: "}
+                            <Link
+                              href="/pro/activate/"
+                              className="inline-flex items-center gap-0.5 font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
+                            >
+                              wizzly.web.id/pro/activate/
+                              <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          </div>
                         </>
                       ) : recoveredData.status === "pending" ? (
                         <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-300">
@@ -2004,8 +2134,8 @@ export function ProCheckoutPage() {
                     <ol className="mt-2.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[var(--text-secondary)]">
                       <li>
                         {isId
-                          ? "Buka Wizzly di Windows (pastikan sudah versi Pro / terbaru)."
-                          : "Open Wizzly on Windows."}
+                          ? "Buka Wizzly di Windows (pastikan sudah update ke v1.0.1)."
+                          : "Open Wizzly on Windows (make sure you updated to v1.0.1)."}
                       </li>
                       <li>
                         {isId
@@ -2018,6 +2148,23 @@ export function ProCheckoutPage() {
                           : "Paste the key into Redeem License Key and click Redeem Key."}
                       </li>
                     </ol>
+                    <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                      <span className="font-bold text-amber-700 dark:text-amber-300">
+                        {isId
+                          ? "Tidak bisa redeem langsung?"
+                          : "Direct redeem failed?"}
+                      </span>{" "}
+                      {isId
+                        ? "Update ke v1.0.1 lalu ikuti panduan aktivasi via browser di "
+                        : "Update to v1.0.1 and follow the browser activation guide at "}
+                      <Link
+                        href="/pro/activate/"
+                        className="font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
+                      >
+                        wizzly.web.id/pro/activate/
+                      </Link>
+                      .
+                    </div>
                   </div>
 
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
@@ -2217,6 +2364,21 @@ export function ProCheckoutPage() {
                       ? "Jika sudah bayar tapi key belum masuk atau gagal saat redeem, hubungi kami dengan email checkout, bukti transaksi / Order ID, dan screenshot error (bila ada):"
                       : "Paid & missing your key, or running into a problem redeeming it? Reach out with your checkout email, receipt / Order ID, and error screenshot (if any):"}
                   </p>
+                  <div className="mt-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <span className="font-bold text-amber-700 dark:text-amber-300">
+                      {isId ? "Coba dulu:" : "Try first:"}
+                    </span>{" "}
+                    {isId
+                      ? "Update ke v1.0.1 & aktifkan lewat browser di "
+                      : "Update to v1.0.1 & activate via browser at "}
+                    <Link
+                      href="/pro/activate/"
+                      className="font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
+                    >
+                      wizzly.web.id/pro/activate/
+                    </Link>
+                    .
+                  </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     <a
                       href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}

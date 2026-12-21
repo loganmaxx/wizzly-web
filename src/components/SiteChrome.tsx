@@ -4,6 +4,8 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
+  AlertTriangle,
+  ArrowRight,
   Check,
   ChevronDown,
   Coffee,
@@ -50,9 +52,11 @@ export function SiteHeader({ lang, onSelectLang }: SiteHeaderProps) {
 
   const isHome = pathname === "/";
   const isPro = pathname?.startsWith("/pro");
+  const isProActivate = pathname?.startsWith("/pro/activate");
   const isTutorial = pathname?.startsWith("/tutorial") || pathname?.startsWith("/wiki");
   const isBugReport = pathname?.startsWith("/bug-report");
   const showSurveyToast = isHome || Boolean(isTutorial);
+  const isId = lang === "id";
 
   const anchorHref = (hash: string) => (isHome ? hash : `/${hash}`);
 
@@ -85,6 +89,32 @@ export function SiteHeader({ lang, onSelectLang }: SiteHeaderProps) {
 
   return (
     <>
+      {!isProActivate && (
+        <div
+          role="region"
+          aria-label={isId ? "Pengumuman aktivasi Wizzly Pro" : "Wizzly Pro activation notice"}
+          className="relative z-50 border-b border-amber-500/30 bg-gradient-to-r from-amber-500/15 via-amber-400/10 to-[#2563EB]/12 text-[var(--text-primary)] dark:border-amber-400/25 dark:from-amber-500/18 dark:via-amber-400/10 dark:to-[#38BDF8]/15"
+        >
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-4 py-2 text-center text-[12px] leading-snug sm:px-8 sm:text-[12.5px]">
+            <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              {isId ? "Kendala redeem key Pro?" : "Can't redeem your Pro key?"}
+            </span>
+            <span className="text-[var(--text-secondary)]">
+              {isId
+                ? "Update ke v1.0.1 lalu ikuti panduan aktivasi via browser."
+                : "Update to v1.0.1 and follow the browser activation guide."}
+            </span>
+            <Link
+              href="/pro/activate/"
+              className="inline-flex items-center gap-1 rounded-full bg-amber-500 px-2.5 py-0.5 text-[11px] font-bold text-[#0B1528] shadow-sm transition hover:bg-amber-400"
+            >
+              <span>{isId ? "Buka Panduan" : "Activate Now"}</span>
+              <ArrowRight className="h-3 w-3" />
+            </Link>
+          </div>
+        </div>
+      )}
       <header className="studio-nav sticky top-0 z-50 border-b border-[var(--border-hairline)]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
           <div className="flex shrink-0 items-center gap-2.5">
