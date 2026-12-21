@@ -3,20 +3,20 @@ export type { Lang };
 
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "1.0.0",
-  releaseDate: "2026-12-19",
-  installerFile: "Wizzly_1.0.0_x64-setup.exe",
-  installerSize: "8.2 MB",
+  version: "1.0.1",
+  releaseDate: "2026-12-21",
+  installerFile: "Wizzly_1.0.1_x64-setup.exe",
+  installerSize: "7.6 MB",
   binarySize: "9.4 MB",
-  sha256: "e1d067a92ab6b8482206f18aef359b460dd25e24aa592285a2d91d6fecfc1b3c",
+  sha256: "0967e30e240a2a6ce7ba9155cc93fa56a85c2c4ec823741dd37d6ef30e4930f1",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
   engine: "Rust + Tauri 2 + Direct2D / D3D11",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v1.0.0/Wizzly_1.0.0_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v1.0.1/Wizzly_1.0.1_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v1.0.0",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v1.0.1",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -234,6 +234,171 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V101: ReleaseNotes = {
+  version: "1.0.1",
+  date: "2026-12-21",
+  summary: {
+    id: "Wizzly v1.0.1 menghadirkan Widget Desktop baru Wizzly Workspace (Lite Gratis & Full Pro dengan Mini Kanban Board), Control Center kustomisasi ala iOS (Editable Quick Tiles + Mobile Hotspot & Night Light), tombol Show Desktop 1-klik di ujung Dock, tab sidebar Kesehatan khusus, Backup & Impor pengaturan lengkap untuk migrasi Microsoft Store ↔ Web, tampilan Device ID + Aktivasi via Browser, serta berbagai peningkatan reliabilitas lisensi, Snipping Tool, lirik YouTube Music, & kompatibilitas jendela GPUI/Electron.",
+    en: "Wizzly v1.0.1 introduces the new Wizzly Workspace desktop widget (Lite Free & Full Pro with Mini Kanban Board), a customizable iOS-style Control Center (Editable Quick Tiles + Mobile Hotspot & Night Light), a 1-click Show Desktop edge pill on the Dock, a dedicated Health sidebar tab, full Settings Backup & Import for Microsoft Store ↔ Web migration, Device ID copy row + Activate via Browser fallback, and major reliability fixes for licensing, Snipping Tool, YouTube Music lyrics, and GPUI/Electron windows.",
+  },
+  added: [
+    {
+      title: {
+        id: "Widget Desktop Baru Wizzly Workspace (Workspace Lite Gratis & Workspace Full Pro)",
+        en: "New Wizzly Workspace Desktop Widget (Workspace Lite Free & Workspace Full Pro)",
+      },
+      detail: {
+        id: "Widget desktop native Direct2D split-pane untuk tugas & catatan dalam 3 tema (Glass, Obsidian, Paper) dan 3 ukuran (Compact, Default, Wide). Gratis (Lite) mendapat tampilan modern setara Pro (Tasks + Notes + 2 folder + ekspor .md), sedangkan Wizzly Pro membuka ∞ folder proyek, label Prioritas (Urgent / High / Normal), Deadline & indikator Overdue, tab Board (Mini Kanban To Do → In Progress → Done), serta ekspor .csv — tersinkronisasi live dengan editor Workspace Studio.",
+        en: "Native Direct2D split-pane business tasks & notes widget in 3 themes (Glass, Obsidian, Paper) and 3 sizes (Compact, Default, Wide). Free (Lite) gets the modern Pro-grade UI (Tasks + Notes + 2 project folders + .md export), while Wizzly Pro unlocks unlimited project folders, Priority badges (Urgent / High / Normal), Due dates & Overdue highlights, an interactive desktop Board (Mini Kanban To Do → In Progress → Done), and .csv export — synced live with the dedicated Workspace Studio editor.",
+      },
+    },
+    {
+      title: {
+        id: "Control Center Kustomisasi ala iOS/HP (Editable Quick Tiles + Mobile Hotspot, Night Light, & Focus/DND, 100% Free)",
+        en: "Customizable iOS-Style Control Center (Editable Quick Tiles + Mobile Hotspot, Night Light, & Focus/DND, 100% Free)",
+      },
+      detail: {
+        id: "Menambahkan toggle Mobile Hotspot native Windows (dengan jumlah perangkat tersambung, otomatis tersembunyi di PC desktop LAN-only), toggle Night Light native, serta aksi 1-klik Screenshot, Clipboard, Show Desktop, dan Lock PC. Kartu Energy Saver tunggal diganti grid 2 kolom adaptif dengan tombol Atur Kontrol untuk menghapus, mengurutkan, menambah dari 8 kontrol tersedia, atau reset default — sinkron antara Dock bawah dan Top Menu Bar Pro.",
+        en: "Adds native Windows Mobile Hotspot toggle with live connected-device count (auto-hidden on LAN-only desktop PCs), native Night Light toggle, plus 1-click Screenshot, Clipboard, Show Desktop, and Lock PC actions. Replaces the single Energy Saver card with an adaptive 2-column quick-tile grid and an interactive Edit Controls mode to remove, reorder, add from 8 available controls, or reset to defaults — persisted and synced across both the bottom Dock and Pro Top Menu Bar.",
+      },
+    },
+    {
+      title: {
+        id: "Tombol Show Desktop 1-Klik di Ujung Dock (100% Free)",
+        en: "1-Click Show Desktop Edge Pill on Dock (100% Free)",
+      },
+      detail: {
+        id: "Garis tipis kaca minimalis di ujung kanan Dock (mendatar di Dock vertikal) untuk Win + D dengan fallback UIPI agar tetap bekerja meski jendela Administrator sedang aktif, lengkap dengan toggle opsional di Settings → Dock → Extras.",
+        en: "Minimalist glass vertical edge strip on the right end of the Dock (horizontal on vertical Docks) that triggers Win + D with UIPI fallback so it works even when an elevated Administrator window is focused, with an optional toggle under Settings → Dock → Extras.",
+      },
+    },
+    {
+      title: {
+        id: "Tab Sidebar Khusus Kesehatan / Health untuk Pengingat Kesehatan",
+        en: "Dedicated Health Sidebar Tab for Wellness Reminders",
+      },
+      detail: {
+        id: "Memisahkan pengaturan pengingat Berdiri/Peregangan, Minum Air, dan Istirahat Mata 20-20-20 ke tab sidebar Kesehatan tersendiri (terindeks di pencarian Ctrl+F) dengan pintasan cepat dari Settings → Notch → Content.",
+        en: "Moved Stand / Stretch, Drink Water, and 20-20-20 Eye Break reminders into their own Health tab in Settings (fully indexed in Ctrl+F search) with a quick link from Settings → Notch → Content.",
+      },
+    },
+    {
+      title: {
+        id: "Backup & Impor Pengaturan Lengkap untuk Migrasi Microsoft Store ↔ Web (100% Free)",
+        en: "Full Settings Backup & Import for Microsoft Store ↔ Web Migration (100% Free)",
+      },
+      detail: {
+        id: "Memperbarui Settings → System → Backup & Impor Pengaturan memakai dialog Simpan/Buka File native Windows (wizzly-backup-YYYY-MM-DD.json, kompatibel dengan file backup lama) yang menyimpan seluruh pengaturan, ikon & folder Dock, tema, widget, catatan, sekaligus data Wizzly Workspace — ditambah auto-migrasi data Workspace saat berpindah dari Microsoft Store ke versi Web.",
+        en: "Upgraded Settings → System → Backup & Restore Settings to use native Windows Save/Open dialogs (wizzly-backup-YYYY-MM-DD.json, backwards-compatible with legacy backup files) that back up and restore all settings, pinned Dock apps & folders, themes, widgets, notes, and Wizzly Workspace data — plus automatic Workspace migration when moving from Microsoft Store to the Web build.",
+      },
+    },
+    {
+      title: {
+        id: "Tampilan Device ID + Tombol Salin & Bantuan Aktivasi via Browser (Wizzly Pro)",
+        en: "Device ID Copy Row & Activate via Browser Fallback (Wizzly Pro)",
+      },
+      detail: {
+        id: "Menampilkan ID Perangkat + tombol Salin di Settings → Wizzly Pro, serta kartu bantuan Aktivasi via Browser ↗ (wizzly.web.id/pro/activate) otomatis jika koneksi langsung aplikasi terblokir firewall, proxy, atau antivirus.",
+        en: "Displays your Device ID with a 1-click Copy button in Settings → Wizzly Pro, and automatically offers an Activate via Browser ↗ helper (wizzly.web.id/pro/activate) whenever direct app activation is blocked by a local firewall, proxy, or antivirus.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: {
+        id: "Reliabilitas Aktivasi & Sinkronisasi Lisensi Wizzly Pro",
+        en: "Wizzly Pro Licensing Reliability & Automatic Sync",
+      },
+      detail: {
+        id: "Hardening klien WinHTTP Rust (TLS 1.2/1.3 eksplisit, fallback no-proxy otomatis, timeout lebih lega, dan kode error diagnostik) disertai fallback jaringan WebView2 otomatis. Sinkronisasi status lisensi ringan di latar belakang (0% beban idle) saat aplikasi dibuka maupun saat kembali online setelah aktivasi offline tanpa mengganggu penggunaan offline.",
+        en: "Hardened the native Rust WinHTTP client (explicit TLS 1.2/1.3, automatic direct no-proxy fallback, extended ISP/DNS timeouts, and diagnostic error codes) with automatic WebView2 network fallback. Improved lightweight background license status synchronization (0% idle CPU) on launch and when returning online after offline activation without interrupting offline usage.",
+      },
+    },
+    {
+      title: {
+        id: "Notifikasi Pil Notch Aplikasi Administrator & Elevasi Run as Administrator",
+        en: "Elevated Admin App Notch Pill & Run as Administrator Support",
+      },
+      detail: {
+        id: "Pil peringatan amber khusus untuk jendela Administrator (UIPI) dengan panduan minimize/restore (Alt+Tab), serta dukungan Run as Administrator otomatis untuk aplikasi Win32 shell:AppsFolder.",
+        en: "Upgraded UIPI notifications for Administrator windows into a dedicated amber warning pill with minimize/restore (Alt+Tab) guidance, and expanded Run as Administrator to resolve Win32 shell:AppsFolder apps automatically.",
+      },
+    },
+    {
+      title: {
+        id: "Proporsi Pil Dynamic Island / Notch di Top Menu Bar Pro",
+        en: "Dynamic Island / Notch Proportions Inside Pro Top Menu Bar",
+      },
+      detail: {
+        id: "Menyelaraskan tinggi, padding, dan lebar dinamis (26px) pil Notch saat Top Menu Bar Pro aktif agar ikon media, jam/tanggal, dan badge aktif tampil rapi tanpa bertumpuk.",
+        en: "Aligned compact pill height, padding, and dynamic active width (26px) inside Top Menu Bar Pro so media icons, clock/date, and active badges never overlap or clip.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: {
+        id: "Status Lisensi Wizzly Pro & Notifikasi Setelah Refresh / Lepas Perangkat",
+        en: "Wizzly Pro Status & Toast Notification After Refresh / Device Reset",
+      },
+      detail: {
+        id: "Memperbaiki masalah pada PC yang sebelumnya pernah memakai trial 7 hari di mana klik Refresh setelah perangkat dilepas/di-reset memunculkan notifikasi trial berakhir dan membuat status Pro tertahan aktif.",
+        en: "Fixed an issue on PCs that previously used the 7-day trial where clicking Refresh after a device was unlinked/reset could display the trial-ended notification and leave Pro status stuck active.",
+      },
+    },
+    {
+      title: {
+        id: "Popup Kustomisasi Jam (Customize Clock) Auto-Close, Z-Order, & Tombol Settings",
+        en: "Customize Clock Popup Auto-Close, Z-Order, & Settings Button",
+      },
+      detail: {
+        id: "Menambahkan auto-tutup saat fokus pindah (aman saat geser/stretch jam di desktop atau buka Color Picker / Depth Image), auto-simpan saat blur, dan memperbaiki tombol Settings agar selalu membuka Settings → Widgets → Clock.",
+        en: "Added auto-dismiss on focus loss (while staying open during on-desktop clock dragging/stretching or Color Picker / Depth Image dialogs), auto-flushing changes on blur, and fixed the Settings button to always open Settings → Widgets → Clock.",
+      },
+    },
+    {
+      title: {
+        id: "Mode Lirik Notch Mati Sendiri Saat Ganti Lagu di YouTube / YouTube Music",
+        en: "Notch Lyrics Mode Turning Off Between YouTube / YouTube Music Tracks",
+      },
+      detail: {
+        id: "Menambahkan bridging transisi SMTC browser/PWA plus grace period 1,8 detik dan auto-restore 30 detik agar mode lirik tetap menyala mulus antar-lagu.",
+        en: "Added browser/PWA SMTC transition bridging plus a 1.8 s grace period and 30 s auto-restore so Lyrics mode stays active seamlessly across track changes.",
+      },
+    },
+    {
+      title: {
+        id: "Tombol Windows / Start Tidak Merespons & Kompatibilitas Aplikasi GPUI / DirectComposition (Arke, Zed)",
+        en: "Start / Windows Key Unresponsiveness & DirectComposition / GPUI App Compatibility (Arke, Zed)",
+      },
+      detail: {
+        id: "Mengecualikan jendela DirectComposition/GPUI dari mutasi layered Genie & PrintWindow, memperketat deteksi popup Dock, menambahkan fallback Start Menu UIPI, memperbaiki shared-renderer TrySuspend pada overlay tersembunyi, dan menambahkan watchdog --win-key-hook.",
+        en: "Excluded DirectComposition/GPUI windows (WS_EX_NOREDIRECTIONBITMAP, arke.exe, zed.exe) from layered Genie mutations and PrintWindow capture, tightened Dock popup detection to prevent click-through lockups, added UIPI fallback for the Start button, replaced shared-renderer TrySuspend on hidden overlays, and added a watchdog for --win-key-hook.",
+      },
+    },
+    {
+      title: {
+        id: "Notch & Top Menu Bar Menutupi Overlay Windows Snipping Tool (Win + Shift + S)",
+        en: "Notch & Top Menu Bar Covering Windows Snipping Tool (Win + Shift + S)",
+      },
+      detail: {
+        id: "Menambahkan deteksi overlay screen capture dengan Z-order yielding & click-through otomatis agar area tangkapan dan toolbar Snipping Tool tidak terhalang.",
+        en: "Added screen-capture overlay detection with automatic Z-order yielding and click-through so Snipping Tool toolbars and capture regions stay unobstructed.",
+      },
+    },
+    {
+      title: {
+        id: "Restore Jendela Minimized / Tray, Penyelamatan Jendela Off-Screen, & Duplikasi Ikon Electron",
+        en: "Minimized / Tray Window Restore, Off-Screen Window Rescue, & Duplicate Electron Icons",
+      },
+      detail: {
+        id: "Memperbaiki restore/fokus jendela Electron, Chromium, dan EcoQoS Windows 11 (termasuk penyelamatan jendela off-screen setelah cabut monitor kedua), perbaikan restore single-instance di Spotlight, normalisasi jalur auto-update Squirrel (Update.exe) agar tidak menduplikasi ikon Dock, serta deduplikasi indeks Spotlight & Launchpad.",
+        en: "Improved restore/focus reliability for Electron, Chromium, and Windows 11 EcoQoS windows (plus automatic off-screen rescue after unplugging a monitor), fixed Spotlight single-instance restore, normalized Squirrel auto-update paths (Update.exe / \\app-1.0.xxxx\\) to prevent duplicate Dock icons, and deduplicated Start Menu vs AppsFolder entries in Spotlight & Launchpad.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V100: ReleaseNotes = {
   version: "1.0.0",
@@ -1878,12 +2043,12 @@ export const RELEASE_NOTES_V012: ReleaseNotes = {
   notice: {
     tone: "warning",
     title: {
-      id: "Rilis v0.1.2 Ditarik — Segera Update ke v1.0.0",
-      en: "v0.1.2 Withdrawn — Please Update to v1.0.0",
+      id: "Rilis v0.1.2 Ditarik — Segera Update ke v1.0.1",
+      en: "v0.1.2 Withdrawn — Please Update to v1.0.1",
     },
     detail: {
-      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v1.0.0 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
-      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v1.0.0 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
+      id: "Fitur In-App Auto-Updater di v0.1.2 terdeteksi sebagai malware (false positive) oleh Microsoft Defender sehingga aplikasi berhenti berjalan. Gunakan v1.0.1 terbaru (auto-update telah dihapus sejak v0.1.3) dengan seluruh fitur v0.1.2 dan peningkatan terbaru.",
+      en: "The In-App Auto-Updater in v0.1.2 was falsely flagged as malware by Microsoft Defender, causing the app to stop running. Use the latest v1.0.1 (auto-update was removed in v0.1.3) with every v0.1.2 feature and the newest fixes.",
     },
   },
   summary: {
@@ -2194,6 +2359,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V101,
   RELEASE_NOTES_V100,
   RELEASE_NOTES_V018,
   RELEASE_NOTES_V017,

@@ -1019,8 +1019,8 @@ export function ProCheckoutPage() {
               </h2>
               <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
                 {isId
-                  ? "Buka Wizzly v1.0.0 → Settings → Wizzly Pro → klik Start 7-Day Free Trial. Tidak perlu kartu kredit, tidak perlu login, dan tidak ada penagihan otomatis — setelah 7 hari berakhir, Wizzly otomatis kembali ke mode Gratis."
-                  : "Open Wizzly v1.0.0 → Settings → Wizzly Pro → click Start 7-Day Free Trial. No credit card, no account, and zero auto-billing — after 7 days, Wizzly cleanly reverts to the Free Core with zero charges."}
+                  ? "Buka Wizzly v1.0.1 → Settings → Wizzly Pro → klik Start 7-Day Free Trial. Tidak perlu kartu kredit, tidak perlu login, dan tidak ada penagihan otomatis — setelah 7 hari berakhir, Wizzly otomatis kembali ke mode Gratis."
+                  : "Open Wizzly v1.0.1 → Settings → Wizzly Pro → click Start 7-Day Free Trial. No credit card, no account, and zero auto-billing — after 7 days, Wizzly cleanly reverts to the Free Core with zero charges."}
               </p>
             </div>
             <a

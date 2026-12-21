@@ -37,8 +37,8 @@ export function WizzlyProIntroSection({
       icon: CalendarClock,
       title: isId ? "Gratis 7 Hari Penuh" : "7-Day Full Pro Trial",
       desc: isId
-        ? "Coba seluruh fitur Pro langsung di aplikasi Wizzly v1.0.0 dengan 1 klik."
-        : "Unlock every Pro feature for 7 full days in 1 click inside Wizzly v1.0.0.",
+        ? "Coba seluruh fitur Pro langsung di aplikasi Wizzly v1.0.1 dengan 1 klik."
+        : "Unlock every Pro feature for 7 full days in 1 click inside Wizzly v1.0.1.",
     },
     {
       icon: CreditCard,
@@ -164,7 +164,7 @@ export function WizzlyProIntroSection({
                 className="wizzly-btn-primary inline-flex h-11 items-center gap-2 rounded-full px-6 text-sm font-semibold transition active:scale-[0.98]"
               >
                 <ArrowDownToLine className="h-4 w-4" />
-                {isId ? "Unduh v1.0.0 & Mulai Trial" : "Download v1.0.0 & Try Free"}
+                {isId ? "Unduh v1.0.1 & Mulai Trial" : "Download v1.0.1 & Try Free"}
               </a>
               <Link
                 href="/pro"
@@ -236,7 +236,7 @@ export function WizzlyProIntroSection({
                 {isId ? "Cara mulai trial:" : "How to start:"}
               </span>
               <span className="rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]">
-                1. {isId ? "Install v1.0.0" : "Install v1.0.0"}
+                1. {isId ? "Install v1.0.1" : "Install v1.0.1"}
               </span>
               <span className="opacity-35">→</span>
               <span className="rounded-lg bg-[var(--bg-subtle)] px-2.5 py-1 text-xs font-medium text-[var(--text-primary)]">

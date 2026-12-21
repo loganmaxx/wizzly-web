@@ -33,10 +33,10 @@ export const metadata: Metadata = {
     template: "%s | Wizzly",
   },
   description:
-    "Download Wizzly v1.0.0 (8.2 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch, Native Direct2D Corner Toast, Word-by-Word Synced Lyrics, Left/Bottom/Right Liquid Glass Dock with Genie Effect & Quiet Mode, 9 Native Direct2D Desktop Widgets, Wizzly Drop LAN transfer, 11 languages, Spotlight — plus Wizzly Pro with a 7-Day Free Trial (no credit card required, no charge when it ends).",
+    "Download Wizzly v1.0.1 (7.6 MB, recommended web installer) for Windows 10 & 11. Brings a Dynamic Island Notch, Native Direct2D Corner Toast, Word-by-Word Synced Lyrics, Left/Bottom/Right Liquid Glass Dock with Genie Effect & Show Desktop Edge Pill, 10 Native Direct2D Desktop Widgets (incl. Wizzly Workspace), Customizable iOS-Style Control Center, Wizzly Drop LAN transfer, 11 languages, Spotlight — plus Wizzly Pro with a 7-Day Free Trial (no credit card required, no charge when it ends).",
   keywords: [
     "Wizzly",
-    "Wizzly v1.0.0",
+    "Wizzly v1.0.1",
     "Wizzly Pro",
     "Wizzly Microsoft Store",
     "Wizzly download",
@@ -57,24 +57,24 @@ export const metadata: Metadata = {
     alternateLocale: ["id_ID"],
     url: WIZZLY_META.siteUrl,
     siteName: "Wizzly",
-    title: "Wizzly v1.0.0 — Notch, Liquid Dock, 9 Native Widgets & Wizzly Pro for Windows",
+    title: "Wizzly v1.0.1 — Notch, Liquid Dock, 10 Native Widgets & Wizzly Pro for Windows",
     description:
-      "Transform your Windows 10/11 desktop with Dynamic Island Notch, Direct2D Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 9 Native Direct2D Widgets, Wizzly Drop & Wizzly Pro 7-Day Free Trial — no credit card required, zero charge when it ends (8.2 MB).",
+      "Transform your Windows 10/11 desktop with Dynamic Island Notch, Direct2D Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 10 Native Direct2D Widgets incl. Wizzly Workspace, Customizable Control Center, Wizzly Drop & Wizzly Pro 7-Day Free Trial — no credit card required, zero charge when it ends (7.6 MB).",
     images: [
       {
         url: "/images/og-cover.png",
         width: 1200,
         height: 630,
         type: "image/png",
-        alt: "Wizzly v1.0.0 — Notch, Liquid Dock, Desktop Widgets & Wizzly Pro for Windows",
+        alt: "Wizzly v1.0.1 — Notch, Liquid Dock, Desktop Widgets & Wizzly Pro for Windows",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Wizzly v1.0.0 — Notch, Liquid Dock, 9 Native Widgets & Wizzly Pro for Windows",
+    title: "Wizzly v1.0.1 — Notch, Liquid Dock, 10 Native Widgets & Wizzly Pro for Windows",
     description:
-      "Dynamic Island Notch, Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 9 Direct2D Widgets, Wizzly Drop & Wizzly Pro 7-Day Free Trial (no card, no charge when expired) for Windows 10/11 (8.2 MB).",
+      "Dynamic Island Notch, Corner Toast, Word-by-Word Lyrics, Liquid Glass Dock, 10 Direct2D Widgets incl. Wizzly Workspace, Customizable Control Center, Wizzly Drop & Wizzly Pro 7-Day Free Trial (no card, no charge when expired) for Windows 10/11 (7.6 MB).",
     images: ["/images/og-cover.png"],
   },
   robots: {
