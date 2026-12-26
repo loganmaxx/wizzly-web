@@ -35,6 +35,7 @@ import {
   type WizzlySupporterRow,
 } from "@/lib/supabase";
 import { WizzlyIcon, WizzlyLogo } from "@/components/WizzlyBrand";
+import { ADMIN_COPY, type AdminLang, type AdminTab } from "@/components/admin/adminI18n";
 import { BugReportManager } from "@/components/admin/BugReportManager";
 import { MilestoneEditor } from "@/components/admin/MilestoneEditor";
 import { ProLicenseManager } from "@/components/admin/ProLicenseManager";
@@ -44,63 +45,45 @@ import { RoadmapManager } from "@/components/admin/RoadmapManager";
 import { RevenueManager } from "@/components/admin/RevenueManager";
 import { SupporterManager } from "@/components/admin/SupporterManager";
 
-type AdminTab =
-  | "revenue"
-  | "pro-pricing"
-  | "pro-licenses"
-  | "bugs"
-  | "survey"
-  | "roadmap"
-  | "milestone"
-  | "supporters";
-
 const ADMIN_TAB_STORAGE_KEY = "wizzly_admin_active_tab_v3";
+const ADMIN_LANG_STORAGE_KEY = "wizzly_admin_lang_v1";
 
-const TAB_META: Record<
-  AdminTab,
-  { group: string; title: string; desc: string }
-> = {
-  revenue: {
-    group: "Bisnis & Pro",
-    title: "Penghasilan & Order",
-    desc: "Pantau total penghasilan kotor Midtrans (IDR) & Ko-fi (USD), jumlah order, tren harian, metode pembayaran, dan export CSV.",
-  },
-  "pro-pricing": {
-    group: "Bisnis & Pro",
-    title: "Harga, Promo & Ko-fi",
-    desc: "Kelola harga Midtrans (IDR), link & diskon Ko-fi (USD), jadwal promo otomatis, serta reset statistik.",
-  },
-  "pro-licenses": {
-    group: "Bisnis & Pro",
-    title: "Lisensi & Key Pro",
-    desc: "Buat license key manual, cek aktivasi perangkat, dan kelola status lisensi Wizzly Pro.",
-  },
-  bugs: {
-    group: "Produk & Feedback",
-    title: "Bug Reports",
-    desc: "Tinjau laporan bug dari pengguna, tandai progres perbaikan, dan balas status fix.",
-  },
-  survey: {
-    group: "Produk & Feedback",
-    title: "Pro Survey",
-    desc: "Lihat hasil survei fitur dan preferensi harga dari pengguna Wizzly.",
-  },
-  roadmap: {
-    group: "Produk & Feedback",
-    title: "Roadmap",
-    desc: "Atur daftar rencana pengembangan publik dan tandai milestone yang sudah dirilis.",
-  },
-  milestone: {
-    group: "Komunitas",
-    title: "Milestone Dukungan",
-    desc: "Perbarui progress target dukungan komunitas yang tampil di halaman utama.",
-  },
-  supporters: {
-    group: "Komunitas",
-    title: "Supporter Wall",
-    desc: "Kelola daftar pendukung Wizzly yang dipublikasikan di website.",
-  },
-};
+function LanguageToggle({
+  lang,
+  onChange,
+  label,
+}: {
+  lang: AdminLang;
+  onChange: (next: AdminLang) => void;
+  label: string;
+}) {
+  return (
+    <div
+      role="group"
+      aria-label={label}
+      className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-[#0E172E] p-1"
+    >
+      {(["en", "id"] as const).map((code) => {
+        const active = lang === code;
+        return (
+          <button
+            key={code}
+            type="button"
+            aria-pressed={active}
+            onClick={() => onChange(code)}
+            className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide transition ${
+              active
+                ? "bg-[#2F7BFF] text-white shadow-sm"
+                : "text-[#9FB0CC] hover:text-white"
+            }`}
+          >
+            {code}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 export function AdminDashboard() {
   const [authReady, setAuthReady] = useState(false);
@@ -113,6 +96,7 @@ export function AdminDashboard() {
   const [authError, setAuthError] = useState<string | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
 
+  const [adminLang, setAdminLang] = useState<AdminLang>("en");
   const [activeTab, setActiveTab] = useState<AdminTab>("revenue");
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
@@ -124,16 +108,31 @@ export function AdminDashboard() {
   const [surveyResponses, setSurveyResponses] = useState<WizzlyProSurveyRow[]>([]);
   const [surveyTableReady, setSurveyTableReady] = useState(true);
 
+  const copy = ADMIN_COPY[adminLang];
+
   useEffect(() => {
     try {
-      const saved = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
-      if (saved && saved in TAB_META) {
-        setActiveTab(saved);
+      const savedTab = sessionStorage.getItem(ADMIN_TAB_STORAGE_KEY) as AdminTab | null;
+      if (savedTab && savedTab in ADMIN_COPY.en.tabs) {
+        setActiveTab(savedTab);
+      }
+      const savedLang = localStorage.getItem(ADMIN_LANG_STORAGE_KEY);
+      if (savedLang === "en" || savedLang === "id") {
+        setAdminLang(savedLang);
       }
     } catch {
-      // ignore
+      // ignore storage errors
     }
   }, []);
+
+  const changeLang = (next: AdminLang) => {
+    setAdminLang(next);
+    try {
+      localStorage.setItem(ADMIN_LANG_STORAGE_KEY, next);
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const selectTab = (tab: AdminTab) => {
     setActiveTab(tab);
@@ -141,7 +140,7 @@ export function AdminDashboard() {
     try {
       sessionStorage.setItem(ADMIN_TAB_STORAGE_KEY, tab);
     } catch {
-      // ignore
+      // ignore storage errors
     }
   };
 
@@ -271,9 +270,7 @@ export function AdminDashboard() {
       });
       if (error) throw error;
     } catch (err) {
-      setAuthError(
-        err instanceof Error ? err.message : "Email atau password tidak sesuai."
-      );
+      setAuthError(err instanceof Error ? err.message : copy.login.errorFallback);
     } finally {
       setSigningIn(false);
     }
@@ -295,49 +292,56 @@ export function AdminDashboard() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080F24] text-[#AAB9D4]">
-        <Loader2 className="h-5 w-5 animate-spin text-[#31C8FF]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] text-[#9FB0CC]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#38BDF8]" />
       </div>
     );
   }
 
   if (!user) {
     return (
-      <div className="relative flex min-h-screen items-center justify-center bg-[#080F24] px-4 py-12 text-[#F5F8FF]">
-        <div className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px]" />
-        <div className="bg-architectural-grid pointer-events-none fixed inset-0 -z-10 opacity-70" />
-        <div className="surface-card w-full max-w-md rounded-[28px] p-7 sm:p-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#AAB9D4] transition hover:text-[#F5F8FF]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            Kembali ke Wizzly
-          </Link>
+      <div className="relative flex min-h-screen items-start justify-center bg-[#070D1D] px-4 pb-12 pt-10 text-[#F1F5FD] sm:items-center sm:py-12">
+        <div className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]" />
+        <div
+          className="bg-architectural-grid pointer-events-none fixed inset-0 -z-10 opacity-60"
+          aria-hidden="true"
+        />
 
-          <div className="mt-6 flex items-center gap-3">
-            <WizzlyIcon sizeClass="h-10 w-10" />
+        <div className="surface-card w-full max-w-md rounded-3xl p-7 sm:p-9">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#9FB0CC] transition hover:text-white"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              {copy.backToSite}
+            </Link>
+            <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
+          </div>
+
+          <div className="mt-7 flex items-center gap-3.5">
+            <WizzlyIcon sizeClass="h-11 w-11 shrink-0" />
             <div>
-              <p className="font-mono text-[10px] uppercase tracking-wider text-[#31C8FF]">
-                Wizzly Admin Studio
+              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8]">
+                {copy.login.eyebrow}
               </p>
-              <h1 className="text-xl font-semibold tracking-tight text-[#F5F8FF]">
-                Masuk Dashboard
+              <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-white">
+                {copy.login.title}
               </h1>
             </div>
           </div>
 
-          <p className="mt-3 text-xs leading-relaxed text-[#AAB9D4]">
-            Kelola harga &amp; promo Wizzly Pro (Midtrans &amp; Ko-fi), lisensi, laporan bug, dan komunitas dalam satu workspace.
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[#9FB0CC]">
+            {copy.login.desc}
           </p>
 
           <form onSubmit={handleLogin} className="mt-6 space-y-4">
             <div>
               <label
                 htmlFor="admin-email"
-                className="mb-1.5 block text-xs font-medium text-[#F5F8FF]"
+                className="mb-1.5 block text-[13px] font-medium text-[#E2E8F5]"
               >
-                Email Admin
+                {copy.login.emailLabel}
               </label>
               <input
                 id="admin-email"
@@ -347,16 +351,16 @@ export function AdminDashboard() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="admin@wizzly.web.id"
-                className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3.5 py-2.5 text-sm text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#070D1D] px-3.5 text-sm text-white placeholder:text-[#64748B] transition focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="admin-password"
-                className="mb-1.5 block text-xs font-medium text-[#F5F8FF]"
+                className="mb-1.5 block text-[13px] font-medium text-[#E2E8F5]"
               >
-                Password
+                {copy.login.passwordLabel}
               </label>
               <input
                 id="admin-password"
@@ -366,12 +370,12 @@ export function AdminDashboard() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3.5 py-2.5 text-sm text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none"
+                className="h-11 w-full rounded-xl border border-white/10 bg-[#070D1D] px-3.5 text-sm text-white placeholder:text-[#64748B] transition focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/20"
               />
             </div>
 
             {authError && (
-              <div className="rounded-xl border border-[#FF647C]/35 bg-[#FF647C]/12 px-3.5 py-2.5 text-xs text-[#FF647C]">
+              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-[13px] text-rose-300">
                 {authError}
               </div>
             )}
@@ -379,17 +383,17 @@ export function AdminDashboard() {
             <button
               type="submit"
               disabled={signingIn}
-              className="wizzly-btn-primary flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-xs font-bold transition disabled:opacity-60"
+              className="wizzly-btn-primary flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.99] disabled:opacity-60"
             >
               {signingIn ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
-                  Memverifikasi...
+                  {copy.login.submitting}
                 </>
               ) : (
                 <>
                   <Lock className="h-4 w-4" />
-                  Masuk ke Admin Studio
+                  {copy.login.submit}
                 </>
               )}
             </button>
@@ -401,8 +405,8 @@ export function AdminDashboard() {
 
   if (isAdmin === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080F24] text-[#AAB9D4]">
-        <Loader2 className="h-5 w-5 animate-spin text-[#31C8FF]" />
+      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] text-[#9FB0CC]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#38BDF8]" />
       </div>
     );
   }
@@ -416,59 +420,59 @@ export function AdminDashboard() {
     };
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080F24] px-4 py-12 text-[#F5F8FF]">
-        <div className="surface-card w-full max-w-lg rounded-3xl p-7">
-          <div className="flex items-center gap-3 text-[#FFBD59]">
-            <AlertTriangle className="h-5 w-5 shrink-0" />
-            <h1 className="text-lg font-semibold text-[#F5F8FF]">
-              Akun Belum Terdaftar Sebagai Admin Wizzly
-            </h1>
+      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] px-4 py-12 text-[#F1F5FD]">
+        <div className="surface-card w-full max-w-lg rounded-3xl p-7 sm:p-8">
+          <div className="mb-4 flex justify-end">
+            <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
           </div>
-          <p className="mt-3 text-xs leading-relaxed text-[#AAB9D4]">
-            Login berhasil sebagai <span className="font-mono text-[#F5F8FF]">{user.email}</span>, tetapi
-            akun ini belum ada di tabel <span className="font-mono text-[#31C8FF]">public.wizzly_admins</span>.
-            Jalankan SQL berikut sekali di Supabase SQL Editor untuk mengaktifkannya:
+          <div className="flex items-start gap-3 text-amber-400">
+            <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
+            <h1 className="font-display text-xl font-bold text-white">{copy.notAdmin.title}</h1>
+          </div>
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[#9FB0CC]">
+            {copy.notAdmin.descPrefix}{" "}
+            <span className="font-mono text-white">{user.email}</span>, {copy.notAdmin.descMid}{" "}
+            <span className="font-mono text-[#38BDF8]">public.wizzly_admins</span>.{" "}
+            {copy.notAdmin.descSuffix}
           </p>
 
-          <div className="mt-4 rounded-2xl border border-[#263957] bg-[#080F24] p-4">
-            <pre className="overflow-x-auto font-mono text-[11px] text-[#31C8FF]">
-              {grantSql}
-            </pre>
+          <div className="mt-4 rounded-2xl border border-white/10 bg-[#070D1D] p-4">
+            <pre className="overflow-x-auto font-mono text-[12px] text-[#38BDF8]">{grantSql}</pre>
             <button
               type="button"
               onClick={handleCopySql}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-[#263957] bg-[#1B2B49] px-3 py-1.5 text-[11px] font-medium text-[#F5F8FF] hover:border-[#31C8FF]/50"
+              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#172442] px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#38BDF8]/50"
             >
               {copiedSql ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-[#38D996]" />
-                  SQL Disalin
+                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  {copy.notAdmin.copiedSql}
                 </>
               ) : (
                 <>
                   <Copy className="h-3.5 w-3.5" />
-                  Salin SQL
+                  {copy.notAdmin.copySql}
                 </>
               )}
             </button>
           </div>
 
-          <div className="mt-5 flex items-center justify-between">
+          <div className="mt-6 flex items-center justify-between gap-3">
             <button
               type="button"
               onClick={refreshData}
-              className="wizzly-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold"
+              className="wizzly-btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
             >
               <RefreshCw className="h-3.5 w-3.5" />
-              Cek Lagi
+              {copy.notAdmin.checkAgain}
             </button>
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] px-4 py-2 text-xs text-[#AAB9D4] hover:text-[#F5F8FF]"
+              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/10 px-4 text-xs font-medium text-[#9FB0CC] transition hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
-              Keluar
+              {copy.signOut}
             </button>
           </div>
         </div>
@@ -483,61 +487,65 @@ export function AdminDashboard() {
   const openBugsCount = bugReports.filter(
     (b) => b.status === "open" || b.status === "in_progress"
   ).length;
+  const milestonePct =
+    targetVal > 0 ? Math.min(100, Math.round((raisedVal / targetVal) * 100)) : 0;
 
   const navGroups: Array<{
+    key: "business" | "product" | "community";
     label: string;
     items: Array<{
       id: AdminTab;
       label: string;
-      shortLabel?: string;
       icon: React.ComponentType<{ className?: string }>;
       badge?: string;
       badgeTone?: "default" | "accent" | "warn" | "ok";
     }>;
   }> = [
     {
-      label: "Bisnis & Pro",
+      key: "business",
+      label: copy.groups.business,
       items: [
         {
           id: "revenue",
-          label: "Penghasilan",
+          label: copy.tabs.revenue.label,
           icon: TrendingUp,
-          badge: "LIVE",
+          badge: copy.liveBadge,
           badgeTone: "ok",
         },
         {
           id: "pro-pricing",
-          label: "Harga & Promo",
+          label: copy.tabs["pro-pricing"].label,
           icon: Tag,
-          badge: "PRO",
+          badge: copy.proBadge,
           badgeTone: "accent",
         },
         {
           id: "pro-licenses",
-          label: "Lisensi Key",
+          label: copy.tabs["pro-licenses"].label,
           icon: KeyRound,
         },
       ],
     },
     {
-      label: "Produk & Feedback",
+      key: "product",
+      label: copy.groups.product,
       items: [
         {
           id: "bugs",
-          label: "Bug Reports",
+          label: copy.tabs.bugs.label,
           icon: Bug,
-          badge: openBugsCount > 0 ? `${openBugsCount} open` : String(bugReports.length),
+          badge: openBugsCount > 0 ? copy.openCount(openBugsCount) : String(bugReports.length),
           badgeTone: openBugsCount > 0 ? "warn" : "default",
         },
         {
           id: "survey",
-          label: "Pro Survey",
+          label: copy.tabs.survey.label,
           icon: BarChart3,
           badge: String(surveyResponses.length),
         },
         {
           id: "roadmap",
-          label: "Roadmap",
+          label: copy.tabs.roadmap.label,
           icon: ListChecks,
           badge: `${roadmapDoneCount}/${roadmapItems.length}`,
           badgeTone: "ok",
@@ -545,17 +553,18 @@ export function AdminDashboard() {
       ],
     },
     {
-      label: "Komunitas",
+      key: "community",
+      label: copy.groups.community,
       items: [
         {
           id: "milestone",
-          label: "Milestone",
+          label: copy.tabs.milestone.label,
           icon: ShieldCheck,
           badge: `$${formatUsdAmount(raisedVal)}`,
         },
         {
           id: "supporters",
-          label: "Supporter Wall",
+          label: copy.tabs.supporters.label,
           icon: MessageSquareHeart,
           badge: String(publishedCount),
         },
@@ -563,33 +572,69 @@ export function AdminDashboard() {
     },
   ];
 
-  const activeMeta = TAB_META[activeTab];
+  const activeMeta = copy.tabs[activeTab];
+  const activeGroupLabel = copy.groups[activeMeta.groupKey];
+
+  const kpiCards = [
+    {
+      id: "bugs" as AdminTab,
+      label: copy.kpi.openBugs,
+      value: String(openBugsCount),
+      sub: copy.kpi.openBugsSub(bugReports.length),
+      tone: openBugsCount > 0 ? "text-amber-300" : "text-white",
+      dot: openBugsCount > 0 ? "bg-amber-400" : "bg-emerald-400",
+    },
+    {
+      id: "survey" as AdminTab,
+      label: copy.kpi.surveys,
+      value: String(surveyResponses.length),
+      sub: copy.kpi.surveysSub,
+      tone: "text-white",
+      dot: "bg-[#38BDF8]",
+    },
+    {
+      id: "roadmap" as AdminTab,
+      label: copy.kpi.roadmap,
+      value: `${roadmapItems.length > 0 ? Math.round((roadmapDoneCount / roadmapItems.length) * 100) : 0}%`,
+      sub: copy.kpi.roadmapSub(roadmapDoneCount, roadmapItems.length),
+      tone: "text-white",
+      dot: "bg-emerald-400",
+    },
+    {
+      id: "milestone" as AdminTab,
+      label: copy.kpi.milestone,
+      value: `$${formatUsdAmount(raisedVal)}`,
+      sub: `${copy.kpi.milestoneSub(formatUsdAmount(targetVal))} (${milestonePct}%)`,
+      tone: "text-white",
+      dot: "bg-[#2F7BFF]",
+    },
+  ];
 
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col">
-      {/* Brand */}
-      <div className="flex items-center justify-between gap-2 border-b border-[#1E2E4D] px-5 py-4">
+      {/* Brand Header */}
+      <div className="flex h-16 items-center justify-between gap-2 border-b border-white/[0.08] px-5">
         <Link href="/" className="flex items-center gap-2.5">
           <WizzlyLogo forceDark heightClass="h-6" />
-          <span className="rounded-md border border-[#31C8FF]/30 bg-[#2878FF]/15 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-wider text-[#31C8FF]">
-            Studio
+          <span className="rounded-md bg-[#2F7BFF]/20 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#60A5FA]">
+            {copy.brandBadge}
           </span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
-          className="rounded-lg p-1.5 text-[#8496B7] hover:bg-[#162442] hover:text-white lg:hidden"
-          aria-label="Tutup navigasi"
+          className="rounded-lg p-1.5 text-[#9FB0CC] hover:bg-white/10 hover:text-white lg:hidden"
+          aria-label={copy.closeNav}
         >
           <X className="h-4 w-4" />
         </button>
       </div>
 
-      {/* Grouped Navigation */}
-      <nav className="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+      {/* Navigation */}
+      <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {navGroups.map((group) => (
-          <div key={group.label}>
-            <p className="px-2.5 pb-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#6E82A6]">
+          <div key={group.key}>
+            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -598,38 +643,34 @@ export function AdminDashboard() {
                 const isActive = activeTab === item.id;
                 const badgeClass =
                   item.badgeTone === "warn"
-                    ? "bg-amber-400/15 text-amber-300 border-amber-400/30"
+                    ? "bg-amber-400/15 text-amber-300"
                     : item.badgeTone === "ok"
-                      ? "bg-[#38D996]/15 text-[#38D996] border-[#38D996]/30"
+                      ? "bg-emerald-400/15 text-emerald-300"
                       : item.badgeTone === "accent"
-                        ? "bg-[#31C8FF]/15 text-[#31C8FF] border-[#31C8FF]/30"
-                        : "bg-[#162442] text-[#9BB0D3] border-[#263957]";
+                        ? "bg-[#38BDF8]/15 text-[#38BDF8]"
+                        : "bg-white/[0.06] text-[#9FB0CC]";
 
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => selectTab(item.id)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-xs font-medium transition ${
+                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium transition ${
                       isActive
-                        ? "bg-[#2878FF] text-white shadow-[0_8px_22px_-8px_rgba(40,120,255,0.75)]"
-                        : "text-[#B2C2DE] hover:bg-[#13213E] hover:text-white"
+                        ? "bg-[#2F7BFF] text-white shadow-[0_8px_24px_-10px_rgba(47,123,255,0.8)]"
+                        : "text-[#B5C4DC] hover:bg-white/[0.06] hover:text-white"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${
-                          isActive ? "text-white" : "text-[#7B92BA]"
-                        }`}
+                        className={`h-4 w-4 shrink-0 ${isActive ? "text-white" : "text-[#7B92BA]"}`}
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge && (
                       <span
-                        className={`shrink-0 rounded-full border px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                          isActive
-                            ? "border-white/25 bg-white/15 text-white"
-                            : badgeClass
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
+                          isActive ? "bg-white/20 text-white" : badgeClass
                         }`}
                       >
                         {item.badge}
@@ -643,41 +684,38 @@ export function AdminDashboard() {
         ))}
       </nav>
 
-      {/* Quick External Links & Account */}
-      <div className="border-t border-[#1E2E4D] p-3 space-y-2">
-        <div className="grid grid-cols-2 gap-1.5">
+      {/* Footer Links & User */}
+      <div className="space-y-2.5 border-t border-white/[0.08] p-3.5">
+        <div className="grid grid-cols-2 gap-2">
           <Link
             href="/pro"
             target="_blank"
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-2.5 py-2 text-[11px] font-semibold text-[#31C8FF] transition hover:border-[#31C8FF]/50 hover:bg-[#162547]"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-2.5 text-[12px] font-semibold text-[#38BDF8] transition hover:border-[#38BDF8]/40 hover:bg-[#172442]"
           >
-            <Sparkles className="h-3 w-3" />
-            Buka /pro
+            <Sparkles className="h-3.5 w-3.5" />
+            {copy.openPro}
           </Link>
           <Link
             href="/"
             target="_blank"
-            className="inline-flex items-center justify-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-2.5 py-2 text-[11px] font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/40 hover:text-white"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-2.5 text-[12px] font-medium text-[#CBD5E1] transition hover:border-white/25 hover:text-white"
           >
-            Lihat Web
-            <ExternalLink className="h-3 w-3" />
+            {copy.viewSite}
+            <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-[#1E2E4D] bg-[#091229] px-3 py-2">
+        <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#070D1D] px-3 py-2.5">
           <div className="min-w-0">
-            <div className="text-[10px] uppercase tracking-wider text-[#6E82A6]">
-              Admin
-            </div>
-            <div className="truncate font-mono text-[11px] text-[#D7E3F8]">
-              {user.email}
-            </div>
+            <div className="text-[10.5px] font-medium text-[#64748B]">{copy.accountRole}</div>
+            <div className="truncate font-mono text-[11.5px] text-[#E2E8F0]">{user.email}</div>
           </div>
           <button
             type="button"
             onClick={handleSignOut}
-            title="Keluar"
-            className="shrink-0 rounded-lg border border-[#263957] bg-[#111D38] p-2 text-[#AAB9D4] transition hover:border-[#FF647C]/50 hover:text-[#FF647C]"
+            title={copy.signOut}
+            aria-label={copy.signOut}
+            className="shrink-0 rounded-lg border border-white/10 bg-[#0E172E] p-2 text-[#9FB0CC] transition hover:border-rose-500/40 hover:text-rose-400"
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
@@ -688,75 +726,151 @@ export function AdminDashboard() {
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[#070D1D] text-[#F1F5FD] lg:flex">
-      {/* Desktop Persistent Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-white/[0.08] lg:bg-[#0B1328]">
+      {/* Desktop Sidebar */}
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-white/[0.08] lg:bg-[#0A1122]">
         {renderSidebarContent()}
       </aside>
 
-      {/* Mobile Drawer Overlay */}
+      {/* Mobile Drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 h-full w-72 max-w-[84vw] border-r border-white/[0.08] bg-[#0B1328] shadow-2xl">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-white/[0.08] bg-[#0A1122] shadow-2xl">
             {renderSidebarContent()}
           </aside>
         </div>
       )}
 
-      {/* Main Content Shell */}
+      {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
-        {/* Sticky Clean Top Header */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070D1D]/88 backdrop-blur-xl">
-          <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3.5 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-3">
+        {/* Clean Sticky Topbar */}
+        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070D1D]/90 backdrop-blur-xl">
+          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 px-4 sm:h-16 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0E172E] text-[#D6E2F5] transition hover:border-[#38BDF8]/40 hover:text-white lg:hidden"
-                aria-label="Buka menu admin"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0E172E] text-[#E2E8F0] transition hover:border-[#38BDF8]/40 lg:hidden"
+                aria-label={copy.openMenu}
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-4.5 w-4.5" />
               </button>
               <div className="min-w-0">
-                <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8]">
-                  {activeMeta.group}
+                <p className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8] sm:block">
+                  {activeGroupLabel}
                 </p>
-                <h1 className="font-display truncate text-base font-bold tracking-[-0.02em] text-white sm:text-xl">
+                <h1 className="font-display truncate text-base font-bold tracking-[-0.025em] text-white sm:text-xl">
                   {activeMeta.title}
                 </h1>
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-2">
+              <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
               <button
                 type="button"
                 onClick={refreshData}
                 disabled={loadingData}
-                title="Refresh data"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-3 text-xs font-medium text-[#D6E2F5] transition hover:border-[#38BDF8]/40 hover:text-white disabled:opacity-60"
+                title={copy.refresh}
+                aria-label={copy.refresh}
+                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] text-[13px] font-medium text-[#E2E8F0] transition hover:border-[#38BDF8]/40 hover:text-white disabled:opacity-60 sm:w-auto sm:px-3"
               >
                 <RefreshCw
                   className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#38BDF8]" : ""}`}
                 />
-                <span className="hidden sm:inline">Refresh</span>
+                <span className="hidden sm:inline">{copy.refresh}</span>
               </button>
-              <Link
-                href="/pro"
-                target="_blank"
-                className="hidden h-9 items-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-3 text-xs font-medium text-white transition hover:border-[#38BDF8]/40 sm:inline-flex"
-              >
-                <span>Buka /pro</span>
-                <ExternalLink className="h-3.5 w-3.5 text-[#38BDF8]" />
-              </Link>
             </div>
           </div>
+        </header>
 
-          {/* Mobile Quick Horizontal Tab Bar */}
-          <div className="no-scrollbar flex gap-1.5 overflow-x-auto border-t border-white/[0.06] px-4 py-2.5 lg:hidden">
-            {navGroups.flatMap((g) => g.items).map((item) => {
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-8">
+          <p className="max-w-3xl text-[13.5px] leading-relaxed text-[#9FB0CC] sm:text-[14px]">
+            {activeMeta.desc}
+          </p>
+
+          {/* At-a-glance KPI strip (hidden on Revenue tab so it focuses purely on revenue metrics) */}
+          {activeTab !== "revenue" && (
+            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4">
+              {kpiCards.map((card) => (
+                <button
+                  key={card.id}
+                  type="button"
+                  onClick={() => selectTab(card.id)}
+                  className="surface-card group flex flex-col items-start rounded-2xl p-3.5 text-left transition active:scale-[0.98] hover:border-[#38BDF8]/35 sm:p-4"
+                >
+                  <span className="flex items-center gap-2 text-[11.5px] font-medium text-[#9FB0CC] sm:text-[12px]">
+                    <span className={`h-2 w-2 shrink-0 rounded-full ${card.dot}`} aria-hidden="true" />
+                    <span className="truncate">{card.label}</span>
+                  </span>
+                  <span
+                    className={`mt-1.5 font-display text-xl font-bold tracking-[-0.03em] tabular-nums sm:mt-2 sm:text-2xl ${card.tone}`}
+                  >
+                    {card.value}
+                  </span>
+                  <span className="mt-0.5 truncate text-[11.5px] text-[#7688A8] sm:mt-1 sm:text-[12px]">
+                    {card.sub}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {/* Active Manager Content */}
+          <div className="mt-6">
+            {activeTab === "revenue" && <RevenueManager />}
+            {activeTab === "pro-pricing" && <ProPricingManager />}
+            {activeTab === "pro-licenses" && <ProLicenseManager />}
+            {activeTab === "bugs" && (
+              <BugReportManager
+                reports={bugReports}
+                tableReady={bugTableReady}
+                onRefresh={refreshData}
+              />
+            )}
+            {activeTab === "survey" && (
+              <ProSurveyManager
+                responses={surveyResponses}
+                tableReady={surveyTableReady}
+                onRefresh={refreshData}
+              />
+            )}
+            {activeTab === "roadmap" && (
+              <RoadmapManager items={roadmapItems} onRefresh={refreshData} />
+            )}
+            {activeTab === "milestone" && (
+              <MilestoneEditor
+                settings={settings}
+                onUpdated={(next) => setSettings(next)}
+              />
+            )}
+            {activeTab === "supporters" && (
+              <SupporterManager supporters={supporters} onRefresh={refreshData} />
+            )}
+          </div>
+        </main>
+
+        {/* Mobile Bottom Navigation Bar */}
+        <nav
+          aria-label="Mobile admin navigation"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0A1122]/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+        >
+          <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
+            {(
+              [
+                { id: "revenue", label: copy.tabs.revenue.label, icon: TrendingUp },
+                { id: "pro-pricing", label: copy.tabs["pro-pricing"].label, icon: Tag },
+                {
+                  id: "bugs",
+                  label: copy.tabs.bugs.label,
+                  icon: Bug,
+                  badge: openBugsCount > 0 ? openBugsCount : undefined,
+                },
+              ] as const
+            ).map((item) => {
               const Icon = item.icon;
               const isActive = activeTab === item.id;
               return (
@@ -764,55 +878,32 @@ export function AdminDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => selectTab(item.id)}
-                  className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold transition ${
                     isActive
-                      ? "bg-[#2F7BFF] text-white shadow-sm"
-                      : "bg-[#0E172E] text-[#9FB0CC] hover:text-white"
+                      ? "bg-[#2F7BFF]/18 text-[#60A5FA]"
+                      : "text-[#9FB0CC] active:bg-white/[0.06]"
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{item.shortLabel ?? item.label}</span>
+                  <Icon className="h-4.5 w-4.5" />
+                  <span className="max-w-full truncate">{item.label}</span>
+                  {"badge" in item && item.badge !== undefined && (
+                    <span className="absolute right-3 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 font-mono text-[9.5px] font-bold text-[#070D1D]">
+                      {item.badge}
+                    </span>
+                  )}
                 </button>
               );
             })}
+            <button
+              type="button"
+              onClick={() => setMobileNavOpen(true)}
+              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold text-[#9FB0CC] transition active:bg-white/[0.06]"
+            >
+              <Menu className="h-4.5 w-4.5" />
+              <span>{copy.more}</span>
+            </button>
           </div>
-        </header>
-
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-5 sm:px-6 lg:px-8 lg:py-7">
-          <p className="mb-5 max-w-3xl text-[13.5px] leading-relaxed text-[#9FB0CC]">
-            {activeMeta.desc}
-          </p>
-
-          {activeTab === "revenue" && <RevenueManager />}
-          {activeTab === "pro-pricing" && <ProPricingManager />}
-          {activeTab === "pro-licenses" && <ProLicenseManager />}
-          {activeTab === "bugs" && (
-            <BugReportManager
-              reports={bugReports}
-              tableReady={bugTableReady}
-              onRefresh={refreshData}
-            />
-          )}
-          {activeTab === "survey" && (
-            <ProSurveyManager
-              responses={surveyResponses}
-              tableReady={surveyTableReady}
-              onRefresh={refreshData}
-            />
-          )}
-          {activeTab === "milestone" && (
-            <MilestoneEditor
-              settings={settings}
-              onUpdated={(next) => setSettings(next)}
-            />
-          )}
-          {activeTab === "supporters" && (
-            <SupporterManager supporters={supporters} onRefresh={refreshData} />
-          )}
-          {activeTab === "roadmap" && (
-            <RoadmapManager items={roadmapItems} onRefresh={refreshData} />
-          )}
-        </main>
+        </nav>
       </div>
     </div>
   );

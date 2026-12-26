@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contoh beranda Wizzly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#050d2b);--ink:light-dark(#080b33,#f2f5ff);--soft:light-dark(#4a5078,#b3bce6);
+ --tint:light-dark(#e4edff,#0c2055);--line:light-dark(#c9d6f7,#26307a);
+ --blue:#0d4dff;--deep:#071f78;--night:#040f36;--sky:#4fc3ff;--link:light-dark(#0d4dff,#7fd3ff)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.6 "Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul,dl,dd{margin:0}ul{padding:0;list-style:none}img{max-width:100%}
+h2{font-size:clamp(32px,4.4vw,52px);line-height:1.08;font-weight:800;letter-spacing:-.035em;text-wrap:balance}
+h3{font-size:21px;line-height:1.3;font-weight:700;letter-spacing:-.01em}
+a{color:inherit}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.band{padding:clamp(72px,9vw,132px) max(5vw,20px)}
+.in{max-width:1200px;margin-inline:auto}
+.lead{color:var(--soft);max-width:54ch;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:16px;font-weight:700;text-decoration:none;background:#fff;color:#071f78}
+.btn.ghost{background:#ffffff24;color:#fff}.btn.blue{background:var(--blue);color:#fff}
+.btn:hover{filter:brightness(1.08)}
+
+/* menu = Notch */
+.notch{position:fixed;z-index:20;top:0;left:50%;translate:-50% 0;background:#000;color:#fff;border-radius:0 0 26px 26px;padding:8px 10px 8px 18px;display:flex;width:max-content;align-items:center;gap:4px;max-width:calc(100vw - 48px)}
+.notch::before,.notch::after{content:"";position:absolute;top:0;width:18px;height:18px;background:radial-gradient(circle at 0 100%,#0000 17.5px,#000 18px)}
+.notch::before{right:100%}.notch::after{left:100%;scale:-1 1}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;text-decoration:none;margin-right:14px;min-height:44px}
+.brand img{width:30px;height:30px;border-radius:8px}
+.notch nav{display:flex}.notch nav a{padding:10px 14px;text-decoration:none;font-size:15px;font-weight:600;color:#dfe4ff;border-radius:12px}
+.notch nav a:hover{background:#ffffff1f;color:#fff}
+.notch .btn{min-height:44px;padding:0 20px;border-radius:15px;font-size:15px;margin-left:8px;background:var(--blue);color:#fff}
+.more{display:none;min-height:44px;padding:0 14px;font-size:15px;font-weight:600;margin-left:auto}
+
+/* hero */
+.hero{position:relative;min-height:max(100svh,760px);background:linear-gradient(#0838d8,#2173ff 58%,#58c8ff);color:#fff;overflow:hidden;text-align:center;padding:clamp(84px,12vh,140px) 20px 0;isolation:isolate;display:flex;flex-direction:column;align-items:center}
+.hero h1{font-size:clamp(38px,min(6vw,9vh),82px);line-height:1.04;font-weight:800;letter-spacing:-.045em;text-wrap:balance;max-width:17ch}
+.hero>p{max-width:46ch;margin:20px auto 0;font-size:clamp(17px,1.5vw,19px);color:#eaf1ff}
+.cta{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:28px}
+.count{margin-top:18px;font-size:17px;font-weight:600}.count b{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.hero small{display:block;margin-top:2px;font-size:14px;color:#e2ebff}
+.art{flex:1;min-height:340px;margin:18px -20px 0;align-self:stretch;position:relative}
+.art svg{position:absolute;bottom:0}
+.cat{left:50%;translate:-50% 0;height:100%;width:auto;aspect-ratio:600/470}
+.hills{left:0;width:100%;height:58%}
+.dock{position:absolute;left:50%;translate:-50% 0;bottom:22px;display:flex;align-items:flex-end;gap:10px;padding:10px 12px;border-radius:26px;background:#ffffff38;border:1px solid #ffffff66;height:78px}
+.dock a{--s:1;position:relative;display:grid;place-items:center;width:calc(56px*var(--s));height:calc(56px*var(--s));border-radius:28%;text-decoration:none;transition:width .12s,height .12s;flex:none}
+.dock svg{width:54%;height:54%;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dock span{position:absolute;bottom:calc(100% + 8px);background:#000;color:#fff;font-size:13px;font-weight:600;padding:4px 10px;border-radius:9px;opacity:0;pointer-events:none;white-space:nowrap}
+.dock a:hover span,.dock a:focus-visible span{opacity:1}
+
+/* Notch */
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px);align-items:center}
+.tabs{display:grid;gap:4px;margin-top:32px}
+.tabs button{text-align:left;padding:16px 18px;border-radius:18px;display:block;width:100%}
+.tabs b{display:block;font-size:18px}.tabs span{color:var(--soft);font-size:16px}
+.tabs button:hover{background:var(--tint)}
+.tabs [aria-selected=true]{background:var(--blue);color:#fff}.tabs [aria-selected=true] span{color:#e2e8ff}
+.screen{position:relative;border-radius:28px;overflow:hidden;aspect-ratio:7/5.4;background:linear-gradient(#2173ff,#6fd2ff);min-height:360px;width:100%}
+.screen>svg{position:absolute;inset:auto 0 0;width:100%;height:52%}
+.isle{position:absolute;top:0;left:50%;translate:-50% 0;width:min(430px,88%);background:#000;color:#fff;border-radius:0 0 34px 34px;padding:26px 26px 24px;font-size:15px;min-height:150px}
+.row{display:flex;align-items:center;gap:16px}.row>div{flex:1}
+.cover{flex:none!important;width:68px;height:68px;border-radius:16px;background:conic-gradient(from 200deg,#4fc3ff,#0d4dff,#071f78,#4fc3ff)}
+.isle b{display:block;font-size:17px}.isle i{font-style:normal;color:#aeb8e8}
+.lyric{font-size:21px;font-weight:700;margin-top:18px;color:#5c668f;line-height:1.35}.lyric em{font-style:normal;color:#fff}
+.bar{height:6px;border-radius:9px;background:#2a3160;margin-top:16px}.bar::after{content:"";display:block;width:var(--w,46%);height:100%;border-radius:9px;background:var(--sky)}
+.big{font-size:54px;font-weight:800;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.files{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.files div{background:#171d4a;border-radius:16px;padding:34px 8px 10px;text-align:center;font-size:13px;overflow-wrap:anywhere}
+
+/* Spotlight */
+.spot{background:var(--blue);color:#fff}.spot .lead{color:#e2e8ff}
+.box{margin-top:40px;background:#fff;color:#080b33;border-radius:28px;overflow:hidden}
+.box label{display:flex;align-items:center;gap:16px;padding:0 26px}
+.box label svg{width:30px;height:30px;fill:none;stroke:#0d4dff;stroke-width:2.6;stroke-linecap:round;flex:none}
+.box input{flex:1;border:0;background:none;color:inherit;font-family:inherit;font-weight:600;font-size:clamp(20px,2.6vw,30px);height:88px;outline:0}
+.box label:focus-within{box-shadow:inset 0 0 0 4px var(--sky);border-radius:28px}
+.box input::placeholder{color:#6a7199}
+.hits{border-top:1px solid #d5def8;padding:10px;min-height:188px}
+.hits a,.hits p{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;border-radius:16px;text-decoration:none;font-weight:600}
+.hits a:first-child{background:#e4edff}.hits a:hover{background:#d3e1ff}.hits span{color:#4a5078;font-weight:500;text-align:right}
+.try{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;align-items:center}
+.try button{min-height:44px;padding:0 18px;border-radius:14px;background:#ffffff2b;font-weight:600;font-size:15px}.try button:hover{background:#ffffff45}
+
+/* Dock & Genie */
+.desk{position:relative;height:clamp(380px,42vw,520px);margin-top:44px;border-radius:28px;overflow:hidden;background:linear-gradient(#071f78,#1160ff)}
+.desk>svg{position:absolute;inset:auto 0 0;width:100%;height:56%}
+.win{position:absolute;left:50%;top:8%;width:min(560px,82%);height:62%;margin-left:max(-280px,-41%);background:#f5f8ff;color:#080b33;border-radius:18px;overflow:hidden;transform-origin:50% 118%;transition:transform .55s cubic-bezier(.5,0,.3,1),clip-path .55s cubic-bezier(.5,0,.3,1),opacity .15s;clip-path:polygon(0 0,100% 0,100% 50%,100% 100%,0 100%,0 50%)}
+.win.off{transition-delay:0s,0s,.4s;transform:translateY(48%) scale(.08,.12);clip-path:polygon(0 0,100% 0,72% 50%,56% 100%,44% 100%,28% 50%);opacity:0}
+.win header{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 20px;background:#dfe8ff;font-weight:700;font-size:15px}
+.win header button{min-height:44px;padding:0 16px;border-radius:12px;font-size:14px;font-weight:700;background:#fff}
+.win p{padding:22px 24px;font-size:16px}
+.desk .dock{bottom:18px}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:32px;margin-top:40px}.facts p{color:var(--soft);margin-top:6px}
+
+/* widget */
+.wall{position:relative;background:linear-gradient(#040f36,#071f78 45%,#0f56ff);color:#fff;overflow:hidden;isolation:isolate}
+.wall>svg{position:absolute;z-index:-1;left:0;bottom:0;width:100%;height:46%}.wall .lead{color:#c7d1ff}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px;margin-top:48px}
+.w{background:#0a2166;border:1px solid #3a49c4;border-radius:26px;padding:22px;grid-column:span 4;font-size:15px}
+.w h3{font-size:15px;color:#aebcff;font-weight:600;margin-bottom:12px}
+.clock{grid-column:span 8;background:none;border:0;padding:0 6px;display:flex;flex-direction:column;justify-content:center}
+.clock strong{font-size:clamp(84px,17vw,226px);line-height:.82;letter-spacing:-.045em;font-weight:800;font-variant-numeric:tabular-nums}
+.clock p{font-size:20px;margin-top:22px;color:#dbe3ff}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;row-gap:3px;font-size:14px;font-variant-numeric:tabular-nums}
+.cal i{font-style:normal;color:#aebcff}.cal b{background:#fff;color:#071f78;border-radius:10px}
+.w li{display:flex;justify-content:space-between;gap:12px;padding:7px 0}.w li.on{color:#7fd3ff;font-weight:700}
+.vinyl{width:92px;height:92px;border-radius:50%;flex:none!important;background:radial-gradient(circle,#4fc3ff 0 16%,#040f36 17% 30%,#141b66 31% 33%,#040f36 34% 48%,#141b66 49% 51%,#040f36 52%);animation:spin 6s linear infinite}
+@keyframes spin{to{rotate:1turn}}
+.temp{font-size:58px;font-weight:800;line-height:1;letter-spacing:-.04em}
+.note{margin-top:26px;color:#dbe3ff;font-size:15px}
+
+/* Drop */
+.drop{background:var(--tint)}
+.pair{position:relative;height:clamp(330px,38vw,440px)}
+.pair svg{width:100%;height:100%;overflow:visible}
+.fly{animation:fly 3.6s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes fly{0%,12%{transform:none;opacity:1}58%,82%{transform:translate(262px,-34px);opacity:1}92%{transform:translate(262px,-34px);opacity:0}93%{transform:none;opacity:0}100%{opacity:1}}
+.steps{margin-top:26px;display:grid;gap:12px}.steps li{padding-left:28px;position:relative}
+.steps li::before{content:"";position:absolute;left:0;top:.5em;width:12px;height:12px;border-radius:4px;background:var(--link)}
+
+/* Pro */
+.plans{display:grid;grid-template-columns:1fr 1fr;margin-top:44px;border-radius:32px;overflow:hidden}
+.plans>div{padding:clamp(28px,4vw,52px);background:var(--tint)}.plans>div+div{background:var(--blue);color:#fff}
+.plans h3{font-size:30px;font-weight:800;letter-spacing:-.025em}.plans p{margin:8px 0 22px}
+.plans li{padding:11px 0;border-top:1px solid color-mix(in srgb,currentColor 22%,transparent)}
+.plans .btn{margin-top:26px;min-height:52px}
+
+/* unduh */
+.get{background:var(--night);color:#fff}.get .lead{color:#c7d1ff}
+.get dl{display:grid;grid-template-columns:auto 1fr;gap:10px 24px;margin-top:32px;font-size:16px}.get dt{color:#aebcff}.get dd{overflow-wrap:anywhere}
+details{border-top:1px solid #2c37a0}details:last-child{border-bottom:1px solid #2c37a0}
+summary{padding:20px 0;font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--sky)}details[open] summary::after{content:"–"}
+details p{color:#c7d1ff;padding-bottom:22px;font-size:16px}details a{color:#7fd3ff}
+footer{background:var(--night);color:#c7d1ff;padding:0 max(5vw,20px) 48px;font-size:15px}
+footer .in{border-top:1px solid #2c37a0;padding-top:36px;display:flex;flex-wrap:wrap;gap:8px 26px;align-items:center}
+footer a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center}footer a:hover{color:#fff}footer .brand{color:#fff}
+
+@media(max-width:860px){
+ .two,.plans{grid-template-columns:minmax(0,1fr)}.facts{grid-template-columns:1fr;gap:22px}
+ .hero h1{max-width:13ch}.w{grid-column:span 6}.clock{grid-column:1/-1;padding-bottom:20px}
+ .more{display:block}.notch{width:min(420px,calc(100vw - 48px));flex-wrap:wrap}
+ .notch nav{display:none;order:9;width:100%;flex-direction:column;padding:6px 0}.notch.open nav{display:flex}
+}
+@media(max-width:560px){
+ body{font-size:16px}.w{grid-column:1/-1}.brand{margin-right:0}
+ .dock{gap:7px;padding:8px;height:62px;border-radius:21px}.dock a{width:44px;height:44px}
+ .box label{padding:0 18px;gap:12px}.hits a,.hits p{flex-direction:column;gap:0}.hits span{text-align:left;font-size:14px}
+ .isle{padding:20px}.lyric{font-size:18px}.cta .btn{width:100%}.get dl{grid-template-columns:1fr;gap:0}.get dd{margin-bottom:10px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<header class="notch" id="notch">
+  <a class="brand" href="#top"><img src="../../public/images/wizzly-icon.png" alt="">Wizzly</a>
+  <nav aria-label="Menu utama"><a href="#fitur">Fitur</a><a href="#widget">Widget</a><a href="#pro">Pro</a><a href="#bantuan">Bantuan</a></nav>
+  <button class="more" id="more" aria-expanded="false" aria-controls="notch">Menu</button>
+  <a class="btn" href="#unduh">Unduh</a>
+</header>
+
+<section class="hero" id="top">
+  <h1>Desktop Windows yang enak dilihat dan dipakai</h1>
+  <p>Wizzly menambahkan Notch, Dock, widget, dan pencarian cepat ke Windows 10 dan 11. Ringan, tanpa iklan, tanpa akun.</p>
+  <div class="cta"><a class="btn" href="#unduh">Unduh gratis</a><a class="btn ghost" href="#fitur">Lihat cara kerjanya</a></div>
+  <div class="count"><b data-count>5.150</b> kali sudah diunduh</div>
+  <small>Versi 1.0.1, 7,6 MB</small>
+  <div class="art" aria-hidden="true">
+    <svg class="cat" viewBox="0 0 600 470">
+      <defs>
+        <linearGradient id="fur" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#4f8dff"/><stop offset="1" stop-color="#0a2fc0"/></linearGradient>
+        <linearGradient id="wrap" x1="1" y1="0" x2="0" y2="1"><stop stop-color="#3b7dff"/><stop offset="1" stop-color="#0a35cc"/></linearGradient>
+        <linearGradient id="ear" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#9db8ff"/></linearGradient>
+      </defs>
+      <path fill="url(#fur)" d="M104 250C84 150 96 44 142 30c44-10 108 52 140 104zM346 130c28-56 88-108 130-96 46 16 58 122 32 222z"/>
+      <path fill="url(#ear)" d="M142 176c-8-52 0-94 16-98 20-2 54 34 72 64zM398 134c16-32 44-58 62-54 18 8 22 54 10 104z"/>
+      <path fill="url(#fur)" d="M62 330C54 190 160 92 306 92s246 90 240 232c-2 90-90 146-242 146S66 420 62 330z"/>
+      <path fill="none" stroke="#8fb0ff" stroke-width="7" stroke-linecap="round" opacity=".75" d="M356 104c92 18 156 82 172 168"/>
+      <path fill="#03051c" d="M140 290c0-78 80-134 186-134s184 56 184 128-78 118-188 118-182-42-182-112z"/>
+      <g id="eyes" fill="#fff"><rect x="270" y="214" width="44" height="82" rx="22" transform="rotate(-9 292 255)"/><rect x="372" y="208" width="44" height="82" rx="22" transform="rotate(-9 394 249)"/></g>
+      <path fill="#08258f" d="M36 346c-6-30 6-52 24-60 40 44 130 64 236 60l20 124H96c-36-26-56-78-60-124z"/>
+      <path fill="url(#wrap)" d="M226 470c-10-62 36-104 122-112 88-8 152-36 196-90 36 34 44 110 10 158-14 24-30 36-46 44z"/>
+      <path fill="none" stroke="#8fb0ff" stroke-width="6" stroke-linecap="round" opacity=".8" d="M262 392c26-18 58-24 92-28 84-8 144-34 186-80"/>
+      <path fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" d="M388 400l15 40 17-32 20 27 9-44"/>
+    </svg>
+    <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none">
+      <path fill="#3d86ff" d="M0 150C200 70 380 90 560 170s420 90 620-10c100-50 180-60 260-40v200H0z"/>
+      <path fill="#0f56ff" d="M0 210c180-60 400-30 640 20s540 20 800-70v160H0z"/>
+      <path fill="#7fd9ff" d="M0 262c260-70 520 0 760 6s480-40 680-96v12c-200 60-440 104-680 98S260 206 0 276z"/>
+      <path fill="#071f78" d="M0 276c260-70 520 0 760 6s480-38 680-98v136H0z"/>
+    </svg>
+  </div>
+  <div class="dock" data-dock aria-label="Coba Dock"></div>
+</section>
+
+<section class="band" id="fitur"><div class="in two">
+  <div>
+    <h2>Semua yang sedang berjalan, dalam satu Notch</h2>
+    <p class="lead">Lagu, timer, notifikasi, dan file sementara ada di atas layar. Klik salah satu untuk melihatnya.</p>
+    <div class="tabs" role="tablist" id="tabs"></div>
+  </div>
+  <div class="screen">
+    <svg viewBox="0 0 700 280" preserveAspectRatio="none" aria-hidden="true"><path fill="#0f56ff" d="M0 120c130-70 260-40 380 10s220 10 320-60v210H0z"/><path fill="#071f78" d="M0 200c160-60 300 0 420 10s200-30 280-60v130H0z"/></svg>
+    <div class="isle" id="isle" role="tabpanel" aria-live="polite"></div>
+  </div>
+</div></section>
+
+<section class="band spot" id="spotlight"><div class="in">
+  <h2>Tekan Alt + Spasi, ketik, selesai</h2>
+  <p class="lead">Spotlight mencari aplikasi dan file, menghitung, dan mengubah satuan. Yang di bawah ini bisa kamu coba: isinya mencari di situs ini.</p>
+  <div class="box">
+    <label><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg><input id="q" type="text" autocomplete="off" spellcheck="false" placeholder="Cari atau hitung" aria-label="Coba Spotlight"></label>
+    <div class="hits" id="hits" aria-live="polite"></div>
+  </div>
+  <div class="try" id="try"><span>Coba:</span></div>
+</div></section>
+
+<section class="band" id="dock"><div class="in">
+  <h2>Dock yang membuat jendela terasa hidup</h2>
+  <p class="lead">Klik ikonnya untuk membuka jendela, klik lagi untuk mengecilkannya. Animasinya digambar kartu grafis, jadi tetap mulus.</p>
+  <div class="desk">
+    <svg viewBox="0 0 1200 280" preserveAspectRatio="none" aria-hidden="true"><path fill="#2173ff" d="M0 140c220-90 420-30 640 20s380-10 560-90v210H0z"/><path fill="#58c8ff" d="M0 214c240-60 460 10 680 14s360-40 520-84v136H0z"/></svg>
+    <div class="win" id="win"><header>Catatan rapat <button id="mini">Kecilkan</button></header><p>Jendela ini mengecil ke ikonnya di Dock, dan kembali ke tempat semula saat ikonnya diklik.</p></div>
+    <div class="dock" data-dock="genie"></div>
+  </div>
+  <div class="facts">
+    <div><h3>Pas dengan wallpaper</h3><p>Empat bahan Dock yang menyesuaikan warnanya dengan wallpaper kamu.</p></div>
+    <div><h3>Tahu kapan harus minggir</h3><p>Bersembunyi sendiri saat jendela menutupinya atau saat kamu main game layar penuh.</p></div>
+    <div><h3>Kiri, bawah, atau kanan</h3><p>Taruh di sisi layar yang kamu suka, lalu atur ukuran dan ikonnya.</p></div>
+  </div>
+</div></section>
+
+<section class="band wall" id="widget">
+  <svg viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"><path fill="#0c43dc" d="M0 180c240-120 480-60 720 20s500 20 720-110v310H0z"/><path fill="#2f66ff" d="M0 300c300-90 560-10 800 6s460-50 640-120v214H0z"/></svg>
+  <div class="in">
+    <h2>10 widget untuk desktop yang tadinya kosong</h2>
+    <p class="lead">Jam, kalender, cuaca, musik, catatan, jadwal sholat, monitor sistem, jam dunia, kartu jam, dan Workspace. Geser ke mana saja, posisinya menempel rapi.</p>
+    <div class="grid">
+      <div class="w clock"><strong id="time">09.41</strong><p id="date"></p></div>
+      <div class="w"><h3 id="month"></h3><div class="cal" id="cal"></div></div>
+      <div class="w"><h3>Sedang diputar</h3><div class="row"><div class="vinyl"></div><div><b>Midnight Obsidian</b><p>Chillwave Sessions</p></div></div></div>
+      <div class="w"><h3>Cuaca, Jakarta</h3><div class="row"><div class="temp">29°</div><div>Berawan<br>Terasa 33°</div></div></div>
+      <div class="w"><h3>Jadwal sholat</h3><ul><li>Dzuhur<span>11.54</span></li><li class="on">Ashar<span>15.20</span></li><li>Maghrib<span>18.08</span></li></ul></div>
+    </div>
+    <p class="note">Jam dan kalender mengikuti waktumu sekarang. Lagu, cuaca, dan jadwal sholat di atas hanya contoh.</p>
+  </div>
+</section>
+
+<section class="band drop" id="drop"><div class="in two">
+  <div>
+    <h2>Kirim file dari HP ke PC, tanpa kabel</h2>
+    <p class="lead">Wizzly Drop bekerja lewat Wi-Fi di rumahmu. File langsung pindah antar perangkat, tidak lewat server internet.</p>
+    <ul class="steps"><li>Buka Wizzly Drop di PC, lalu pindai kode QR dengan HP.</li><li>Pilih file atau tulis teks, lalu kirim.</li><li>Tidak perlu memasang aplikasi di HP.</li></ul>
+  </div>
+  <div class="pair" aria-hidden="true"><svg viewBox="0 0 560 360">
+    <rect x="196" y="44" width="350" height="226" rx="20" fill="#040f36"/><rect x="208" y="56" width="326" height="202" rx="11" fill="#2173ff"/><path d="M208 196c80-40 170-10 326-50v101a11 11 0 0 1-11 11H219a11 11 0 0 1-11-11z" fill="#58c8ff"/><path d="M322 56h98v14a12 12 0 0 1-12 12h-74a12 12 0 0 1-12-12z" fill="#000"/>
+    <path d="M336 270h70l12 44h-94z" fill="#071f78"/><rect x="292" y="310" width="158" height="14" rx="7" fill="#040f36"/>
+    <rect x="22" y="110" width="126" height="234" rx="26" fill="#040f36"/><rect x="31" y="119" width="108" height="216" rx="18" fill="#fff"/><rect x="66" y="126" width="38" height="9" rx="4.5" fill="#040f36"/><rect x="45" y="288" width="80" height="30" rx="12" fill="#0d4dff"/>
+    <g class="fly"><rect x="49" y="176" width="72" height="88" rx="12" fill="#0d4dff" stroke="#fff" stroke-width="5"/><circle cx="72" cy="202" r="8" fill="#fff"/><path d="M54 254l20-26 14 16 10-10 18 20z" fill="#7fd9ff"/></g>
+  </svg></div>
+</div></section>
+
+<section class="band" id="pro"><div class="in">
+  <h2>Gratis untuk dipakai setiap hari, Pro kalau butuh lebih</h2>
+  <div class="plans">
+    <div><h3>Wizzly</h3><p>Gratis selamanya, tanpa iklan.</p><ul id="free"></ul><a class="btn blue" href="#unduh">Unduh gratis</a></div>
+    <div><h3>Wizzly Pro</h3><p>Coba 7 hari tanpa kartu kredit. Sekali bayar untuk 2 PC.</p><ul id="paid"></ul><a class="btn" href="https://wizzly.web.id/pro/">Lihat harga Pro</a></div>
+  </div>
+</div></section>
+
+<section class="band get" id="unduh"><div class="in two" style="align-items:start">
+  <div>
+    <h2>Unduh Wizzly 1.0.1</h2>
+    <p class="lead">Pasang lewat file .exe untuk pembaruan paling cepat. Versi Microsoft Store menunggu peninjauan, jadi biasanya datang belakangan.</p>
+    <div class="cta" style="justify-content:start"><a class="btn blue" href="https://github.com/loganmaxx/wizzly/releases/tag/v1.0.1">Unduh .exe, 7,6 MB</a><a class="btn ghost" href="https://apps.microsoft.com/detail/9P55JHTK8K8K">Microsoft Store</a></div>
+    <dl><dt>Diunduh</dt><dd><span data-count>5.150</span> kali dari GitHub, belum termasuk Microsoft Store</dd><dt>Windows</dt><dd>10 versi 1903 ke atas, atau 11 (64-bit)</dd><dt>File</dt><dd>Wizzly_1.0.1_x64-setup.exe</dd><dt>Privasi</dt><dd>Tanpa akun dan tanpa pelacakan. Clipboard dan catatan disimpan di PC-mu.</dd></dl>
+  </div>
+  <div id="bantuan">
+    <details open><summary>Muncul peringatan biru saat memasang?</summary><p>Itu Windows SmartScreen, yang sering muncul untuk aplikasi baru dari pembuat kecil. Klik More info, lalu Run anyway. Kode pemeriksa file ada di halaman rilis.</p></details>
+    <details><summary>Key Pro tidak bisa dipakai?</summary><p>Perbarui ke 1.0.1, lalu ikuti <a href="https://wizzly.web.id/pro/activate/">panduan aktivasi lewat browser</a>.</p></details>
+    <details><summary>Apakah Wizzly mengganggu saat main game?</summary><p>Tidak perlu diatur apa-apa. Dock dan Notch bersembunyi sendiri saat game berjalan layar penuh.</p></details>
+    <details><summary>Apa yang terjadi setelah 7 hari mencoba Pro?</summary><p>Wizzly kembali ke versi gratis. Tidak ada tagihan, karena kamu memang tidak memasukkan kartu.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="in"><a class="brand" href="#top"><img src="../../public/images/wizzly-icon.png" alt="">Wizzly</a>
+<a href="https://wizzly.web.id/wiki/">Panduan</a><a href="#">Catatan rilis</a><a href="https://wizzly.web.id/bug-report/">Lapor bug</a><a href="#">Dukung Wizzly</a><a href="https://wizzly.web.id/contact/">Kontak</a><a href="https://wizzly.web.id/privacy/">Privasi</a><a href="https://wizzly.web.id/terms/">Syarat</a></div></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+const icons=[
+ ['Notch','#fitur','#040f36','<path d="M3 5h18v14H3zM8 5v3a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V5"/>'],
+ ['Spotlight','#spotlight','#0d4dff','<circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/>'],
+ ['Dock','#dock','#0a7de0','<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M8 16h8"/>'],
+ ['Widget','#widget','#5b45f2','<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="16" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/>'],
+ ['Wizzly Drop','#drop','#0693b8','<path d="M12 3v11M7.5 10l4.5 4.5L16.5 10M5 20h14"/>'],
+ ['Unduh','#unduh','#071f78','<path d="M12 4v10M8 11l4 4 4-4"/><circle cx="12" cy="12" r="10"/>']];
+for(const d of document.querySelectorAll('[data-dock]')){
+ const genie=d.dataset.dock==='genie',list=genie?[['Catatan rapat','#dock','#040f36','<path d="M6 3h9l4 4v14H6zM9 11h7M9 15h5"/>']]:icons;
+ d.innerHTML=list.map(([n,h,c,p])=>genie?`<a href="${h}" role="button" id="ico" style="background:${c}" aria-label="${n}"><svg viewBox="0 0 24 24">${p}</svg><span>${n}</span></a>`:`<a href="${h}" style="background:${c}" aria-label="${n}"><svg viewBox="0 0 24 24">${p}</svg><span>${n}</span></a>`).join('');
+ if(still||!matchMedia('(hover:hover)').matches)continue;
+ const all=[...d.children];
+ d.onpointermove=e=>all.forEach(a=>{const r=a.getBoundingClientRect(),k=Math.max(0,1-Math.abs(e.clientX-r.left-r.width/2)/130);a.style.setProperty('--s',1+.5*k*k)});
+ d.onpointerleave=()=>all.forEach(a=>a.style.setProperty('--s',1));
+}
+
+const win=$('#win'),flip=e=>{e.preventDefault();win.inert=win.classList.toggle('off')};
+$('#ico').onclick=flip;$('#mini').onclick=flip;
+
+const eyes=$('#eyes');
+if(!still)addEventListener('pointermove',e=>{const r=eyes.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,l=Math.hypot(x,y)||1,k=Math.min(1,l/260);eyes.setAttribute('transform',`translate(${x/l*30*k} ${y/l*20*k})`)},{passive:true});
+
+const states=[
+ ['Musik dan lirik','Lirik menyala kata demi kata.','<div class="row"><div class="cover"></div><div><b>Midnight Obsidian</b><i>Chillwave Sessions</i></div></div><p class="lyric"><em>Lampu kota pelan-pelan</em> menemani pulang</p><div class="bar"></div>'],
+ ['Timer fokus','Hitung mundur untuk kerja dan istirahat.','<i>Fokus, sesi 2</i><div class="big">18:42</div><div class="bar" style="--w:25%"></div>'],
+ ['Notifikasi','Pesan masuk, volume, dan Bluetooth.','<div class="row"><div class="cover" style="border-radius:50%"></div><div><b>Rani</b>Rapatnya jadi jam 3, ya. Tempatnya sama.</div></div>'],
+ ['Rak file','Titip file di sini, lalu seret ke aplikasi lain.','<b style="margin-bottom:12px">3 file dititipkan</b><div class="files"><div>poster.png</div><div>laporan.pdf</div><div>catatan.txt</div></div>']];
+const tabs=$('#tabs'),show=i=>{$('#isle').innerHTML=states[i][2];[...tabs.children].forEach((b,j)=>{b.setAttribute('aria-selected',i===j);b.tabIndex=i===j?0:-1})};
+tabs.innerHTML=states.map(([t,s],i)=>`<button role="tab" id="tab${i}"><b>${t}</b><span>${s}</span></button>`).join('');
+[...tabs.children].forEach((b,i)=>b.onclick=()=>show(i));
+tabs.onkeydown=e=>{const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[e.key];if(!d)return;e.preventDefault();const n=([...tabs.children].indexOf(document.activeElement)+d+4)%4;show(n);tabs.children[n].focus()};
+show(0);
+
+const pages=[['Unduh Wizzly','#unduh','Versi 1.0.1','install pasang download'],['Wizzly Pro','#pro','Coba 7 hari','harga beli trial'],['Aktivasi key Pro','https://wizzly.web.id/pro/activate/','Bantuan','redeem lisensi'],['Widget desktop','#widget','10 widget','jam kalender cuaca vinyl sholat'],['Wizzly Drop','#drop','Kirim dari HP','file wifi'],['Kebijakan privasi','https://wizzly.web.id/privacy/','Halaman','data'],['Lapor bug','https://wizzly.web.id/bug-report/','Bantuan','masalah error']];
+const calc=s=>{ // + - * / dengan urutan hitung biasa, tanpa eval
+ s=s.replace(/\s/g,'').replace(/[x×]/g,'*').replace(/[:÷]/g,'/').replace(/,/g,'.');
+ if(!/^-?\d+(\.\d+)?([+\-*/]-?\d+(\.\d+)?)+$/.test(s))return null;
+ const t=s.match(/(?<![\d.])-?\d+(?:\.\d+)?|[+\-*/]/g),o=[+t[0]];
+ for(let i=1;i<t.length;i+=2){const n=+t[i+1];t[i]==='*'?o.push(o.pop()*n):t[i]==='/'?o.push(o.pop()/n):o.push(t[i]==='-'?-n:n)}
+ const r=o.reduce((a,b)=>a+b,0);return Number.isFinite(r)?r:null};
+const find=()=>{const v=$('#q').value.trim().toLowerCase(),r=calc(v),h=$('#hits');h.replaceChildren();
+ const add=(t,s,u)=>{const e=document.createElement(u?'a':'p'),x=document.createElement('span');if(u)e.href=u;e.append(t);x.textContent=s;e.append(x);h.append(e)};
+ if(r!==null)return add(r.toLocaleString('id-ID',{maximumFractionDigits:6}),'Hasil hitungan');
+ const m=pages.filter(p=>!v||(p[0]+' '+p[3]).toLowerCase().includes(v)).slice(0,3);
+ m.length?m.forEach(p=>add(p[0],p[2],p[1])):add('Tidak ketemu di situs ini','Coba kata lain')};
+$('#q').oninput=find;$('#q').onkeydown=e=>{if(e.key==='Enter')$('#hits a')?.click()};
+for(const t of ['125000*3','sholat','redeem']){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{$('#q').value=t;find()};$('#try').append(b)}
+find();
+
+// angka di HTML dari 25 Desember 2026, diperbarui dari GitHub saat halaman dibuka
+fetch('https://api.github.com/repos/loganmaxx/wizzly/releases?per_page=100').then(r=>r.ok?r.json():Promise.reject()).then(a=>{
+ const n=a.flatMap(x=>x.assets).reduce((t,x)=>t+x.download_count,0);
+ if(n>0)for(const e of document.querySelectorAll('[data-count]'))e.textContent=n.toLocaleString('id-ID')}).catch(()=>{});
+
+const tick=()=>{const n=new Date();$('#time').textContent=n.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});$('#date').textContent=n.toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'long'})};
+tick();setInterval(tick,5000);
+{const n=new Date(),y=n.getFullYear(),m=n.getMonth(),lead=(new Date(y,m,1).getDay()+6)%7;
+ $('#month').textContent=n.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+ $('#cal').innerHTML=['S','S','R','K','J','S','M'].map(d=>`<i>${d}</i>`).join('')+'<span></span>'.repeat(lead)+Array.from({length:new Date(y,m+1,0).getDate()},(_,i)=>i+1===n.getDate()?`<b>${i+1}</b>`:`<span>${i+1}</span>`).join('')}
+
+const li=a=>a.map(t=>`<li>${t}</li>`).join('');
+$('#free').innerHTML=li(['Notch, lirik per kata, dan notifikasi','Dock dengan efek Genie','10 widget desktop, dengan Workspace Lite','Spotlight dan riwayat clipboard','Wizzly Drop','Control Center yang bisa diatur']);
+$('#paid').innerHTML=li(['Dock dan Notch di beberapa monitor sekaligus','Menu bar di atas layar','Penataan jendela: setengah, sepertiga, atau 2×2','Workspaces: ganti suasana kerja dengan satu klik','Folder aplikasi di Dock dan ubah format file','Workspace lengkap dan Pro Theme Studio']);
+
+const nt=$('#notch'),mb=$('#more'),menu=o=>{nt.classList.toggle('open',o);mb.setAttribute('aria-expanded',o)};
+mb.onclick=()=>menu(!nt.classList.contains('open'));nt.querySelector('nav').onclick=()=>menu(false);
+}
+</script>
+</body>
+</html>

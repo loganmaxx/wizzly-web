@@ -14,6 +14,7 @@ export interface LegalSection {
     text: string;
   };
   outro?: string[];
+  links?: Array<{ label: string; href: string }>;
 }
 
 export interface LegalDocument {

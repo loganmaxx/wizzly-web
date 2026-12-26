@@ -2876,8 +2876,8 @@ export const FAQ_ITEMS: Array<{ q: LocalizedString; a: LocalizedString }> = [
       en: "Is my clipboard history, memo, or notification data sent to any server?",
     },
     a: {
-      id: "Tidak sama sekali. Seluruh riwayat clipboard, sticky memo, dan agenda lokal disimpan di folder %APPDATA% Windows kamu dan notifikasi diproses di memori lokal. Request eksternal hanya terjadi saat mencari lirik ke lrclib.net atau mengambil URL iCal (.ics) yang kamu masukkan sendiri.",
-      en: "Never. Clipboard history, sticky memos, and local events stay strictly in your local Windows %APPDATA% directory and notifications are read purely in local memory. External requests only happen for optional lrclib.net lyrics lookup or your own configured iCal (.ics) feed.",
+      id: "Tidak sama sekali. Seluruh riwayat clipboard, sticky memo, dan agenda lokal disimpan di folder %APPDATA% Windows kamu dan notifikasi diproses di memori lokal. Wizzly hanya terhubung ke internet untuk fitur yang memang membutuhkannya, seperti lirik, cuaca, kalender yang kamu hubungkan sendiri, dan pengecekan lisensi Pro.",
+      en: "Never. Clipboard history, sticky memos, and local events stay strictly in your local Windows %APPDATA% directory and notifications are read purely in local memory. Wizzly only goes online for features that need it, such as lyrics, weather, calendars you connect yourself, and Pro license checks.",
     },
   },
   {

@@ -245,6 +245,22 @@ export function LegalDocumentPage({
                   {paragraph}
                 </p>
               ))}
+
+              {section.links && section.links.length > 0 && (
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs sm:text-[13.5px]">
+                  {section.links.map((link) => (
+                    <a
+                      key={link.href}
+                      href={link.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[#2878FF] underline-offset-2 hover:underline dark:text-[#31C8FF]"
+                    >
+                      {link.label}
+                    </a>
+                  ))}
+                </div>
+              )}
             </section>
           ))}
 

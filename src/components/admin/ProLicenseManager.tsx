@@ -299,21 +299,21 @@ export function ProLicenseManager() {
               e.preventDefault();
               void fetchLicenses({ q: searchInput });
             }}
-            className="flex flex-1 min-w-[220px] items-center gap-2"
+            className="flex w-full min-w-0 flex-1 items-center gap-2 sm:min-w-[220px]"
           >
-            <div className="relative flex-1">
+            <div className="relative flex-1 min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8496B7]" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari License Key, email, Order ID, atau catatan..."
-                className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2 pl-9 pr-3 text-xs text-white outline-none placeholder:text-[#6B7FA1] focus:border-[#31C8FF]"
+                className="h-10 w-full rounded-xl border border-[#263957] bg-[#0B152E] pl-9 pr-3 text-xs text-white outline-none placeholder:text-[#6B7FA1] focus:border-[#31C8FF]"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl border border-[#263957] bg-[#111D38] px-3.5 py-2 text-xs font-semibold text-[#F5F8FF] transition hover:border-[#31C8FF]/60"
+              className="h-10 shrink-0 rounded-xl border border-[#263957] bg-[#111D38] px-3.5 text-xs font-semibold text-[#F5F8FF] transition hover:border-[#31C8FF]/60"
             >
               Cari
             </button>
