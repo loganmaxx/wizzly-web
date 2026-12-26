@@ -4,15 +4,18 @@ import { getLanguageMeta, type Lang, type LocalizedString } from "@/lib/i18n";
 /**
  * Everything the website says about signing in with Google Calendar.
  *
- * The sign-in is not in a released version of Wizzly yet, so visitors do not see
- * any of this. `npm run dev` always shows it, for checking.
+ * `npm run dev` always shows all of it, for checking.
  *
- * To publish: set the date ("YYYY-MM-DD") on which the text goes live. It also
- * becomes the "Last updated" date of the Privacy Policy.
+ * PUBLISHED_ON is the date ("YYYY-MM-DD") on which the section of the Privacy
+ * Policy went live, or null to hide it. It is also its "Last updated" date.
  */
-const PUBLISHED_ON: string | null = null;
+const PUBLISHED_ON: string | null = "2026-12-26";
 
-const VISIBLE = PUBLISHED_ON !== null || process.env.NODE_ENV === "development";
+/** The question on the home page waits for the version of Wizzly with the sign-in. */
+const ON_HOME_PAGE = false;
+
+const IS_DEV = process.env.NODE_ENV === "development";
+const VISIBLE = PUBLISHED_ON !== null || IS_DEV;
 
 const GOOGLE_LINKS = {
   policy: "https://developers.google.com/terms/api-services-user-data-policy",
@@ -24,20 +27,24 @@ const PRIVACY_SECTION: { en: LegalSection; id: LegalSection } = {
   en: {
     title: "Google Calendar Data (Optional Sign-In)",
     intro: [
-      "Wizzly works fully without a Google account. Only if you choose to sign in with Google in Wizzly's calendar settings does the following apply:",
+      "Wizzly does not need a Google account. Signing in with Google is an optional Wizzly Pro feature. Only if you choose to sign in in Wizzly's calendar settings does the following apply:",
     ],
     bullets: [
       {
+        label: "Permissions we ask for",
+        text: "seeing the list of your Google calendars, and viewing and editing events. Google shows both on its own page before you agree.",
+      },
+      {
         label: "Data we access",
-        text: "the list of your Google calendars (name, color, and calendar ID, which for your main calendar is your email address) and the events in them (title, time, location, description, guests, reminders, and meeting link). Wizzly does not access your Gmail, Contacts, Drive, or any other Google data.",
+        text: "the list of your Google calendars (name, color, default reminders, whether you may edit them, and calendar ID, which for your main calendar is your email address) and the events in them (title, time, repetition, location, description, color, reminders, meeting link, and whether you declined the invitation). Wizzly does not save the names or email addresses of guests. Wizzly does not access your Gmail, Contacts, Drive, or any other Google data.",
       },
       {
         label: "How we use it",
-        text: "to show your schedule and event reminders in Wizzly on your PC, and to add, change, or delete an event in Google Calendar only when you do so yourself in Wizzly.",
+        text: "to show your schedule and event reminders in Wizzly on your PC, and to add, change, or delete an event in Google Calendar only when you do so yourself in Wizzly. While it is running, Wizzly regularly asks Google for changes so that your schedule stays up to date.",
       },
       {
         label: "Where it is stored",
-        text: "only on your PC. Wizzly connects directly to Google over an encrypted connection (HTTPS). Your sign-in token is encrypted with Windows' built-in data protection, and a copy of your events is kept on your PC so your schedule can still be shown offline. Your calendar data and token are never sent to wizzly.web.id or any other server of ours. We never see your Google password.",
+        text: "only on your PC, encrypted with Windows' built-in data protection for your Windows account: the sign-in token, the calendar list, the events of the calendars you turned on (from about three months back to about 14 months ahead), and changes that have not been sent yet. This way your schedule can still be shown offline. Wizzly connects directly to Google over an encrypted connection (HTTPS). Your calendar data and token are never sent to wizzly.web.id or any other server of ours. You sign in on Google's own page in your browser, so we never see your Google password.",
       },
       {
         label: "Sharing",
@@ -45,7 +52,7 @@ const PRIVACY_SECTION: { en: LegalSection; id: LegalSection } = {
       },
       {
         label: "Disconnecting and deleting",
-        text: "disconnect the account in Wizzly's calendar settings to delete the token and the saved copy of your events from your PC. You can also withdraw access at any time on your Google Account's connections page. Events in your Google Calendar stay as they are.",
+        text: "disconnect the account in Wizzly's calendar settings to delete the token, the saved copy of your events, and any unsent changes from your PC. Wizzly then also asks Google to withdraw its access. If Wizzly Pro ends, Wizzly stops contacting Google, and the encrypted data stays on your PC until you disconnect or delete Wizzly's data folder in %APPDATA%. You can also withdraw access at any time on your Google Account's connections page. Events in your Google Calendar stay as they are.",
       },
     ],
     outro: [
@@ -59,20 +66,24 @@ const PRIVACY_SECTION: { en: LegalSection; id: LegalSection } = {
   id: {
     title: "Data Google Calendar (Login Opsional)",
     intro: [
-      "Wizzly tetap berfungsi penuh tanpa akun Google. Ketentuan berikut hanya berlaku jika Anda memilih login dengan Google di pengaturan kalender Wizzly:",
+      "Wizzly tidak memerlukan akun Google. Login dengan Google adalah fitur opsional Wizzly Pro. Ketentuan berikut hanya berlaku jika Anda memilih login di pengaturan kalender Wizzly:",
     ],
     bullets: [
       {
+        label: "Izin yang diminta",
+        text: "melihat daftar kalender Google Anda, serta melihat dan mengubah acara. Google menampilkan keduanya di halamannya sendiri sebelum Anda menyetujuinya.",
+      },
+      {
         label: "Data yang diakses",
-        text: "daftar kalender Google Anda (nama, warna, dan ID kalender, yang untuk kalender utama berupa alamat email Anda) serta acara di dalamnya (judul, waktu, lokasi, deskripsi, tamu, pengingat, dan tautan rapat). Wizzly tidak mengakses Gmail, Kontak, Drive, atau data Google lainnya.",
+        text: "daftar kalender Google Anda (nama, warna, pengingat bawaan, boleh tidaknya Anda mengubahnya, dan ID kalender, yang untuk kalender utama berupa alamat email Anda) serta acara di dalamnya (judul, waktu, pengulangan, lokasi, deskripsi, warna, pengingat, tautan rapat, dan apakah Anda menolak undangannya). Wizzly tidak menyimpan nama atau alamat email tamu. Wizzly tidak mengakses Gmail, Kontak, Drive, atau data Google lainnya.",
       },
       {
         label: "Kegunaannya",
-        text: "menampilkan jadwal dan pengingat acara di Wizzly pada PC Anda, serta menambah, mengubah, atau menghapus acara di Google Calendar hanya saat Anda sendiri melakukannya di Wizzly.",
+        text: "menampilkan jadwal dan pengingat acara di Wizzly pada PC Anda, serta menambah, mengubah, atau menghapus acara di Google Calendar hanya saat Anda sendiri melakukannya di Wizzly. Selama berjalan, Wizzly secara berkala menanyakan perubahan kepada Google agar jadwal Anda selalu terbaru.",
       },
       {
         label: "Tempat penyimpanan",
-        text: "hanya di PC Anda. Wizzly terhubung langsung ke Google melalui koneksi terenkripsi (HTTPS). Token login dienkripsi dengan perlindungan data bawaan Windows, dan salinan acara disimpan di PC agar jadwal tetap tampil saat offline. Data kalender dan token tidak pernah dikirim ke wizzly.web.id atau server kami yang lain. Kami tidak pernah melihat kata sandi Google Anda.",
+        text: "hanya di PC Anda, terenkripsi dengan perlindungan data bawaan Windows untuk akun Windows Anda: token login, daftar kalender, acara dari kalender yang Anda nyalakan (sekitar tiga bulan ke belakang sampai sekitar 14 bulan ke depan), dan perubahan yang belum terkirim. Dengan begitu jadwal tetap tampil saat offline. Wizzly terhubung langsung ke Google melalui koneksi terenkripsi (HTTPS). Data kalender dan token tidak pernah dikirim ke wizzly.web.id atau server kami yang lain. Anda login di halaman Google sendiri di browser, sehingga kami tidak pernah melihat kata sandi Google Anda.",
       },
       {
         label: "Pembagian data",
@@ -80,7 +91,7 @@ const PRIVACY_SECTION: { en: LegalSection; id: LegalSection } = {
       },
       {
         label: "Memutus dan menghapus",
-        text: "putuskan akun di pengaturan kalender Wizzly untuk menghapus token dan salinan acara dari PC Anda. Anda juga dapat mencabut akses kapan saja di halaman koneksi Akun Google. Acara di Google Calendar Anda tetap seperti semula.",
+        text: "putuskan akun di pengaturan kalender Wizzly untuk menghapus token, salinan acara, dan perubahan yang belum terkirim dari PC Anda. Wizzly lalu juga meminta Google mencabut aksesnya. Jika Wizzly Pro berakhir, Wizzly berhenti menghubungi Google, dan data terenkripsi itu tetap ada di PC Anda sampai Anda memutuskan akun atau menghapus folder data Wizzly di %APPDATA%. Anda juga dapat mencabut akses kapan saja di halaman koneksi Akun Google. Acara di Google Calendar Anda tetap seperti semula.",
       },
     ],
     outro: [
@@ -100,12 +111,12 @@ const FAQ_ITEM: { q: LocalizedString; a: LocalizedString } = {
     en: "Why does Wizzly ask for access to Google Calendar?",
   },
   a: {
-    id: "Supaya jadwal Google Calendar kamu tampil di widget, Dock, dan Notch, dan supaya kamu bisa menambah atau mengubah acara langsung dari Wizzly. Login ini opsional. Data kalendermu langsung dari Google ke PC-mu, tidak pernah lewat server kami, dan aksesnya bisa kamu putus kapan saja.",
-    en: "So your Google Calendar schedule can appear in the desktop widget, Dock, and Notch, and so you can add or change events right from Wizzly. Signing in is optional. Your calendar data goes straight from Google to your PC, never through our servers, and you can disconnect at any time.",
+    id: "Supaya jadwal Google Calendar kamu tampil di widget desktop, panel kalender, dan Notch, dan supaya kamu bisa menambah, mengubah, atau menghapus acara langsung dari Wizzly. Login ini opsional dan khusus Wizzly Pro. Data kalendermu langsung dari Google ke PC-mu, tidak pernah lewat server kami, dan aksesnya bisa kamu putus kapan saja.",
+    en: "So your Google Calendar schedule can appear in the desktop widget, calendar panel, and Notch, and so you can add, change, or delete events right from Wizzly. Signing in is optional and part of Wizzly Pro. Your calendar data goes straight from Google to your PC, never through our servers, and you can disconnect at any time.",
   },
 };
 
-export const GOOGLE_CALENDAR_FAQ = VISIBLE ? [FAQ_ITEM] : [];
+export const GOOGLE_CALENDAR_FAQ = ON_HOME_PAGE || IS_DEV ? [FAQ_ITEM] : [];
 
 /** Adds the Google section after "Optional Third-Party Services" and renumbers the rest. */
 export function withGoogleCalendar(
