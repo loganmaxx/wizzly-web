@@ -6,7 +6,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Privacy Policy",
     heading: "Privacy Policy — Wizzly & Wizzly Pro",
     updatedLabel: "Last updated",
-    updatedDate: "December 18, 2026",
+    updatedDate: "December 26, 2026",
     appLabel: "Application",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Official Website",
@@ -47,6 +47,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly generates a one-way cryptographic SHA-256 hash (wzd_...) from local machine identifiers. This hash cannot be reversed into personal information and is used solely to enforce the 1-trial-per-PC rule and the 2-PC device limit per Redeem Key.",
           },
           {
+            label: "PC Name & IP Address",
+            text: "Activating a license also sends your PC's name, so that your devices can be told apart. When you start a trial or a checkout, our server keeps a one-way hash of your IP address, not the address itself.",
+          },
+          {
             label: "Offline License Token",
             text: "Upon activation, wizzly.web.id issues an Ed25519-signed token stored locally (pro-entitlement.json) so Wizzly Pro works seamlessly offline, with periodic background revalidation.",
           },
@@ -70,7 +74,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Weather & Prayer Times",
-            text: "Sends your selected city or coordinates to Open-Meteo to fetch forecast data.",
+            text: "Sends the city or coordinates you have set to Open-Meteo to fetch the forecast. What you type to search for a city is sent to Open-Meteo and OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Automatic Location",
+            text: "When you use automatic location, Wizzly asks Windows for your location and sends the coordinates to OpenStreetMap (Nominatim) to find the city name. If that is not available, or if no city is set, ipwho.is or GeoJS (get.geojs.io) estimates your city from your IP address.",
           },
           {
             label: "Lyrics",
@@ -80,6 +88,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Custom ICS Calendars",
             text: "If you add an .ics calendar URL, Wizzly fetches that feed directly from the URL you provide.",
           },
+          {
+            label: "National Holidays",
+            text: "If you turn on national holidays, Wizzly downloads that country's public holiday calendar from Google Calendar. This does not involve a Google account.",
+          },
+          {
+            label: "Exchange Rates",
+            text: "Spotlight downloads current exchange rates from open.er-api.com. The amounts you convert are not sent.",
+          },
         ],
       },
       {
@@ -87,7 +103,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Windows Location Permission (Optional)",
-            text: "Required by Windows 11 solely if you open the Wi-Fi scanner panel in Wizzly to list nearby SSIDs. Wizzly never tracks or uploads your physical location.",
+            text: "Used for two things, and only when you use them: Windows 11 requires it to list nearby Wi-Fi networks, and automatic location uses it to find your city for weather and prayer times. Wizzly does not track your location and never sends it to our own servers.",
           },
         ],
       },
@@ -123,7 +139,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Kebijakan Privasi",
     heading: "Kebijakan Privasi — Wizzly & Wizzly Pro",
     updatedLabel: "Terakhir diperbarui",
-    updatedDate: "18 Desember 2026",
+    updatedDate: "26 Desember 2026",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Situs Resmi",
@@ -164,6 +180,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly membuat pengenal perangkat menggunakan hash kriptografi satu arah (SHA-256) dari pengenal mesin lokal (wzd_...). Hash ini tidak dapat dibalik menjadi informasi pribadi Anda dan hanya digunakan untuk memvalidasi batas 1× trial per PC serta batas maksimal 2 PC per Redeem Key.",
           },
           {
+            label: "Nama PC & Alamat IP",
+            text: "Saat mengaktifkan lisensi, nama PC Anda ikut dikirim agar perangkat Anda bisa dibedakan. Saat Anda memulai trial atau checkout, server kami menyimpan hash satu arah dari alamat IP Anda, bukan alamat IP-nya.",
+          },
+          {
             label: "Token Lisensi Offline",
             text: "Setelah aktivasi berhasil, server lisensi (wizzly.web.id) menerbitkan token bertanda tangan Ed25519 yang disimpan secara lokal (pro-entitlement.json) agar Wizzly Pro tetap berjalan normal saat offline, dengan validasi ulang berkala secara otomatis.",
           },
@@ -187,7 +207,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Cuaca & Jadwal Sholat",
-            text: "Mengirim koordinat/nama kota yang Anda pilih ke API cuaca publik (Open-Meteo) untuk mengambil prakiraan cuaca.",
+            text: "Mengirim kota atau koordinat yang Anda atur ke Open-Meteo untuk mengambil prakiraan cuaca. Kata yang Anda ketik saat mencari kota dikirim ke Open-Meteo dan OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Lokasi Otomatis",
+            text: "Saat Anda memakai lokasi otomatis, Wizzly meminta lokasi Anda dari Windows dan mengirim koordinatnya ke OpenStreetMap (Nominatim) untuk mencari nama kotanya. Jika tidak tersedia, atau jika kota belum diatur, ipwho.is atau GeoJS (get.geojs.io) memperkirakan kota Anda dari alamat IP.",
           },
           {
             label: "Lirik Lagu",
@@ -197,6 +221,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Kalender Eksternal (ICS)",
             text: "Jika Anda memasukkan URL kalender .ics sendiri, Wizzly mengunduh file .ics tersebut langsung dari URL yang Anda tentukan.",
           },
+          {
+            label: "Hari Libur Nasional",
+            text: "Jika Anda mengaktifkan hari libur nasional, Wizzly mengunduh kalender hari libur publik negara tersebut dari Google Calendar. Tidak diperlukan akun Google.",
+          },
+          {
+            label: "Kurs Mata Uang",
+            text: "Spotlight mengunduh kurs terbaru dari open.er-api.com. Jumlah uang yang Anda konversi tidak dikirim.",
+          },
         ],
       },
       {
@@ -204,7 +236,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Izin Lokasi Windows (Opsional)",
-            text: "Hanya digunakan oleh Windows 11 apabila Anda membuka panel pemindaian jaringan Wi-Fi di Dock/Top Bar (kebijakan sistem Windows 11 mewajibkan izin Lokasi untuk membaca daftar SSID Wi-Fi di sekitar). Wizzly tidak melacak atau mengirimkan lokasi GPS Anda ke server kami.",
+            text: "Dipakai untuk dua hal, dan hanya saat Anda menggunakannya: Windows 11 mewajibkannya untuk menampilkan jaringan Wi-Fi di sekitar, dan lokasi otomatis memakainya untuk mencari kota Anda bagi cuaca dan jadwal sholat. Wizzly tidak melacak lokasi Anda dan tidak pernah mengirimkannya ke server kami.",
           },
         ],
       },
@@ -240,7 +272,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Dasar Privasi",
     heading: "Dasar Privasi — Wizzly & Wizzly Pro",
     updatedLabel: "Kemas kini terakhir",
-    updatedDate: "18 Disember 2026",
+    updatedDate: "26 Disember 2026",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Laman Rasmi",
@@ -281,6 +313,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly menjana cincangan kriptografi sehala SHA-256 (wzd_...) daripada pengecam mesin tempatan. Cincangan ini tidak boleh diterbalikkan menjadi maklumat peribadi dan hanya digunakan untuk menguatkuasakan had 1 percubaan per PC serta had 2 PC bagi setiap Redeem Key.",
           },
           {
+            label: "Nama PC & Alamat IP",
+            text: "Apabila lesen diaktifkan, nama PC anda turut dihantar supaya peranti anda dapat dibezakan. Apabila anda memulakan percubaan atau pembayaran, pelayan kami menyimpan cincangan sehala alamat IP anda, bukan alamat itu sendiri.",
+          },
+          {
             label: "Token Lesen Luar Talian",
             text: "Selepas pengaktifan, wizzly.web.id mengeluarkan token bertandatangan Ed25519 yang disimpan secara tempatan (pro-entitlement.json) supaya Wizzly Pro berfungsi lancar secara luar talian dengan pengesahan semula berkala.",
           },
@@ -304,7 +340,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Cuaca & Waktu Solat",
-            text: "Menghantar bandar atau koordinat pilihan anda ke Open-Meteo untuk mendapatkan data ramalan cuaca.",
+            text: "Menghantar bandar atau koordinat yang anda tetapkan ke Open-Meteo untuk mendapatkan ramalan cuaca. Perkataan yang anda taip semasa mencari bandar dihantar ke Open-Meteo dan OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Lokasi Automatik",
+            text: "Apabila anda menggunakan lokasi automatik, Wizzly meminta lokasi anda daripada Windows dan menghantar koordinatnya ke OpenStreetMap (Nominatim) untuk mencari nama bandar. Jika tidak tersedia, atau jika bandar belum ditetapkan, ipwho.is atau GeoJS (get.geojs.io) menganggarkan bandar anda daripada alamat IP.",
           },
           {
             label: "Lirik Lagu",
@@ -314,6 +354,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Kalendar ICS Tersuai",
             text: "Jika anda menambah URL kalendar .ics, Wizzly memuat turun suapan tersebut terus daripada URL yang anda berikan.",
           },
+          {
+            label: "Cuti Umum",
+            text: "Jika anda menghidupkan cuti umum, Wizzly memuat turun kalendar cuti umum negara tersebut daripada Google Calendar. Akaun Google tidak diperlukan.",
+          },
+          {
+            label: "Kadar Pertukaran",
+            text: "Spotlight memuat turun kadar pertukaran semasa daripada open.er-api.com. Jumlah yang anda tukar tidak dihantar.",
+          },
         ],
       },
       {
@@ -321,7 +369,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Kebenaran Lokasi Windows (Pilihan)",
-            text: "Diperlukan oleh Windows 11 semata-mata jika anda membuka panel imbasan Wi-Fi di Wizzly untuk menyenaraikan SSID berdekatan. Wizzly tidak pernah menjejak atau memuat naik lokasi fizikal anda.",
+            text: "Digunakan untuk dua perkara, dan hanya apabila anda menggunakannya: Windows 11 memerlukannya untuk menyenaraikan rangkaian Wi-Fi berdekatan, dan lokasi automatik menggunakannya untuk mencari bandar anda bagi cuaca dan waktu solat. Wizzly tidak menjejak lokasi anda dan tidak pernah menghantarnya ke pelayan kami.",
           },
         ],
       },
@@ -357,7 +405,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Gizlilik Politikası",
     heading: "Gizlilik Politikası — Wizzly & Wizzly Pro",
     updatedLabel: "Son güncelleme",
-    updatedDate: "18 Aralık 2026",
+    updatedDate: "26 Aralık 2026",
     appLabel: "Uygulama",
     appValue: "Wizzly (Windows Masaüstü — Bağımsız .exe & Microsoft Store MSIX)",
     websiteLabel: "Resmi Web Sitesi",
@@ -398,6 +446,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly, yerel makine tanımlayıcılarından tek yönlü kriptografik SHA-256 özeti (wzd_...) oluşturur. Bu özet kişisel bilgilere geri çevrilemez ve yalnızca PC başına 1 deneme ile Redeem Key başına en fazla 2 PC sınırını doğrulamak için kullanılır.",
           },
           {
+            label: "Bilgisayar Adı ve IP Adresi",
+            text: "Lisans etkinleştirilirken cihazlarınızın ayırt edilebilmesi için bilgisayarınızın adı da gönderilir. Deneme sürümünü veya ödemeyi başlattığınızda sunucumuz IP adresinizin kendisini değil, tek yönlü özetini (hash) saklar.",
+          },
+          {
             label: "Çevrimdışı Lisans Belirteci",
             text: "Etkinleştirme sonrasında wizzly.web.id, Wizzly Pro'nun çevrimdışı sorunsuz çalışması için yerel olarak (pro-entitlement.json) saklanan Ed25519 imzalı bir belirteç üretir ve arka planda periyodik olarak yeniden doğrular.",
           },
@@ -421,7 +473,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Hava Durumu ve Namaz Vakitleri",
-            text: "Hava tahmini verilerini almak için seçtiğiniz şehir veya koordinatları Open-Meteo'ya gönderir.",
+            text: "Hava tahminini almak için ayarladığınız şehri veya koordinatları Open-Meteo'ya gönderir. Şehir ararken yazdıklarınız Open-Meteo ve OpenStreetMap'e (Nominatim) gönderilir.",
+          },
+          {
+            label: "Otomatik Konum",
+            text: "Otomatik konumu kullandığınızda Wizzly konumunuzu Windows'tan ister ve şehir adını bulmak için koordinatları OpenStreetMap'e (Nominatim) gönderir. Bu mümkün değilse veya şehir ayarlanmamışsa ipwho.is ya da GeoJS (get.geojs.io) şehrinizi IP adresinizden tahmin eder.",
           },
           {
             label: "Şarkı Sözleri",
@@ -431,6 +487,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Özel ICS Takvimleri",
             text: "Bir .ics takvim URL'si eklerseniz Wizzly bu akışı doğrudan belirttiğiniz URL'den indirir.",
           },
+          {
+            label: "Resmî Tatiller",
+            text: "Resmî tatilleri açarsanız Wizzly ilgili ülkenin herkese açık tatil takvimini Google Takvim'den indirir. Bunun için Google hesabı gerekmez.",
+          },
+          {
+            label: "Döviz Kurları",
+            text: "Spotlight güncel kurları open.er-api.com adresinden indirir. Çevirdiğiniz tutarlar gönderilmez.",
+          },
         ],
       },
       {
@@ -438,7 +502,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Windows Konum İzni (İsteğe Bağlı)",
-            text: "Windows 11 politikası gereği yalnızca Wizzly içindeki Wi-Fi tarama panelini açıp yakındaki SSID'leri listelemek istediğinizde gereklidir. Wizzly fiziksel konumunuzu asla takip etmez veya yüklemez.",
+            text: "İki amaçla ve yalnızca siz kullandığınızda kullanılır: Windows 11, yakındaki Wi-Fi ağlarını listelemek için bu izni ister; otomatik konum ise hava durumu ve namaz vakitleri için şehrinizi bulmakta kullanır. Wizzly konumunuzu takip etmez ve kendi sunucularımıza asla göndermez.",
           },
         ],
       },
@@ -474,7 +538,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "隐私政策",
     heading: "隐私政策 — Wizzly 与 Wizzly Pro",
     updatedLabel: "最后更新",
-    updatedDate: "2026年12月18日",
+    updatedDate: "2026年12月26日",
     appLabel: "应用程序",
     appValue: "Wizzly（Windows 桌面端 — 独立版 .exe 与 Microsoft Store MSIX）",
     websiteLabel: "官方网站",
@@ -515,6 +579,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly 基于本地设备标识生成单向加密 SHA-256 哈希值（wzd_...）。该哈希无法反推为任何个人信息，仅用于校验每台 PC 限 1 次试用及每个兑换码最多激活 2 台 PC 的规则。",
           },
           {
+            label: "电脑名称与 IP 地址",
+            text: "激活许可证时会同时发送您的电脑名称，以便区分您的设备。当您开始试用或结账时，我们的服务器仅保存您 IP 地址的单向哈希值，而非地址本身。",
+          },
+          {
             label: "离线许可令牌",
             text: "激活成功后，wizzly.web.id 会签发一个经 Ed25519 签名的令牌并存储在本地（pro-entitlement.json），使 Wizzly Pro 在离线状态下也能正常使用，并在联网时定期后台续验。",
           },
@@ -538,7 +606,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "天气与礼拜时间",
-            text: "将您选择的城市或坐标发送至公共天气接口 Open-Meteo 以获取天气预报。",
+            text: "将您设置的城市或坐标发送至 Open-Meteo 以获取天气预报。您搜索城市时输入的内容会发送至 Open-Meteo 和 OpenStreetMap（Nominatim）。",
+          },
+          {
+            label: "自动定位",
+            text: "使用自动定位时，Wizzly 会向 Windows 请求您的位置，并将坐标发送至 OpenStreetMap（Nominatim）以查找城市名称。若无法获取位置，或尚未设置城市，则由 ipwho.is 或 GeoJS（get.geojs.io）根据您的 IP 地址估算所在城市。",
           },
           {
             label: "歌词服务",
@@ -548,6 +620,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "自定义 ICS 日历",
             text: "若您自行添加 .ics 日历链接，Wizzly 将直接从您提供的 URL 获取该订阅源。",
           },
+          {
+            label: "法定节假日",
+            text: "若您开启法定节假日，Wizzly 会从 Google 日历下载该国家或地区的公共节假日日历，无需 Google 账号。",
+          },
+          {
+            label: "汇率",
+            text: "Spotlight 从 open.er-api.com 下载最新汇率。您换算的金额不会被发送。",
+          },
         ],
       },
       {
@@ -555,7 +635,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Windows 位置权限（可选）",
-            text: "仅当您在 Wizzly 中打开 Wi-Fi 扫描面板查看附近 SSID 时，Windows 11 系统策略要求授予位置权限。Wizzly 绝不会追踪或上传您的物理位置。",
+            text: "仅在您使用以下两项功能时使用：Windows 11 要求授予此权限才能列出附近的 Wi-Fi 网络；自动定位用它查找您所在的城市，以提供天气和礼拜时间。Wizzly 不会追踪您的位置，也绝不会将其发送至我们自己的服务器。",
           },
         ],
       },
@@ -589,7 +669,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "隱私權政策",
     heading: "隱私權政策 — Wizzly 與 Wizzly Pro",
     updatedLabel: "最後更新",
-    updatedDate: "2026年12月18日",
+    updatedDate: "2026年12月26日",
     appLabel: "應用程式",
     appValue: "Wizzly（Windows 桌面版 — 獨立安裝版 .exe 與 Microsoft Store MSIX）",
     websiteLabel: "官方網站",
@@ -630,6 +710,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly 會依據本機硬體識別碼產生單向加密 SHA-256 雜湊值（wzd_...）。此雜湊值無法反推為個人資訊，僅用於驗證每台電腦限試用 1 次，以及每組兌換金鑰最多啟用 2 台電腦。",
           },
           {
+            label: "電腦名稱與 IP 位址",
+            text: "啟用授權時會一併傳送您的電腦名稱，以便區分您的裝置。當您開始試用或結帳時，我們的伺服器僅保存您 IP 位址的單向雜湊值，而非位址本身。",
+          },
+          {
             label: "離線授權權杖",
             text: "啟用成功後，wizzly.web.id 會簽發經 Ed25519 簽章的權杖並儲存於本機（pro-entitlement.json），讓 Wizzly Pro 在離線時依然順暢運作，並於連線時定期在背景重新驗證。",
           },
@@ -653,7 +737,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "天氣與禮拜時間",
-            text: "將您選擇的城市或座標傳送至公開天氣 API（Open-Meteo）以取得天氣預報。",
+            text: "將您設定的城市或座標傳送至 Open-Meteo 以取得天氣預報。您搜尋城市時輸入的內容會傳送至 Open-Meteo 與 OpenStreetMap（Nominatim）。",
+          },
+          {
+            label: "自動定位",
+            text: "使用自動定位時，Wizzly 會向 Windows 要求您的位置，並將座標傳送至 OpenStreetMap（Nominatim）以查詢城市名稱。若無法取得位置，或尚未設定城市，則由 ipwho.is 或 GeoJS（get.geojs.io）依您的 IP 位址估算所在城市。",
           },
           {
             label: "歌詞功能",
@@ -663,6 +751,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "自訂 ICS 行事曆",
             text: "若您自行加入 .ics 行事曆連結，Wizzly 會直接從您提供的 URL 擷取該行事曆。",
           },
+          {
+            label: "國定假日",
+            text: "若您開啟國定假日，Wizzly 會從 Google 日曆下載該國家或地區的公開假日行事曆，不需要 Google 帳號。",
+          },
+          {
+            label: "匯率",
+            text: "Spotlight 會從 open.er-api.com 下載最新匯率。您換算的金額不會被傳送。",
+          },
         ],
       },
       {
@@ -670,7 +766,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Windows 位置權限（選用）",
-            text: "僅當您在 Wizzly 中開啟 Wi-Fi 掃描面板以列出附近 SSID 時，依 Windows 11 系統規範需要位置權限。Wizzly 絕不會追蹤或上傳您的實際位置。",
+            text: "僅在您使用下列兩項功能時使用：Windows 11 要求此權限才能列出附近的 Wi-Fi 網路；自動定位用它找出您所在的城市，以提供天氣與禮拜時間。Wizzly 不會追蹤您的位置，也絕不會將其傳送至我們自己的伺服器。",
           },
         ],
       },
@@ -704,7 +800,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Política de Privacidad",
     heading: "Política de Privacidad — Wizzly y Wizzly Pro",
     updatedLabel: "Última actualización",
-    updatedDate: "18 de diciembre de 2026",
+    updatedDate: "26 de diciembre de 2026",
     appLabel: "Aplicación",
     appValue: "Wizzly (Escritorio Windows — Instalador .exe y Microsoft Store MSIX)",
     websiteLabel: "Sitio Web Oficial",
@@ -745,6 +841,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly genera un hash criptográfico unidireccional SHA-256 (wzd_...) a partir de identificadores locales del equipo. Este hash no puede revertirse a información personal y se utiliza únicamente para aplicar el límite de 1 prueba por PC y el límite de 2 PC por clave de licencia.",
           },
           {
+            label: "Nombre del PC y dirección IP",
+            text: "Al activar una licencia también se envía el nombre de tu PC, para poder distinguir tus equipos. Cuando inicias la prueba o un pago, nuestro servidor guarda un hash unidireccional de tu dirección IP, no la dirección en sí.",
+          },
+          {
             label: "Token de Licencia Sin Conexión",
             text: "Tras la activación, wizzly.web.id emite un token firmado con Ed25519 guardado localmente (pro-entitlement.json) para que Wizzly Pro funcione sin conexión, con revalidación periódica en segundo plano.",
           },
@@ -768,7 +868,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Clima y Horarios de Oración",
-            text: "Envía la ciudad o coordenadas seleccionadas a la API pública Open-Meteo para obtener el pronóstico.",
+            text: "Envía a Open-Meteo la ciudad o las coordenadas que hayas configurado para obtener el pronóstico. Lo que escribes al buscar una ciudad se envía a Open-Meteo y OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Ubicación automática",
+            text: "Cuando usas la ubicación automática, Wizzly pide tu ubicación a Windows y envía las coordenadas a OpenStreetMap (Nominatim) para encontrar el nombre de la ciudad. Si no está disponible, o si no hay ninguna ciudad configurada, ipwho.is o GeoJS (get.geojs.io) estima tu ciudad a partir de tu dirección IP.",
           },
           {
             label: "Letras de Canciones",
@@ -778,6 +882,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Calendarios ICS Personalizados",
             text: "Si añades una URL de calendario .ics, Wizzly descarga ese feed directamente desde la URL que indiques.",
           },
+          {
+            label: "Festivos nacionales",
+            text: "Si activas los festivos nacionales, Wizzly descarga de Google Calendar el calendario público de festivos de ese país. No interviene ninguna cuenta de Google.",
+          },
+          {
+            label: "Tipos de cambio",
+            text: "Spotlight descarga los tipos de cambio actuales de open.er-api.com. Las cantidades que conviertes no se envían.",
+          },
         ],
       },
       {
@@ -785,7 +897,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Permiso de Ubicación de Windows (Opcional)",
-            text: "Requerido por Windows 11 únicamente si abres el panel de escaneo Wi-Fi en Wizzly para listar redes SSID cercanas. Wizzly nunca rastrea ni envía tu ubicación física.",
+            text: "Se usa para dos cosas, y solo cuando las utilizas: Windows 11 lo exige para mostrar las redes Wi-Fi cercanas, y la ubicación automática lo usa para encontrar tu ciudad para el tiempo y los horarios de oración. Wizzly no rastrea tu ubicación y nunca la envía a nuestros propios servidores.",
           },
         ],
       },
@@ -821,7 +933,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Política de Privacidade",
     heading: "Política de Privacidade — Wizzly e Wizzly Pro",
     updatedLabel: "Última atualização",
-    updatedDate: "18 de dezembro de 2026",
+    updatedDate: "26 de dezembro de 2026",
     appLabel: "Aplicativo",
     appValue: "Wizzly (Desktop Windows — Instalador .exe e Microsoft Store MSIX)",
     websiteLabel: "Site Oficial",
@@ -862,6 +974,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "O Wizzly gera um hash criptográfico unilateral SHA-256 (wzd_...) a partir de identificadores locais da máquina. Esse hash não pode ser revertido em informações pessoais e é usado apenas para aplicar a regra de 1 teste por PC e o limite de 2 PCs por Redeem Key.",
           },
           {
+            label: "Nome do PC e endereço IP",
+            text: "Ao ativar uma licença, o nome do seu PC também é enviado, para que seus dispositivos possam ser diferenciados. Quando você inicia o teste ou um pagamento, nosso servidor guarda um hash unidirecional do seu endereço IP, não o endereço em si.",
+          },
+          {
             label: "Token de Licença Offline",
             text: "Após a ativação, o wizzly.web.id emite um token assinado com Ed25519 salvo localmente (pro-entitlement.json) para que o Wizzly Pro funcione offline sem interrupções, com revalidação periódica em segundo plano.",
           },
@@ -885,7 +1001,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Clima e Horários de Oração",
-            text: "Envia a cidade ou coordenadas selecionadas à API pública Open-Meteo para obter a previsão do tempo.",
+            text: "Envia ao Open-Meteo a cidade ou as coordenadas que você definiu para obter a previsão do tempo. O que você digita ao procurar uma cidade é enviado ao Open-Meteo e ao OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Localização automática",
+            text: "Quando você usa a localização automática, o Wizzly pede sua localização ao Windows e envia as coordenadas ao OpenStreetMap (Nominatim) para encontrar o nome da cidade. Se não estiver disponível, ou se nenhuma cidade estiver definida, o ipwho.is ou o GeoJS (get.geojs.io) estima sua cidade a partir do endereço IP.",
           },
           {
             label: "Letras de Músicas",
@@ -895,6 +1015,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Calendários ICS Personalizados",
             text: "Se você adicionar uma URL de calendário .ics, o Wizzly busca o feed diretamente do endereço informado.",
           },
+          {
+            label: "Feriados nacionais",
+            text: "Se você ativar os feriados nacionais, o Wizzly baixa do Google Agenda o calendário público de feriados do país. Nenhuma conta do Google é necessária.",
+          },
+          {
+            label: "Taxas de câmbio",
+            text: "O Spotlight baixa as taxas de câmbio atuais de open.er-api.com. Os valores que você converte não são enviados.",
+          },
         ],
       },
       {
@@ -902,7 +1030,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Permissão de Localização do Windows (Opcional)",
-            text: "Exigida pelo Windows 11 somente se você abrir o painel de varredura Wi-Fi no Wizzly para listar redes SSID próximas. O Wizzly nunca rastreia nem envia sua localização física.",
+            text: "Usada para duas coisas, e somente quando você as utiliza: o Windows 11 a exige para listar redes Wi-Fi próximas, e a localização automática a usa para encontrar sua cidade para o clima e os horários de oração. O Wizzly não rastreia sua localização e nunca a envia aos nossos próprios servidores.",
           },
         ],
       },
@@ -938,7 +1066,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Політика конфіденційності",
     heading: "Політика конфіденційності — Wizzly та Wizzly Pro",
     updatedLabel: "Останнє оновлення",
-    updatedDate: "18 грудня 2026 р.",
+    updatedDate: "26 грудня 2026 р.",
     appLabel: "Застосунок",
     appValue: "Wizzly (Windows Desktop — Окремий .exe та Microsoft Store MSIX)",
     websiteLabel: "Офіційний сайт",
@@ -979,6 +1107,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly генерує односторонній криптографічний хеш SHA-256 (wzd_...) на основі локальних ідентифікаторів машини. Його неможливо перетворити на персональні дані; він використовується лише для дотримання правила 1 пробного періоду на ПК та ліміту до 2 ПК на один Redeem Key.",
           },
           {
+            label: "Ім'я ПК та IP-адреса",
+            text: "Під час активації ліцензії також надсилається ім'я вашого ПК, щоб можна було розрізняти ваші пристрої. Коли ви починаєте пробний період або оплату, наш сервер зберігає односторонній хеш вашої IP-адреси, а не саму адресу.",
+          },
+          {
             label: "Офлайн-токен ліцензії",
             text: "Після активації wizzly.web.id видає підписаний Ed25519 токен, що зберігається локально (pro-entitlement.json), завдяки чому Wizzly Pro стабільно працює офлайн із періодичною фоновою перевіркою.",
           },
@@ -1002,7 +1134,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Погода та розклад молитов",
-            text: "Надсилає обране місто або координати до публічного API Open-Meteo для отримання прогнозу.",
+            text: "Надсилає вказане вами місто або координати до Open-Meteo, щоб отримати прогноз. Те, що ви вводите під час пошуку міста, надсилається до Open-Meteo та OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Автоматичне визначення місця",
+            text: "Коли ви користуєтеся автоматичним визначенням, Wizzly запитує ваше місцезнаходження у Windows і надсилає координати до OpenStreetMap (Nominatim), щоб знайти назву міста. Якщо це недоступно або місто не вказано, ipwho.is чи GeoJS (get.geojs.io) приблизно визначає ваше місто за IP-адресою.",
           },
           {
             label: "Тексти пісень",
@@ -1012,6 +1148,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Власні ICS-календарі",
             text: "Якщо ви додаєте URL календаря .ics, Wizzly завантажує стрічку напряму з указаної вами адреси.",
           },
+          {
+            label: "Державні свята",
+            text: "Якщо ви ввімкнете державні свята, Wizzly завантажить загальнодоступний календар свят цієї країни з Google Календаря. Обліковий запис Google для цього не потрібен.",
+          },
+          {
+            label: "Курси валют",
+            text: "Spotlight завантажує актуальні курси валют з open.er-api.com. Суми, які ви конвертуєте, не надсилаються.",
+          },
         ],
       },
       {
@@ -1019,7 +1163,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Дозвіл на геолокацію Windows (необов'язково)",
-            text: "Вимагається Windows 11 виключно якщо ви відкриваєте панель сканування Wi-Fi у Wizzly для перегляду доступних SSID. Wizzly ніколи не відстежує й не передає ваше фізичне місцезнаходження.",
+            text: "Використовується для двох речей і лише тоді, коли ви ними користуєтеся: Windows 11 вимагає його, щоб показати мережі Wi-Fi поблизу, а автоматичне визначення місця знаходить за ним ваше місто для погоди й часу молитов. Wizzly не відстежує ваше місцезнаходження й ніколи не надсилає його на наші власні сервери.",
           },
         ],
       },
@@ -1055,7 +1199,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Polityka Prywatności",
     heading: "Polityka Prywatności — Wizzly i Wizzly Pro",
     updatedLabel: "Ostatnia aktualizacja",
-    updatedDate: "18 grudnia 2026",
+    updatedDate: "26 grudnia 2026",
     appLabel: "Aplikacja",
     appValue: "Wizzly (Windows Desktop — Wersja .exe i Microsoft Store MSIX)",
     websiteLabel: "Oficjalna strona",
@@ -1096,6 +1240,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly generuje jednokierunkowy kryptograficzny skrót SHA-256 (wzd_...) na podstawie lokalnych identyfikatorów komputera. Skrótu nie można odwrócić do danych osobowych; służy wyłącznie do egzekwowania limitu 1 okresu próbnego na PC oraz limitu 2 komputerów na jeden klucz Redeem Key.",
           },
           {
+            label: "Nazwa komputera i adres IP",
+            text: "Podczas aktywacji licencji wysyłana jest też nazwa komputera, aby można było odróżnić Twoje urządzenia. Gdy rozpoczynasz okres próbny lub płatność, nasz serwer przechowuje jednokierunkowy skrót (hash) Twojego adresu IP, a nie sam adres.",
+          },
+          {
             label: "Token licencji offline",
             text: "Po aktywacji serwer wizzly.web.id wydaje token podpisany kluczem Ed25519 i zapisywany lokalnie (pro-entitlement.json), dzięki czemu Wizzly Pro działa płynnie offline z okresową weryfikacją w tle.",
           },
@@ -1119,7 +1267,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Pogoda i pory modlitw",
-            text: "Wysyła wybrane miasto lub współrzędne do publicznego API Open-Meteo w celu pobrania prognozy pogody.",
+            text: "Wysyła ustawione przez Ciebie miasto lub współrzędne do Open-Meteo, aby pobrać prognozę. To, co wpisujesz podczas wyszukiwania miasta, trafia do Open-Meteo i OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Automatyczna lokalizacja",
+            text: "Gdy korzystasz z automatycznej lokalizacji, Wizzly pyta system Windows o Twoje położenie i wysyła współrzędne do OpenStreetMap (Nominatim), aby znaleźć nazwę miasta. Jeśli jest to niedostępne lub miasto nie zostało ustawione, ipwho.is albo GeoJS (get.geojs.io) szacuje Twoje miasto na podstawie adresu IP.",
           },
           {
             label: "Teksty piosenek",
@@ -1129,6 +1281,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Własne kalendarze ICS",
             text: "Jeśli dodasz adres URL kalendarza .ics, Wizzly pobiera dane bezpośrednio z podanego adresu.",
           },
+          {
+            label: "Święta państwowe",
+            text: "Jeśli włączysz święta państwowe, Wizzly pobierze publiczny kalendarz świąt danego kraju z Kalendarza Google. Konto Google nie jest do tego potrzebne.",
+          },
+          {
+            label: "Kursy walut",
+            text: "Spotlight pobiera aktualne kursy walut z open.er-api.com. Przeliczane kwoty nie są wysyłane.",
+          },
         ],
       },
       {
@@ -1136,7 +1296,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Uprawnienie lokalizacji Windows (opcjonalne)",
-            text: "Wymagane przez Windows 11 wyłącznie w przypadku otwarcia panelu skanowania Wi-Fi w Wizzly w celu wyświetlenia pobliskich sieci SSID. Wizzly nigdy nie śledzi ani nie wysyła Twojej lokalizacji fizycznej.",
+            text: "Używane do dwóch rzeczy i tylko wtedy, gdy z nich korzystasz: Windows 11 wymaga go do wyświetlenia pobliskich sieci Wi-Fi, a automatyczna lokalizacja znajduje dzięki niemu Twoje miasto na potrzeby pogody i godzin modlitw. Wizzly nie śledzi Twojej lokalizacji i nigdy nie wysyła jej na nasze własne serwery.",
           },
         ],
       },
@@ -1172,7 +1332,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
     badge: "Chính sách bảo mật",
     heading: "Chính sách bảo mật — Wizzly & Wizzly Pro",
     updatedLabel: "Cập nhật lần cuối",
-    updatedDate: "18 tháng 12, 2026",
+    updatedDate: "26 tháng 12, 2026",
     appLabel: "Ứng dụng",
     appValue: "Wizzly (Windows Desktop — Bản độc lập .exe & Microsoft Store MSIX)",
     websiteLabel: "Trang web chính thức",
@@ -1213,6 +1373,10 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             text: "Wizzly tạo mã băm mật mã một chiều SHA-256 (wzd_...) từ định danh máy cục bộ. Mã băm này không thể đảo ngược thành thông tin cá nhân và chỉ dùng để kiểm soát giới hạn 1 lần dùng thử mỗi PC cũng như tối đa 2 PC cho mỗi Redeem Key.",
           },
           {
+            label: "Tên PC và địa chỉ IP",
+            text: "Khi kích hoạt giấy phép, tên PC của bạn cũng được gửi để có thể phân biệt các thiết bị của bạn. Khi bạn bắt đầu dùng thử hoặc thanh toán, máy chủ của chúng tôi lưu mã băm một chiều của địa chỉ IP, không lưu chính địa chỉ đó.",
+          },
+          {
             label: "Token bản quyền ngoại tuyến",
             text: "Sau khi kích hoạt thành công, wizzly.web.id cấp token có chữ ký Ed25519 lưu cục bộ (pro-entitlement.json) giúp Wizzly Pro hoạt động mượt mà khi ngoại tuyến, kèm xác thực lại định kỳ ở chế độ nền.",
           },
@@ -1236,7 +1400,11 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Thời tiết & Giờ cầu nguyện",
-            text: "Gửi thành phố hoặc tọa độ bạn chọn tới API thời tiết công khai Open-Meteo để lấy dự báo.",
+            text: "Gửi thành phố hoặc tọa độ bạn đã đặt tới Open-Meteo để lấy dự báo. Nội dung bạn nhập khi tìm thành phố được gửi tới Open-Meteo và OpenStreetMap (Nominatim).",
+          },
+          {
+            label: "Vị trí tự động",
+            text: "Khi bạn dùng vị trí tự động, Wizzly hỏi Windows vị trí của bạn và gửi tọa độ tới OpenStreetMap (Nominatim) để tìm tên thành phố. Nếu không có vị trí, hoặc chưa đặt thành phố, ipwho.is hoặc GeoJS (get.geojs.io) sẽ ước tính thành phố của bạn từ địa chỉ IP.",
           },
           {
             label: "Lời bài hát",
@@ -1246,6 +1414,14 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
             label: "Lịch ICS tùy chỉnh",
             text: "Nếu bạn thêm đường dẫn lịch .ics, Wizzly sẽ tải nguồn cấp trực tiếp từ URL bạn cung cấp.",
           },
+          {
+            label: "Ngày lễ quốc gia",
+            text: "Nếu bạn bật ngày lễ quốc gia, Wizzly tải lịch ngày lễ công khai của quốc gia đó từ Google Lịch. Việc này không cần tài khoản Google.",
+          },
+          {
+            label: "Tỷ giá",
+            text: "Spotlight tải tỷ giá hiện tại từ open.er-api.com. Số tiền bạn quy đổi không được gửi đi.",
+          },
         ],
       },
       {
@@ -1253,7 +1429,7 @@ export const PRIVACY_POLICY_DOCS: Record<Lang, LegalDocument> = {
         bullets: [
           {
             label: "Quyền Vị trí Windows (Tùy chọn)",
-            text: "Chỉ được Windows 11 yêu cầu nếu bạn mở bảng quét mạng Wi-Fi trong Wizzly để hiển thị các SSID xung quanh. Wizzly không bao giờ theo dõi hoặc tải lên vị trí thực của bạn.",
+            text: "Được dùng cho hai việc, và chỉ khi bạn sử dụng chúng: Windows 11 yêu cầu quyền này để liệt kê các mạng Wi-Fi gần đó, và vị trí tự động dùng quyền này để tìm thành phố của bạn cho thời tiết và giờ cầu nguyện. Wizzly không theo dõi vị trí của bạn và không bao giờ gửi vị trí đó tới máy chủ của chúng tôi.",
           },
         ],
       },
