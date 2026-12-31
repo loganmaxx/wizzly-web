@@ -93,6 +93,18 @@ export interface RoadmapItem {
 export type BugReportStatus = "open" | "in_progress" | "fixed" | "wont_fix";
 export type BugSeverity = "low" | "medium" | "high" | "critical";
 
+export const BUG_ATTACHMENTS_BUCKET = "bug-attachments";
+export const BUG_MAX_ATTACHMENTS = 3;
+export const BUG_MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+export const BUG_MAX_VIDEO_BYTES = 20 * 1024 * 1024;
+
+export interface BugAttachmentItem {
+  path: string;
+  name: string;
+  type: string;
+  size: number;
+}
+
 export interface WizzlyBugReportRow {
   id: number;
   title: string;
@@ -103,6 +115,8 @@ export interface WizzlyBugReportRow {
   windows_version: string;
   reporter_name: string | null;
   reporter_contact: string | null;
+  attachments?: BugAttachmentItem[] | null;
+  media_link?: string | null;
   status: BugReportStatus;
   admin_note: string | null;
   fixed_in_version: string | null;
@@ -118,10 +132,12 @@ create table if not exists public.wizzly_bug_reports (
   description text not null,
   category text not null default 'Other',
   severity text not null default 'medium',
-  app_version text not null default '1.0.1',
+  app_version text not null default '1.1.0',
   windows_version text not null default 'Windows 11',
   reporter_name text,
   reporter_contact text,
+  attachments jsonb not null default '[]'::jsonb,
+  media_link text,
   status text not null default 'open',
   admin_note text,
   fixed_in_version text,
@@ -129,6 +145,10 @@ create table if not exists public.wizzly_bug_reports (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+
+alter table public.wizzly_bug_reports
+  add column if not exists attachments jsonb not null default '[]'::jsonb,
+  add column if not exists media_link text;
 
 alter table public.wizzly_bug_reports enable row level security;
 
@@ -157,7 +177,32 @@ drop policy if exists "Admins can delete bug reports" on public.wizzly_bug_repor
 create policy "Admins can delete bug reports"
   on public.wizzly_bug_reports for delete
   to authenticated
-  using (exists (select 1 from public.wizzly_admins a where a.user_id = auth.uid()));`;
+  using (exists (select 1 from public.wizzly_admins a where a.user_id = auth.uid()));
+
+-- Private bucket storage policies (create bucket 'bug-attachments' with Public = OFF)
+drop policy if exists "Anyone can upload bug attachments" on storage.objects;
+create policy "Anyone can upload bug attachments"
+  on storage.objects for insert
+  to anon, authenticated
+  with check (bucket_id = 'bug-attachments');
+
+drop policy if exists "Admins can read bug attachments" on storage.objects;
+create policy "Admins can read bug attachments"
+  on storage.objects for select
+  to authenticated
+  using (
+    bucket_id = 'bug-attachments'
+    and exists (select 1 from public.wizzly_admins a where a.user_id = auth.uid())
+  );
+
+drop policy if exists "Admins can delete bug attachments" on storage.objects;
+create policy "Admins can delete bug attachments"
+  on storage.objects for delete
+  to authenticated
+  using (
+    bucket_id = 'bug-attachments'
+    and exists (select 1 from public.wizzly_admins a where a.user_id = auth.uid())
+  );`;
 
 export type DualMonitorInterest = "very_interested" | "nice_to_have" | "single_monitor";
 export type PriceFeedbackChoice = "buy_now" | "bundle_more" | "too_high" | "free_only";

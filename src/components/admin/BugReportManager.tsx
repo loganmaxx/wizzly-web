@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   AlertTriangle,
   Bug,
@@ -11,15 +11,19 @@ import {
   Clock,
   Copy,
   Database,
+  ExternalLink,
   Loader2,
+  Paperclip,
   RefreshCw,
   Save,
   Search,
   Trash2,
 } from "lucide-react";
 import {
+  BUG_ATTACHMENTS_BUCKET,
   BUG_REPORTS_SETUP_SQL,
   getSupabaseClient,
+  type BugAttachmentItem,
   type BugReportStatus,
   type BugSeverity,
   type WizzlyBugReportRow,
@@ -38,22 +42,22 @@ const STATUS_META: Record<
   open: {
     label: "Belum Fix",
     badgeClass:
-      "border-[#FF647C]/35 bg-[#FF647C]/12 text-[#FF647C]",
+      "border-rose-500/35 dark:border-rose-400/35 bg-[#FF647C]/12 text-rose-600 dark:text-rose-400",
   },
   in_progress: {
     label: "Dikerjakan",
     badgeClass:
-      "border-[#FFBD59]/35 bg-[#FFBD59]/12 text-[#FFBD59]",
+      "border-[#FFBD59]/35 bg-[#FFBD59]/12 text-amber-700 dark:text-amber-300",
   },
   fixed: {
     label: "Sudah Fix",
     badgeClass:
-      "border-[#38D996]/35 bg-[#38D996]/12 text-[#38D996]",
+      "border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 text-emerald-700 dark:text-emerald-300",
   },
   wont_fix: {
     label: "Ditutup",
     badgeClass:
-      "border-[#263957] bg-[#1B2B49] text-[#AAB9D4]",
+      "border-[var(--band-border)] dark:border-white/10 bg-[#EFF2F8] dark:bg-[#1A1A22] text-[#5A6785] dark:text-[#A1A1AA]",
   },
 };
 
@@ -64,24 +68,147 @@ const SEVERITY_META: Record<
   low: {
     label: "Low",
     dotClass: "bg-[#38D996]",
-    badgeClass: "border-[#38D996]/30 bg-[#38D996]/10 text-[#38D996]",
+    badgeClass: "border-emerald-500/30 dark:border-emerald-400/30 bg-emerald-500/10 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
   },
   medium: {
     label: "Medium",
     dotClass: "bg-[#31C8FF]",
-    badgeClass: "border-[#31C8FF]/30 bg-[#31C8FF]/10 text-[#31C8FF]",
+    badgeClass: "border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 text-[#1557E6] dark:text-[#FFD24A]",
   },
   high: {
     label: "High",
     dotClass: "bg-[#FFBD59]",
-    badgeClass: "border-[#FFBD59]/30 bg-[#FFBD59]/10 text-[#FFBD59]",
+    badgeClass: "border-amber-500/30 dark:border-amber-400/30 bg-amber-500/12 dark:bg-amber-500/12 text-amber-700 dark:text-amber-300",
   },
   critical: {
     label: "Critical",
     dotClass: "bg-[#FF647C]",
-    badgeClass: "border-[#FF647C]/35 bg-[#FF647C]/15 text-[#FF647C]",
+    badgeClass: "border-rose-500/35 dark:border-rose-400/35 bg-rose-500/12 dark:bg-rose-500/15 text-rose-600 dark:text-rose-400",
   },
 };
+
+function BugAttachmentsViewer({
+  attachments,
+  mediaLink,
+}: {
+  attachments: BugAttachmentItem[];
+  mediaLink?: string | null;
+}) {
+  const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(attachments.length > 0);
+
+  useEffect(() => {
+    let active = true;
+    if (attachments.length === 0) {
+      setLoading(false);
+      return;
+    }
+
+    (async () => {
+      try {
+        const supabase = getSupabaseClient();
+        const entries: Record<string, string> = {};
+        for (const item of attachments) {
+          const { data } = await supabase.storage
+            .from(BUG_ATTACHMENTS_BUCKET)
+            .createSignedUrl(item.path, 3600);
+          if (data?.signedUrl) {
+            entries[item.path] = data.signedUrl;
+          }
+        }
+        if (active) setSignedUrls(entries);
+      } finally {
+        if (active) setLoading(false);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [attachments]);
+
+  if (attachments.length === 0 && !mediaLink) return null;
+
+  return (
+    <div className="space-y-2.5">
+      <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
+        Lampiran ({attachments.length + (mediaLink ? 1 : 0)})
+      </p>
+
+      {mediaLink && (
+        <a
+          href={mediaLink}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-1.5 rounded-xl border border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 px-3 py-1.5 text-xs font-semibold text-[#1557E6] dark:text-[#FFD24A] transition hover:bg-[#31C8FF]/20"
+        >
+          <ExternalLink className="h-3.5 w-3.5" />
+          <span className="max-w-[360px] truncate">{mediaLink}</span>
+        </a>
+      )}
+
+      {loading ? (
+        <div className="flex items-center gap-2 text-xs text-[#5A6785] dark:text-[#A1A1AA]">
+          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          <span>Memuat pratinjau privat...</span>
+        </div>
+      ) : (
+        attachments.length > 0 && (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {attachments.map((item) => {
+              const url = signedUrls[item.path];
+              const isVideo = item.type.startsWith("video/");
+              if (!url) {
+                return (
+                  <div
+                    key={item.path}
+                    className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#5A6785] dark:text-[#A1A1AA]"
+                  >
+                    Gagal memuat: {item.name}
+                  </div>
+                );
+              }
+              return (
+                <div
+                  key={item.path}
+                  className="overflow-hidden rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]"
+                >
+                  {isVideo ? (
+                    <video
+                      src={url}
+                      controls
+                      preload="metadata"
+                      className="max-h-60 w-full bg-black"
+                    />
+                  ) : (
+                    <a href={url} target="_blank" rel="noopener noreferrer" className="block">
+                      <img
+                        src={url}
+                        alt={item.name}
+                        className="max-h-56 w-full object-contain bg-[#F6F7FB] dark:bg-[#09090B]"
+                      />
+                    </a>
+                  )}
+                  <div className="flex items-center justify-between gap-2 border-t border-[var(--band-border)] dark:border-white/10 px-3 py-1.5 text-[11px] text-[#5A6785] dark:text-[#A1A1AA]">
+                    <span className="truncate">{item.name}</span>
+                    <a
+                      href={url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 font-semibold text-[#1557E6] dark:text-[#FFD24A] hover:underline"
+                    >
+                      Buka
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )
+      )}
+    </div>
+  );
+}
 
 export function BugReportManager({
   reports,
@@ -153,33 +280,33 @@ export function BugReportManager({
     };
 
     return (
-      <div className="surface-card rounded-3xl p-6 sm:p-8">
+      <div className="surface-card rounded-[28px] p-6 sm:p-8">
         <div className="flex items-start gap-3">
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#FFBD59]/35 bg-[#FFBD59]/12 text-[#FFBD59]">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#FFBD59]/35 bg-[#FFBD59]/12 text-amber-700 dark:text-amber-300">
             <Database className="h-5 w-5" />
           </span>
           <div>
-            <h2 className="text-base font-bold text-[#F5F8FF] sm:text-lg">
+            <h2 className="text-base font-bold text-[#10204A] dark:text-[#FAFAFA] sm:text-lg">
               Aktifkan Tabel Bug Reports di Supabase
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[#AAB9D4]">
-              Tabel <span className="font-mono text-[#31C8FF]">public.wizzly_bug_reports</span> belum
+            <p className="mt-1 text-xs leading-relaxed text-[#5A6785] dark:text-[#A1A1AA]">
+              Tabel <span className="font-mono text-[#1557E6] dark:text-[#FFD24A]">public.wizzly_bug_reports</span> belum
               dibuat di database Supabase kamu. Jalankan SQL berikut sekali saja di{" "}
-              <strong className="text-[#F5F8FF]">Supabase → SQL Editor</strong>, lalu klik{" "}
-              <strong className="text-[#F5F8FF]">Cek Lagi</strong>.
+              <strong className="text-[#10204A] dark:text-[#FAFAFA]">Supabase → SQL Editor</strong>, lalu klik{" "}
+              <strong className="text-[#10204A] dark:text-[#FAFAFA]">Cek Lagi</strong>.
             </p>
           </div>
         </div>
 
-        <div className="mt-5 rounded-2xl border border-[#263957] bg-[#080F24] p-4">
-          <pre className="max-h-72 overflow-auto font-mono text-[11px] leading-relaxed text-[#AAB9D4]">
+        <div className="mt-5 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-4">
+          <pre className="max-h-72 overflow-auto font-mono text-[11px] leading-relaxed text-[#5A6785] dark:text-[#A1A1AA]">
             {BUG_REPORTS_SETUP_SQL}
           </pre>
-          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#263957] pt-3">
+          <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--band-border)] dark:border-white/10 pt-3">
             <button
               type="button"
               onClick={handleCopySql}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#2878FF] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#4590FF]"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#1557E6] px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
             >
               {copiedSql ? (
                 <>
@@ -196,7 +323,7 @@ export function BugReportManager({
             <button
               type="button"
               onClick={() => void onRefresh()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#1B2B49] px-4 py-2 text-xs font-semibold text-[#F5F8FF] transition hover:border-[#31C8FF]/50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#EFF2F8] dark:bg-[#1A1A22] px-4 py-2 text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               Cek Lagi
@@ -272,6 +399,10 @@ export function BugReportManager({
     setFeedback(null);
     try {
       const supabase = getSupabaseClient();
+      const paths = (row.attachments ?? []).map((a) => a.path).filter(Boolean);
+      if (paths.length > 0) {
+        await supabase.storage.from(BUG_ATTACHMENTS_BUCKET).remove(paths).catch(() => {});
+      }
       const { error } = await supabase
         .from("wizzly_bug_reports")
         .delete()
@@ -291,7 +422,7 @@ export function BugReportManager({
   return (
     <div className="space-y-5">
       {/* Filter & Search Bar */}
-      <div className="surface-card rounded-3xl p-4 sm:p-5">
+      <div className="surface-card rounded-[28px] p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-1.5">
             {(
@@ -311,8 +442,8 @@ export function BugReportManager({
                   onClick={() => setStatusFilter(tab.id)}
                   className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                     active
-                      ? "bg-[#2878FF] text-white"
-                      : "border border-[#263957] bg-[#080F24]/60 text-[#AAB9D4] hover:border-[#4590FF]/50 hover:text-[#F5F8FF]"
+                      ? "bg-[#1557E6] text-white"
+                      : "border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]/60 text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#4590FF]/50 hover:text-[#10204A] dark:text-[#FAFAFA]"
                   }`}
                 >
                   {tab.label}
@@ -326,7 +457,7 @@ export function BugReportManager({
               aria-label="Filter kategori bug"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-xl border border-[#263957] bg-[#080F24] px-3 py-1.5 text-xs text-[#F5F8FF] focus:border-[#31C8FF] focus:outline-none"
+              className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-1.5 text-xs text-[#10204A] dark:text-[#FAFAFA] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none"
             >
               <option value="all">Semua Area</option>
               {categories.map((c) => (
@@ -337,13 +468,13 @@ export function BugReportManager({
             </select>
 
             <div className="relative">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#AAB9D4]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5A6785] dark:text-[#A1A1AA]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari bug..."
-                className="w-44 rounded-xl border border-[#263957] bg-[#080F24] py-1.5 pl-8 pr-3 text-xs text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none sm:w-56"
+                className="w-44 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-1.5 pl-8 pr-3 text-xs text-[#10204A] dark:text-[#FAFAFA] placeholder:text-[#64748B] dark:text-[#8E8E99] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none sm:w-56"
               />
             </div>
           </div>
@@ -353,8 +484,8 @@ export function BugReportManager({
           <div
             className={`mt-3 flex items-center gap-2 rounded-xl border px-3.5 py-2 text-xs ${
               feedback.type === "ok"
-                ? "border-[#38D996]/35 bg-[#38D996]/12 text-[#38D996]"
-                : "border-[#FF647C]/35 bg-[#FF647C]/12 text-[#FF647C]"
+                ? "border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 text-emerald-700 dark:text-emerald-300"
+                : "border-rose-500/35 dark:border-rose-400/35 bg-[#FF647C]/12 text-rose-600 dark:text-rose-400"
             }`}
           >
             {feedback.type === "ok" ? (
@@ -369,14 +500,14 @@ export function BugReportManager({
 
       {/* Bug Checklist */}
       {filteredReports.length === 0 ? (
-        <div className="surface-card rounded-3xl p-10 text-center">
-          <Bug className="mx-auto h-8 w-8 text-[#31C8FF]/60" />
-          <p className="mt-3 text-sm font-semibold text-[#F5F8FF]">
+        <div className="surface-card rounded-[28px] p-10 text-center">
+          <Bug className="mx-auto h-8 w-8 text-[#1557E6] dark:text-[#FFD24A]/60" />
+          <p className="mt-3 text-sm font-semibold text-[#10204A] dark:text-[#FAFAFA]">
             {reports.length === 0
               ? "Belum ada laporan bug masuk"
               : "Tidak ada bug yang cocok dengan filter"}
           </p>
-          <p className="mt-1 text-xs text-[#AAB9D4]">
+          <p className="mt-1 text-xs text-[#5A6785] dark:text-[#A1A1AA]">
             {reports.length === 0
               ? "Laporan dari halaman /bug-report akan otomatis muncul di sini supaya bisa kamu centang saat sudah di-fix."
               : "Coba ubah filter status, area, atau kata kunci pencarian."}
@@ -411,11 +542,11 @@ export function BugReportManager({
                     className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg border transition ${
                       isFixed
                         ? "border-[#38D996] bg-[#38D996] text-[#080F24] shadow-[0_0_12px_rgba(56,217,150,0.35)]"
-                        : "border-[#263957] bg-[#080F24] text-transparent hover:border-[#38D996]/70"
+                        : "border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] text-transparent hover:border-[#38D996]/70"
                     }`}
                   >
                     {isBusy ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#31C8FF]" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin text-[#1557E6] dark:text-[#FFD24A]" />
                     ) : (
                       <Check className="h-3.5 w-3.5 stroke-[3]" />
                     )}
@@ -430,14 +561,14 @@ export function BugReportManager({
                         className="text-left"
                       >
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-semibold text-[#8496B7]">
+                          <span className="font-mono text-[11px] font-semibold text-[#64748B] dark:text-[#8E8E99]">
                             #{row.id}
                           </span>
                           <h3
                             className={`text-sm font-semibold sm:text-[15px] ${
                               isFixed
-                                ? "text-[#AAB9D4] line-through decoration-[#38D996]/70"
-                                : "text-[#F5F8FF]"
+                                ? "text-[#5A6785] dark:text-[#A1A1AA] line-through decoration-[#38D996]/70"
+                                : "text-[#10204A] dark:text-[#FAFAFA]"
                             }`}
                           >
                             {row.title}
@@ -461,7 +592,7 @@ export function BugReportManager({
                           type="button"
                           onClick={() => setExpandedId(isExpanded ? null : row.id)}
                           aria-label="Toggle bug details"
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[#263957] bg-[#080F24] text-[#AAB9D4] transition hover:border-[#31C8FF]/50 hover:text-[#F5F8FF]"
+                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] text-[#5A6785] dark:text-[#A1A1AA] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:text-[#FAFAFA]"
                         >
                           {isExpanded ? (
                             <ChevronUp className="h-3.5 w-3.5" />
@@ -472,8 +603,8 @@ export function BugReportManager({
                       </div>
                     </div>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#AAB9D4]">
-                      <span className="rounded-md border border-[#263957] bg-[#1B2B49]/70 px-2 py-0.5 font-medium text-[#F5F8FF]">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-[#5A6785] dark:text-[#A1A1AA]">
+                      <span className="rounded-md border border-[var(--band-border)] dark:border-white/10 bg-[#EFF2F8] dark:bg-[#1A1A22]/70 px-2 py-0.5 font-medium text-[#10204A] dark:text-[#FAFAFA]">
                         {row.category}
                       </span>
                       <span className="font-mono">{row.app_version}</span>
@@ -491,40 +622,51 @@ export function BugReportManager({
                       {(row.reporter_name || row.reporter_contact) && (
                         <>
                           <span>•</span>
-                          <span className="text-[#31C8FF]">
+                          <span className="text-[#1557E6] dark:text-[#FFD24A]">
                             {row.reporter_name || "Anonim"}
                             {row.reporter_contact ? ` (${row.reporter_contact})` : ""}
                           </span>
                         </>
                       )}
                       {row.fixed_in_version && (
-                        <span className="rounded-md border border-[#38D996]/30 bg-[#38D996]/10 px-2 py-0.5 font-mono text-[10px] text-[#38D996]">
+                        <span className="rounded-md border border-emerald-500/30 dark:border-emerald-400/30 bg-emerald-500/10 dark:bg-emerald-500/12 px-2 py-0.5 font-mono text-[10px] text-emerald-700 dark:text-emerald-300">
                           Fix: {row.fixed_in_version}
+                        </span>
+                      )}
+                      {((row.attachments?.length ?? 0) > 0 || row.media_link) && (
+                        <span className="inline-flex items-center gap-1 rounded-md border border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 px-2 py-0.5 font-mono text-[10px] text-[#1557E6] dark:text-[#FFD24A]">
+                          <Paperclip className="h-3 w-3" />
+                          {(row.attachments?.length ?? 0) + (row.media_link ? 1 : 0)}
                         </span>
                       )}
                     </div>
 
                     {!isExpanded && (
-                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#AAB9D4]">
+                      <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-[#5A6785] dark:text-[#A1A1AA]">
                         {row.description}
                       </p>
                     )}
 
                     {/* Expanded Detail & Admin Controls */}
                     {isExpanded && (
-                      <div className="mt-4 space-y-4 border-t border-[#263957] pt-4">
+                      <div className="mt-4 space-y-4 border-t border-[var(--band-border)] dark:border-white/10 pt-4">
                         <div>
-                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+                          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                             Detail &amp; Langkah Reproduksi
                           </p>
-                          <p className="mt-1.5 whitespace-pre-wrap rounded-xl border border-[#263957] bg-[#080F24] p-3.5 text-xs leading-relaxed text-[#F5F8FF]">
+                          <p className="mt-1.5 whitespace-pre-wrap rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-3.5 text-xs leading-relaxed text-[#10204A] dark:text-[#FAFAFA]">
                             {row.description}
                           </p>
                         </div>
 
+                        <BugAttachmentsViewer
+                          attachments={row.attachments ?? []}
+                          mediaLink={row.media_link}
+                        />
+
                         <div className="grid gap-3 sm:grid-cols-12">
                           <div className="sm:col-span-4">
-                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                               Status Bug
                             </label>
                             <select
@@ -533,7 +675,7 @@ export function BugReportManager({
                               onChange={(e) =>
                                 void updateStatus(row, e.target.value as BugReportStatus)
                               }
-                              className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3 py-2 text-xs text-[#F5F8FF] focus:border-[#31C8FF] focus:outline-none"
+                              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-[#FAFAFA] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none"
                             >
                               <option value="open">Belum Fix (Open)</option>
                               <option value="in_progress">Sedang Dikerjakan</option>
@@ -543,7 +685,7 @@ export function BugReportManager({
                           </div>
 
                           <div className="sm:col-span-3">
-                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                               Fix di Versi
                             </label>
                             <input
@@ -556,12 +698,12 @@ export function BugReportManager({
                                 }))
                               }
                               placeholder="v1.0.1"
-                              className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3 py-2 font-mono text-xs text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none"
+                              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 font-mono text-xs text-[#10204A] dark:text-[#FAFAFA] placeholder:text-[#64748B] dark:text-[#8E8E99] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none"
                             />
                           </div>
 
                           <div className="sm:col-span-5">
-                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+                            <label className="mb-1 block font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                               Catatan Developer
                             </label>
                             <input
@@ -574,7 +716,7 @@ export function BugReportManager({
                                 }))
                               }
                               placeholder="Misal: Sudah fix di branch main"
-                              className="w-full rounded-xl border border-[#263957] bg-[#080F24] px-3 py-2 text-xs text-[#F5F8FF] placeholder:text-[#8496B7] focus:border-[#31C8FF] focus:outline-none"
+                              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-[#FAFAFA] placeholder:text-[#64748B] dark:text-[#8E8E99] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none"
                             />
                           </div>
                         </div>
@@ -584,7 +726,7 @@ export function BugReportManager({
                             type="button"
                             onClick={() => void handleDelete(row)}
                             disabled={isBusy}
-                            className="inline-flex items-center gap-1.5 rounded-xl border border-[#FF647C]/30 bg-[#FF647C]/10 px-3 py-1.5 text-xs font-semibold text-[#FF647C] transition hover:bg-[#FF647C]/20 disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-xl border border-rose-500/30 dark:border-rose-400/30 bg-rose-500/10 dark:bg-rose-500/12 px-3 py-1.5 text-xs font-semibold text-rose-600 dark:text-rose-400 transition hover:bg-[#FF647C]/20 disabled:opacity-50"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                             Hapus
@@ -594,7 +736,7 @@ export function BugReportManager({
                             type="button"
                             onClick={() => void handleSaveNotes(row)}
                             disabled={isBusy}
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#2878FF] px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-[#4590FF] disabled:opacity-50"
+                            className="inline-flex items-center gap-1.5 rounded-xl bg-[#1557E6] px-4 py-1.5 text-xs font-semibold text-white transition hover:opacity-90 disabled:opacity-50"
                           >
                             {isBusy ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />

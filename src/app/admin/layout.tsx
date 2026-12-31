@@ -15,7 +15,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <div className="dark min-h-screen bg-[#070D1D] text-[#F1F5FD]">
+    <div className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       {children}
     </div>
   );

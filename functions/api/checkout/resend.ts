@@ -90,11 +90,14 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       );
     }
     if (!res.sent) {
+      if (res.error) {
+        console.error("[wizzly-checkout-resend] Resend error:", res.error);
+      }
       return jsonResponse(
         {
           ok: false,
           code: "email_failed",
-          message: res.error || "Failed to send license email.",
+          message: "Failed to send license email. Please try again shortly.",
         },
         502
       );

@@ -15,7 +15,6 @@ import {
   Maximize2,
   MessageSquareHeart,
   QrCode,
-  Sparkles,
   Star,
   X,
 } from "lucide-react";
@@ -67,16 +66,16 @@ function CoffeeTierPicker({
             key={tier.id}
             type="button"
             onClick={() => onSelectTier(tier)}
-            className={`relative rounded-xl border transition-all duration-200 ${
-              compact ? "px-2.5 py-2.5 text-center" : "px-3.5 py-3 text-left"
-            } ${
-              active
-                ? "border-amber-500/75 bg-amber-400/18 shadow-[0_8px_22px_-10px_rgba(245,158,11,0.45)] dark:border-amber-400/75 dark:bg-amber-400/[0.15]"
-                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-amber-500/40 dark:bg-white/[0.03] dark:hover:border-amber-400/40"
-            }`}
+            className={`relative rounded-xl border transition-colors duration-200 ${
+ compact ? "px-2.5 py-2.5 text-center" : "px-3.5 py-3 text-left"
+ } ${
+ active
+ ? "border-amber-500/75 bg-amber-400/18 dark:border-amber-400/75 dark:bg-amber-400/[0.15]"
+ : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-amber-500/40 dark:bg-white/[0.03] dark:hover:border-amber-400/40"
+ }`}
           >
               {!compact && tier.recommended && (
-              <span className="absolute -top-2.5 right-2.5 rounded-full bg-[#F5B441] px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#101D36]">
+              <span className="absolute -top-2.5 right-2.5 rounded-full bg-[#F5B441] px-2 py-0.5 text-[13px] font-bold text-[#101D36]">
                 {lang === "id" ? "Populer" : "Popular"}
               </span>
             )}
@@ -87,7 +86,7 @@ function CoffeeTierPicker({
               {lang === "id" ? tier.idrText : tier.usdText}
             </span>
             {!compact && (
-              <span className="mt-1 block truncate text-[11px] text-[var(--text-muted)]">
+              <span className="mt-1 block truncate text-[13px] text-[var(--text-muted)]">
                 {tr(tier.tagline, lang)}
               </span>
             )}
@@ -128,19 +127,10 @@ export function DonateShowcase({
         transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         className="donate-spotlight relative overflow-hidden rounded-[28px] p-7 sm:p-10 lg:p-12"
       >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-12 top-0 h-px bg-gradient-to-r from-transparent via-amber-400/55 to-transparent"
-        />
-
         <div className="relative z-10 grid gap-10 lg:grid-cols-12 lg:items-center lg:gap-12">
           {/* Left Column: Mission, Live Milestone & Tier Picker */}
           <div className="lg:col-span-7">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="inline-flex items-center gap-2 rounded-full bg-amber-400/15 px-3 py-1 text-xs font-semibold text-amber-800 dark:bg-amber-400/12 dark:text-amber-300">
-                <span className="animate-gold-pulse h-1.5 w-1.5 rounded-full bg-amber-500 dark:bg-amber-400" />
-                {copy.badge}
-              </span>
               <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)]">
                 <Heart className="h-3.5 w-3.5 text-amber-500 dark:text-amber-400" />
                 {copy.freeBadge}
@@ -166,7 +156,7 @@ export function DonateShowcase({
                     {copy.commitmentTitle}
                   </span>
                 </div>
-                <span className="rounded-full bg-[#2563EB]/10 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] dark:bg-[#38BDF8]/12 dark:text-[#38BDF8]">
+                <span className="rounded-full bg-[#1557E6]/10 px-2.5 py-0.5 text-[13px] font-semibold text-[#1557E6] dark:bg-[#7CB8FF]/12 dark:text-[#7CB8FF]">
                   {copy.proPlannedBadge}
                 </span>
               </div>
@@ -183,7 +173,7 @@ export function DonateShowcase({
                   {copy.commit1}
                 </span>
                 <span className="inline-flex items-center gap-2">
-                  <Check className="h-3.5 w-3.5 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" />
+                  <Check className="h-3.5 w-3.5 shrink-0 text-[#1557E6] dark:text-[#7CB8FF]" />
                   {copy.commit2}
                 </span>
                 <span className="inline-flex items-center gap-2">
@@ -198,12 +188,12 @@ export function DonateShowcase({
 
               {/* Non-intrusive Pro Survey CTA */}
               <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
-                <p className="text-[12.5px] leading-snug text-[var(--text-secondary)]">
+                <p className="text-[13px] leading-snug text-[var(--text-secondary)]">
                   {copy.proSurveyHint}
                 </p>
                 <Link
                   href="/pro"
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#2563EB]/10 px-3.5 py-1.5 text-xs font-semibold text-[#2563EB] transition hover:bg-[#2563EB] hover:text-white dark:bg-[#38BDF8]/12 dark:text-[#38BDF8] dark:hover:bg-[#38BDF8] dark:hover:text-[#070D1D]"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#1557E6]/10 px-3.5 py-1.5 text-xs font-semibold text-[#1557E6] transition hover:bg-[#1557E6] hover:text-white dark:bg-[#7CB8FF]/12 dark:text-[#7CB8FF] dark:hover:bg-[#7CB8FF] dark:hover:text-[#070D1D]"
                 >
                   {copy.proSurveyCta}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -240,7 +230,7 @@ export function DonateShowcase({
                       type="button"
                       onClick={onOpenQris}
                       aria-label="Perbesar QRIS"
-                      className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-white p-1.5 transition hover:scale-[1.03]"
+                      className="group relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border border-[var(--border-hairline)] bg-white p-1.5 transition"
                     >
                       <img
                         src={WIZZLY_META.donation.qrisImage}
@@ -252,13 +242,13 @@ export function DonateShowcase({
                       </span>
                     </button>
                     <div className="min-w-0 flex-1">
-                      <span className="inline-flex items-center gap-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+                      <span className="inline-flex items-center gap-1 text-[13px] font-bold text-amber-700 dark:text-amber-300">
                         <QrCode className="h-3 w-3" /> QRIS Indonesia
                       </span>
                       <p className="mt-0.5 text-sm font-bold text-[var(--text-primary)]">
                         Scan langsung dari HP
                       </p>
-                      <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-muted)]">
+                      <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-muted)]">
                         GoPay • OVO • DANA • ShopeePay • Mobile Banking
                       </p>
                     </div>
@@ -275,7 +265,7 @@ export function DonateShowcase({
                         <span className="block text-sm font-bold leading-tight">
                           Traktir {selectedTier.label.id} via QRIS
                         </span>
-                        <span className="block text-[11px] font-medium opacity-75">
+                        <span className="block text-[13px] font-medium opacity-75">
                           Klik untuk perbesar kode QR
                         </span>
                       </div>
@@ -296,7 +286,7 @@ export function DonateShowcase({
                         <span className="block text-xs font-bold text-[var(--text-primary)]">
                           PayPal
                         </span>
-                        <span className="mt-0.5 block font-mono text-[11px] text-[var(--text-muted)]">
+                        <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
                           {selectedTier.usdText} USD
                         </span>
                       </div>
@@ -312,7 +302,7 @@ export function DonateShowcase({
                         <span className="block text-xs font-bold text-[var(--text-primary)]">
                           Binance Pay
                         </span>
-                        <span className="mt-0.5 block truncate font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        <span className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-amber-700 dark:text-amber-300">
                           {copiedBinance ? "UID Disalin!" : WIZZLY_META.donation.binancePayId}
                         </span>
                       </div>
@@ -339,7 +329,7 @@ export function DonateShowcase({
                         <span className="block text-sm font-bold leading-tight">
                           {copy.paypalLabel} ({tr(selectedTier.label, lang)})
                         </span>
-                        <span className="block text-[11px] font-medium opacity-75">
+                        <span className="block text-[13px] font-medium opacity-75">
                           Fastest global checkout • paypal.me/adrn87
                         </span>
                       </div>
@@ -360,7 +350,7 @@ export function DonateShowcase({
                         <span className="block text-xs font-bold text-[var(--text-primary)]">
                           Binance Pay
                         </span>
-                        <span className="mt-0.5 block truncate font-mono text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+                        <span className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-amber-700 dark:text-amber-300">
                           {copiedBinance ? "UID Copied!" : WIZZLY_META.donation.binancePayId}
                         </span>
                       </div>
@@ -380,7 +370,7 @@ export function DonateShowcase({
                         <span className="block text-xs font-bold text-[var(--text-primary)]">
                           QRIS (ID)
                         </span>
-                        <span className="mt-0.5 block font-mono text-[11px] text-[var(--text-muted)]">
+                        <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
                           {selectedTier.idrText}
                         </span>
                       </div>
@@ -492,7 +482,7 @@ export function PostDownloadModal({
                 <CheckCircle2 className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-mono text-[11px] font-semibold uppercase tracking-wider text-[#16a34a] dark:text-[#4ade80]">
+                <p className="text-[13px] font-semibold text-[#16a34a] dark:text-[#4ade80]">
                   {copy.postDownloadTitle}
                 </p>
                 <h4 className="text-base font-bold text-[var(--text-primary)]">
@@ -548,7 +538,6 @@ export function PostDownloadModal({
             ) : (
               <div className="mt-5">
                 <div className="flex items-center gap-2 text-sm font-bold text-[var(--text-primary)]">
-                  <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
                   <span>
                     {copy.coffeeTitle}
                   </span>
@@ -646,13 +635,6 @@ export function PostDownloadModal({
                     <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-500 dark:text-amber-400" />
                     {copy.starGithub}
                   </a>
-                  <Link
-                    href="/survey"
-                    onClick={handleClose}
-                    className="inline-flex items-center gap-1 text-xs font-semibold text-[#2878FF] transition hover:underline dark:text-[#31C8FF]"
-                  >
-                    {UI_COPY[lang]?.nav.proSurvey ?? "Pro Survey"} →
-                  </Link>
                   <button
                     type="button"
                     onClick={handleClose}
@@ -704,7 +686,7 @@ export function QrisModal({ open, onClose, lang, selectedTier }: QrisModalProps)
             >
               <X className="h-4 w-4" />
             </button>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/30 bg-amber-400/15 px-3 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+            <span className="inline-flex items-center gap-2 text-[14px] text-[var(--text-secondary)]">
               <QrCode className="h-3 w-3" /> QRIS Indonesia
             </span>
             <h4 className="mt-3 text-lg font-bold text-[var(--text-primary)]">
@@ -720,7 +702,7 @@ export function QrisModal({ open, onClose, lang, selectedTier }: QrisModalProps)
                 className="mx-auto h-auto w-full max-w-[260px] rounded-xl object-contain"
               />
             </div>
-            <p className="mt-3 text-[11px] text-[var(--text-muted)]">
+            <p className="mt-3 text-[13px] text-[var(--text-muted)]">
               GoPay • OVO • DANA • ShopeePay • Mobile Banking
             </p>
             <div className="mt-3 text-left">

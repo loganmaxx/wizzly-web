@@ -11,6 +11,8 @@ import {
   Check,
   Copy,
   ExternalLink,
+  Eye,
+  EyeOff,
   KeyRound,
   ListChecks,
   Loader2,
@@ -18,9 +20,11 @@ import {
   LogOut,
   Menu,
   MessageSquareHeart,
+  Moon,
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Sun,
   Tag,
   TrendingUp,
   X,
@@ -35,6 +39,7 @@ import {
   type WizzlySupporterRow,
 } from "@/lib/supabase";
 import { WizzlyIcon, WizzlyLogo } from "@/components/WizzlyBrand";
+import { useSiteTheme } from "@/lib/sitePreferences";
 import { ADMIN_COPY, type AdminLang, type AdminTab } from "@/components/admin/adminI18n";
 import { BugReportManager } from "@/components/admin/BugReportManager";
 import { MilestoneEditor } from "@/components/admin/MilestoneEditor";
@@ -61,7 +66,7 @@ function LanguageToggle({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex h-9 items-center rounded-xl border border-white/10 bg-[#0E172E] p-1"
+      className="inline-flex h-9 items-center rounded-full border border-[var(--band-border)] bg-[var(--bg-canvas)] p-1 dark:border-white/10 dark:bg-[#09090B]"
     >
       {(["en", "id"] as const).map((code) => {
         const active = lang === code;
@@ -71,10 +76,10 @@ function LanguageToggle({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(code)}
-            className={`rounded-lg px-2.5 py-1 font-mono text-[11px] font-semibold uppercase tracking-wide transition ${
+            className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
               active
-                ? "bg-[#2F7BFF] text-white shadow-sm"
-                : "text-[#9FB0CC] hover:text-white"
+                ? "bg-[#10204A] text-white shadow-sm dark:bg-white dark:text-[#09090B]"
+                : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:text-[#A1A1AA] dark:hover:text-white"
             }`}
           >
             {code}
@@ -86,12 +91,14 @@ function LanguageToggle({
 }
 
 export function AdminDashboard() {
+  const { isDark, toggleTheme } = useSiteTheme();
   const [authReady, setAuthReady] = useState(false);
   const [user, setUser] = useState<User | null>(null);
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [signingIn, setSigningIn] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [copiedSql, setCopiedSql] = useState(false);
@@ -292,112 +299,220 @@ export function AdminDashboard() {
 
   if (!authReady) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] text-[#9FB0CC]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#38BDF8]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] dark:bg-[#09090B] dark:text-[#A1A1AA]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#1557E6] dark:text-[#FFD24A]" />
       </div>
     );
   }
 
   if (!user) {
+    const isId = adminLang === "id";
+    const studioScopes = isId
+      ? [
+          "Penghasilan Midtrans & Ko-fi + export CSV",
+          "Harga promo live & generator License Key",
+          "Laporan bug lengkap dengan lampiran media",
+        ]
+      : [
+          "Midtrans & Ko-fi revenue with CSV export",
+          "Live promo pricing & License Key generator",
+          "Bug reports with private image/video attachments",
+        ];
+
     return (
-      <div className="relative flex min-h-screen items-start justify-center bg-[#070D1D] px-4 pb-12 pt-10 text-[#F1F5FD] sm:items-center sm:py-12">
-        <div className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]" />
+      <div className="relative flex min-h-screen items-center justify-center overflow-x-clip bg-[var(--bg-canvas)] px-4 py-10 text-[var(--text-primary)] sm:px-6 dark:bg-[#09090B] dark:text-[#FAFAFA]">
         <div
-          className="bg-architectural-grid pointer-events-none fixed inset-0 -z-10 opacity-60"
           aria-hidden="true"
+          className="pointer-events-none fixed inset-0 -z-10 opacity-45 [background-image:radial-gradient(rgba(16,32,74,0.08)_1px,transparent_1px)] [background-size:24px_24px] dark:opacity-35 dark:[background-image:radial-gradient(rgba(255,255,255,0.08)_1px,transparent_1px)]"
         />
 
-        <div className="surface-card w-full max-w-md rounded-3xl p-7 sm:p-9">
-          <div className="flex items-center justify-between gap-3">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#9FB0CC] transition hover:text-white"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              {copy.backToSite}
-            </Link>
-            <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
-          </div>
-
-          <div className="mt-7 flex items-center gap-3.5">
-            <WizzlyIcon sizeClass="h-11 w-11 shrink-0" />
+        <div className="w-full max-w-[900px] overflow-hidden rounded-[32px] border border-[var(--band-border)] bg-[var(--bg-surface)] shadow-[0_24px_68px_rgba(16,32,74,0.10)] lg:grid lg:grid-cols-[0.92fr_1.08fr] dark:border-white/10 dark:bg-[#111115] dark:shadow-[0_28px_80px_rgba(0,0,0,0.65)]">
+          {/* Left Wizzly Brand Panel */}
+          <div className="hero-pixel-dots relative hidden flex-col justify-between bg-[#FFD24A] p-9 text-[#10204A] lg:flex">
             <div>
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8]">
+              <img
+                src="/images/wizzly-logo-light.png"
+                alt="Wizzly"
+                width={236}
+                height={80}
+                className="h-7 w-auto select-none object-contain"
+              />
+
+              <span className="mt-10 inline-flex items-center gap-1.5 rounded-full bg-[#10204A] px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wider text-[#FFD24A]">
+                <ShieldCheck className="h-3.5 w-3.5" />
                 {copy.login.eyebrow}
+              </span>
+
+              <h2 className="font-display mt-4 text-[30px] font-bold leading-[1.12] tracking-[-0.03em] text-[#10204A]">
+                {isId ? "Pusat kendali Wizzly v1.1.0" : "Control center for Wizzly v1.1.0"}
+              </h2>
+
+              <p className="mt-3 text-[14px] leading-relaxed text-[#10204A]/80">
+                {copy.login.desc}
               </p>
-              <h1 className="font-display text-2xl font-bold tracking-[-0.03em] text-white">
-                {copy.login.title}
-              </h1>
+
+              <ul className="mt-7 space-y-2.5 text-[13.5px] font-semibold text-[#10204A]/90">
+                {studioScopes.map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#10204A] text-[#FFD24A]">
+                      <Check className="h-3 w-3" strokeWidth={3} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="mt-10 flex items-center justify-between border-t border-[#10204A]/15 pt-4 text-[12px] font-bold text-[#10204A]/70">
+              <span>{isId ? "Workspace privat" : "Private workspace"}</span>
+              <span className="font-mono">Supabase Auth · RLS</span>
             </div>
           </div>
 
-          <p className="mt-3 text-[13.5px] leading-relaxed text-[#9FB0CC]">
-            {copy.login.desc}
-          </p>
-
-          <form onSubmit={handleLogin} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="admin-email"
-                className="mb-1.5 block text-[13px] font-medium text-[#E2E8F5]"
+          {/* Right Login Form Panel */}
+          <div className="p-6 sm:p-9 lg:p-10">
+            <div className="flex items-center justify-between gap-2.5">
+              <Link
+                href="/"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-[var(--bg-canvas)] px-3.5 text-[13px] font-semibold text-[var(--text-secondary)] transition hover:border-[var(--border-strong)] hover:text-[var(--text-primary)] dark:border-white/10 dark:bg-[#09090B] dark:text-[#A1A1AA] dark:hover:border-white/20 dark:hover:text-white"
               >
-                {copy.login.emailLabel}
-              </label>
-              <input
-                id="admin-email"
-                type="email"
-                required
-                autoComplete="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@wizzly.web.id"
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#070D1D] px-3.5 text-sm text-white placeholder:text-[#64748B] transition focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/20"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="admin-password"
-                className="mb-1.5 block text-[13px] font-medium text-[#E2E8F5]"
-              >
-                {copy.login.passwordLabel}
-              </label>
-              <input
-                id="admin-password"
-                type="password"
-                required
-                autoComplete="current-password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="h-11 w-full rounded-xl border border-white/10 bg-[#070D1D] px-3.5 text-sm text-white placeholder:text-[#64748B] transition focus:border-[#38BDF8] focus:outline-none focus:ring-2 focus:ring-[#38BDF8]/20"
-              />
-            </div>
-
-            {authError && (
-              <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 px-3.5 py-2.5 text-[13px] text-rose-300">
-                {authError}
+                <ArrowLeft className="h-3.5 w-3.5" />
+                {copy.backToSite}
+              </Link>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+                  title={isDark ? "Light Mode" : "Dark Mode"}
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--band-border)] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition hover:border-[var(--border-strong)] dark:border-white/10 dark:bg-[#09090B] dark:text-[#FAFAFA] dark:hover:border-white/20"
+                >
+                  {isDark ? (
+                    <Sun className="h-4 w-4" strokeWidth={1.8} />
+                  ) : (
+                    <Moon className="h-4 w-4" strokeWidth={1.8} />
+                  )}
+                </button>
+                <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
               </div>
-            )}
+            </div>
 
-            <button
-              type="submit"
-              disabled={signingIn}
-              className="wizzly-btn-primary flex h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.99] disabled:opacity-60"
-            >
-              {signingIn ? (
-                <>
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  {copy.login.submitting}
-                </>
-              ) : (
-                <>
-                  <Lock className="h-4 w-4" />
-                  {copy.login.submit}
-                </>
+            <div className="mt-8 flex items-center gap-3.5 lg:mt-10">
+              <WizzlyIcon sizeClass="h-11 w-11 shrink-0 lg:hidden" />
+              <div>
+                <p className="font-mono text-[11px] font-bold uppercase tracking-[0.08em] text-[#1557E6] lg:hidden dark:text-[#FFD24A]">
+                  {copy.login.eyebrow}
+                </p>
+                <h1 className="font-display text-[26px] font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-[28px] dark:text-white">
+                  {copy.login.title}
+                </h1>
+              </div>
+            </div>
+
+            <p className="mt-2 text-[14px] leading-relaxed text-[var(--text-secondary)] lg:hidden dark:text-[#A1A1AA]">
+              {copy.login.desc}
+            </p>
+            <p className="mt-1.5 hidden text-[14px] text-[var(--text-secondary)] lg:block dark:text-[#A1A1AA]">
+              {isId
+                ? "Masuk dengan akun admin yang terdaftar di Supabase."
+                : "Sign in with your authorized Supabase admin account."}
+            </p>
+
+            <form onSubmit={handleLogin} className="mt-7 space-y-4">
+              <div>
+                <label
+                  htmlFor="admin-email"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--text-primary)] dark:text-[#E4E4E7]"
+                >
+                  {copy.login.emailLabel}
+                </label>
+                <input
+                  id="admin-email"
+                  type="email"
+                  required
+                  autoComplete="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@wizzly.web.id"
+                  className="h-12 w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 text-[14.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:border-white/10 dark:bg-[#09090B] dark:text-white dark:placeholder:text-[#52525B] dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="admin-password"
+                  className="mb-1.5 block text-[13px] font-semibold text-[var(--text-primary)] dark:text-[#E4E4E7]"
+                >
+                  {copy.login.passwordLabel}
+                </label>
+                <div className="relative">
+                  <input
+                    id="admin-password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="h-12 w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] pl-4 pr-11 text-[14.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] transition focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:border-white/10 dark:bg-[#09090B] dark:text-white dark:placeholder:text-[#52525B] dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={
+                      showPassword
+                        ? isId
+                          ? "Sembunyikan password"
+                          : "Hide password"
+                        : isId
+                          ? "Tampilkan password"
+                          : "Show password"
+                    }
+                    className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-xl text-[var(--text-muted)] transition hover:bg-[var(--tint-soft)] hover:text-[var(--text-primary)] dark:text-[#71717A] dark:hover:bg-white/8 dark:hover:text-white"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {authError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-[13px] leading-relaxed text-rose-700 dark:text-rose-300"
+                >
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{authError}</span>
+                </div>
               )}
-            </button>
-          </form>
+
+              <button
+                type="submit"
+                disabled={signingIn}
+                className="tap mt-2 flex h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#10204A] px-5 text-[14.5px] font-bold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
+              >
+                {signingIn ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    {copy.login.submitting}
+                  </>
+                ) : (
+                  <>
+                    <Lock className="h-4 w-4" strokeWidth={2.3} />
+                    {copy.login.submit}
+                  </>
+                )}
+              </button>
+            </form>
+
+            <p className="mt-6 flex items-center justify-center gap-1.5 text-center text-[12px] text-[var(--text-muted)] dark:text-[#71717A]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
+              <span>
+                {isId
+                  ? "Akses dibatasi hanya untuk akun di tabel wizzly_admins."
+                  : "Access restricted to accounts listed in wizzly_admins."}
+              </span>
+            </p>
+          </div>
         </div>
       </div>
     );
@@ -405,8 +520,8 @@ export function AdminDashboard() {
 
   if (isAdmin === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] text-[#9FB0CC]">
-        <Loader2 className="h-6 w-6 animate-spin text-[#38BDF8]" />
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] text-[var(--text-secondary)] dark:bg-[#09090B] dark:text-[#A1A1AA]">
+        <Loader2 className="h-6 w-6 animate-spin text-[#1557E6] dark:text-[#FFD24A]" />
       </div>
     );
   }
@@ -420,32 +535,49 @@ export function AdminDashboard() {
     };
 
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#070D1D] px-4 py-12 text-[#F1F5FD]">
-        <div className="surface-card w-full max-w-lg rounded-3xl p-7 sm:p-8">
-          <div className="mb-4 flex justify-end">
+      <div className="flex min-h-screen items-center justify-center bg-[var(--bg-canvas)] px-4 py-12 text-[var(--text-primary)] dark:bg-[#09090B] dark:text-[#FAFAFA]">
+        <div className="w-full max-w-lg rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-7 shadow-[0_24px_68px_rgba(16,32,74,0.10)] sm:p-8 dark:border-white/10 dark:bg-[#111115] dark:shadow-[0_24px_70px_rgba(0,0,0,0.6)]">
+          <div className="mb-4 flex items-center justify-end gap-1.5">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+              className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--band-border)] bg-[var(--bg-canvas)] text-[var(--text-primary)] transition dark:border-white/10 dark:bg-[#09090B] dark:text-[#FAFAFA]"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
             <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
           </div>
-          <div className="flex items-start gap-3 text-amber-400">
+          <div className="flex items-start gap-3 text-amber-600 dark:text-[#FFD24A]">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0" />
-            <h1 className="font-display text-xl font-bold text-white">{copy.notAdmin.title}</h1>
+            <h1 className="font-display text-xl font-bold text-[var(--text-primary)] dark:text-white">
+              {copy.notAdmin.title}
+            </h1>
           </div>
-          <p className="mt-3 text-[13.5px] leading-relaxed text-[#9FB0CC]">
+          <p className="mt-3 text-[13.5px] leading-relaxed text-[var(--text-secondary)] dark:text-[#A1A1AA]">
             {copy.notAdmin.descPrefix}{" "}
-            <span className="font-mono text-white">{user.email}</span>, {copy.notAdmin.descMid}{" "}
-            <span className="font-mono text-[#38BDF8]">public.wizzly_admins</span>.{" "}
-            {copy.notAdmin.descSuffix}
+            <span className="font-mono text-[var(--text-primary)] dark:text-white">
+              {user.email}
+            </span>
+            , {copy.notAdmin.descMid}{" "}
+            <span className="font-mono text-[#1557E6] dark:text-[#FFD24A]">
+              public.wizzly_admins
+            </span>
+            . {copy.notAdmin.descSuffix}
           </p>
 
-          <div className="mt-4 rounded-2xl border border-white/10 bg-[#070D1D] p-4">
-            <pre className="overflow-x-auto font-mono text-[12px] text-[#38BDF8]">{grantSql}</pre>
+          <div className="mt-4 rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] p-4 dark:border-white/10 dark:bg-[#09090B]">
+            <pre className="overflow-x-auto font-mono text-[12px] text-[#1557E6] dark:text-[#FFD24A]">
+              {grantSql}
+            </pre>
             <button
               type="button"
               onClick={handleCopySql}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-[#172442] px-3 py-1.5 text-xs font-medium text-white transition hover:border-[#38BDF8]/50"
+              className="mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] dark:border-white/10 dark:bg-[#1C1C22] dark:text-white dark:hover:border-[#FFD24A]/50"
             >
               {copiedSql ? (
                 <>
-                  <Check className="h-3.5 w-3.5 text-emerald-400" />
+                  <Check className="h-3.5 w-3.5 text-emerald-500 dark:text-emerald-400" />
                   {copy.notAdmin.copiedSql}
                 </>
               ) : (
@@ -461,7 +593,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={refreshData}
-              className="wizzly-btn-primary inline-flex h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold"
+              className="tap inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full bg-[#10204A] px-5 text-xs font-bold text-white transition hover:opacity-90 dark:bg-white dark:text-[#09090B] dark:hover:bg-[#E4E4E7]"
             >
               <RefreshCw className="h-3.5 w-3.5" />
               {copy.notAdmin.checkAgain}
@@ -469,7 +601,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={handleSignOut}
-              className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-white/10 px-4 text-xs font-medium text-[#9FB0CC] transition hover:text-white"
+              className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] px-4 text-xs font-semibold text-[var(--text-secondary)] transition hover:text-[var(--text-primary)] dark:border-white/10 dark:text-[#A1A1AA] dark:hover:border-white/20 dark:hover:text-white"
             >
               <LogOut className="h-3.5 w-3.5" />
               {copy.signOut}
@@ -581,49 +713,49 @@ export function AdminDashboard() {
       label: copy.kpi.openBugs,
       value: String(openBugsCount),
       sub: copy.kpi.openBugsSub(bugReports.length),
-      tone: openBugsCount > 0 ? "text-amber-300" : "text-white",
-      dot: openBugsCount > 0 ? "bg-amber-400" : "bg-emerald-400",
+      tone: openBugsCount > 0 ? "text-amber-600 dark:text-[#FFD24A]" : "text-[#10204A] dark:text-white",
+      dot: openBugsCount > 0 ? "bg-amber-500" : "bg-emerald-500",
     },
     {
       id: "survey" as AdminTab,
       label: copy.kpi.surveys,
       value: String(surveyResponses.length),
       sub: copy.kpi.surveysSub,
-      tone: "text-white",
-      dot: "bg-[#38BDF8]",
+      tone: "text-[#10204A] dark:text-white",
+      dot: "bg-[#1557E6] dark:bg-[#3B82F6]",
     },
     {
       id: "roadmap" as AdminTab,
       label: copy.kpi.roadmap,
       value: `${roadmapItems.length > 0 ? Math.round((roadmapDoneCount / roadmapItems.length) * 100) : 0}%`,
       sub: copy.kpi.roadmapSub(roadmapDoneCount, roadmapItems.length),
-      tone: "text-white",
-      dot: "bg-emerald-400",
+      tone: "text-[#10204A] dark:text-white",
+      dot: "bg-emerald-500",
     },
     {
       id: "milestone" as AdminTab,
       label: copy.kpi.milestone,
       value: `$${formatUsdAmount(raisedVal)}`,
       sub: `${copy.kpi.milestoneSub(formatUsdAmount(targetVal))} (${milestonePct}%)`,
-      tone: "text-white",
-      dot: "bg-[#2F7BFF]",
+      tone: "text-[#10204A] dark:text-white",
+      dot: "bg-[#FFD24A]",
     },
   ];
 
   const renderSidebarContent = () => (
     <div className="flex h-full flex-col">
       {/* Brand Header */}
-      <div className="flex h-16 items-center justify-between gap-2 border-b border-white/[0.08] px-5">
-        <Link href="/" className="flex items-center gap-2.5">
-          <WizzlyLogo forceDark heightClass="h-6" />
-          <span className="rounded-md bg-[#2F7BFF]/20 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#60A5FA]">
+      <div className="flex h-16 items-center justify-between gap-2 border-b border-[var(--band-border)] px-5 dark:border-white/[0.08]">
+        <Link href="/" className="flex items-center gap-2.5 transition-opacity hover:opacity-85">
+          <WizzlyLogo heightClass="h-6" />
+          <span className="rounded-full bg-[#FFD24A] px-2 py-0.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-[#10204A]">
             {copy.brandBadge}
           </span>
         </Link>
         <button
           type="button"
           onClick={() => setMobileNavOpen(false)}
-          className="rounded-lg p-1.5 text-[#9FB0CC] hover:bg-white/10 hover:text-white lg:hidden"
+          className="cursor-pointer rounded-full p-1.5 text-[var(--text-secondary)] hover:bg-[var(--tint-soft)] hover:text-[var(--text-primary)] lg:hidden dark:text-[#A1A1AA] dark:hover:bg-white/10 dark:hover:text-white"
           aria-label={copy.closeNav}
         >
           <X className="h-4 w-4" />
@@ -634,7 +766,7 @@ export function AdminDashboard() {
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-5">
         {navGroups.map((group) => (
           <div key={group.key}>
-            <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-[0.08em] text-[#64748B]">
+            <p className="px-3.5 pb-2 text-[11px] font-bold uppercase tracking-[0.08em] text-[var(--text-muted)] dark:text-[#71717A]">
               {group.label}
             </p>
             <div className="space-y-1">
@@ -643,34 +775,40 @@ export function AdminDashboard() {
                 const isActive = activeTab === item.id;
                 const badgeClass =
                   item.badgeTone === "warn"
-                    ? "bg-amber-400/15 text-amber-300"
+                    ? "bg-rose-500/12 text-rose-600 dark:bg-rose-500/15 dark:text-rose-300"
                     : item.badgeTone === "ok"
-                      ? "bg-emerald-400/15 text-emerald-300"
+                      ? "bg-emerald-500/12 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300"
                       : item.badgeTone === "accent"
-                        ? "bg-[#38BDF8]/15 text-[#38BDF8]"
-                        : "bg-white/[0.06] text-[#9FB0CC]";
+                        ? "bg-[#FFD24A]/35 text-[#92400E] dark:bg-[#FFD24A]/20 dark:text-[#FFD24A]"
+                        : "bg-[var(--tint-soft)] text-[var(--text-secondary)] dark:bg-white/[0.06] dark:text-[#A1A1AA]";
 
                 return (
                   <button
                     key={item.id}
                     type="button"
                     onClick={() => selectTab(item.id)}
-                    className={`flex w-full items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-left text-[13.5px] font-medium transition ${
+                    className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 text-left text-[13.5px] font-semibold transition ${
                       isActive
-                        ? "bg-[#2F7BFF] text-white shadow-[0_8px_24px_-10px_rgba(47,123,255,0.8)]"
-                        : "text-[#B5C4DC] hover:bg-white/[0.06] hover:text-white"
+                        ? "bg-[#10204A] text-white shadow-[0_8px_20px_-8px_rgba(16,32,74,0.45)] dark:bg-white dark:text-[#09090B] dark:shadow-none"
+                        : "text-[#5A6785] hover:bg-[#EFF2F8] hover:text-[#10204A] dark:text-[#A1A1AA] dark:hover:bg-white/[0.07] dark:hover:text-white"
                     }`}
                   >
                     <span className="flex min-w-0 items-center gap-2.5">
                       <Icon
-                        className={`h-4 w-4 shrink-0 ${isActive ? "text-white" : "text-[#7B92BA]"}`}
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive
+                            ? "text-[#FFD24A] dark:text-[#09090B]"
+                            : "text-[#8894B0] dark:text-[#71717A]"
+                        }`}
                       />
                       <span className="truncate">{item.label}</span>
                     </span>
                     {item.badge && (
                       <span
-                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-semibold ${
-                          isActive ? "bg-white/20 text-white" : badgeClass
+                        className={`shrink-0 rounded-full px-2 py-0.5 font-mono text-[10.5px] font-bold ${
+                          isActive
+                            ? "bg-white/18 text-white dark:bg-[#09090B]/12 dark:text-[#09090B]"
+                            : badgeClass
                         }`}
                       >
                         {item.badge}
@@ -685,12 +823,12 @@ export function AdminDashboard() {
       </nav>
 
       {/* Footer Links & User */}
-      <div className="space-y-2.5 border-t border-white/[0.08] p-3.5">
+      <div className="space-y-2.5 border-t border-[var(--band-border)] p-3.5 dark:border-white/[0.08]">
         <div className="grid grid-cols-2 gap-2">
           <Link
             href="/pro"
             target="_blank"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-2.5 text-[12px] font-semibold text-[#38BDF8] transition hover:border-[#38BDF8]/40 hover:bg-[#172442]"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--band-border)] bg-[#F6F7FB] px-2.5 text-[12px] font-bold text-[#1557E6] transition hover:border-[#1557E6]/35 dark:border-white/10 dark:bg-[#16161C] dark:text-[#FFD24A] dark:hover:border-[#FFD24A]/40"
           >
             <Sparkles className="h-3.5 w-3.5" />
             {copy.openPro}
@@ -698,24 +836,33 @@ export function AdminDashboard() {
           <Link
             href="/"
             target="_blank"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] px-2.5 text-[12px] font-medium text-[#CBD5E1] transition hover:border-white/25 hover:text-white"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl border border-[var(--band-border)] bg-[#F6F7FB] px-2.5 text-[12px] font-semibold text-[#5A6785] transition hover:text-[#10204A] dark:border-white/10 dark:bg-[#16161C] dark:text-[#A1A1AA] dark:hover:text-white"
           >
             {copy.viewSite}
             <ExternalLink className="h-3.5 w-3.5" />
           </Link>
         </div>
 
-        <div className="flex items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-[#070D1D] px-3 py-2.5">
-          <div className="min-w-0">
-            <div className="text-[10.5px] font-medium text-[#64748B]">{copy.accountRole}</div>
-            <div className="truncate font-mono text-[11.5px] text-[#E2E8F0]">{user.email}</div>
+        <div className="flex items-center justify-between gap-2 rounded-2xl border border-[var(--band-border)] bg-[#F6F7FB] px-3 py-2.5 dark:border-white/[0.08] dark:bg-[#111115]">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#1557E6] text-xs font-black text-white dark:bg-[#FFD24A] dark:text-[#10204A]">
+              {(user.email ?? "A").slice(0, 1).toUpperCase()}
+            </span>
+            <div className="min-w-0">
+              <div className="text-[10.5px] font-semibold text-[var(--text-muted)] dark:text-[#71717A]">
+                {copy.accountRole}
+              </div>
+              <div className="truncate font-mono text-[11.5px] font-semibold text-[#10204A] dark:text-[#E4E4E7]">
+                {user.email}
+              </div>
+            </div>
           </div>
           <button
             type="button"
             onClick={handleSignOut}
             title={copy.signOut}
             aria-label={copy.signOut}
-            className="shrink-0 rounded-lg border border-white/10 bg-[#0E172E] p-2 text-[#9FB0CC] transition hover:border-rose-500/40 hover:text-rose-400"
+            className="shrink-0 cursor-pointer rounded-xl border border-[var(--band-border)] bg-white p-2 text-[#5A6785] transition hover:border-rose-500/40 hover:text-rose-600 dark:border-white/10 dark:bg-[#1A1A21] dark:text-[#A1A1AA] dark:hover:text-rose-400"
           >
             <LogOut className="h-3.5 w-3.5" />
           </button>
@@ -725,9 +872,9 @@ export function AdminDashboard() {
   );
 
   return (
-    <div className="min-h-screen overflow-x-clip bg-[#070D1D] text-[#F1F5FD] lg:flex">
+    <div className="min-h-screen overflow-x-clip bg-[#F6F7FB] text-[#10204A] lg:flex dark:bg-[#09090B] dark:text-[#FAFAFA]">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-64 lg:shrink-0 lg:border-r lg:border-white/[0.08] lg:bg-[#0A1122]">
+      <aside className="hidden lg:sticky lg:top-0 lg:block lg:h-screen lg:w-[258px] lg:shrink-0 lg:border-r lg:border-[var(--band-border)] lg:bg-white dark:lg:border-white/[0.08] dark:lg:bg-[#0D0D11]">
         {renderSidebarContent()}
       </aside>
 
@@ -735,10 +882,10 @@ export function AdminDashboard() {
       {mobileNavOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-black/70 backdrop-blur-sm"
+            className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-white/[0.08] bg-[#0A1122] shadow-2xl">
+          <aside className="relative z-10 h-full w-72 max-w-[85vw] border-r border-[var(--band-border)] bg-white shadow-2xl dark:border-white/[0.08] dark:bg-[#0D0D11]">
             {renderSidebarContent()}
           </aside>
         </div>
@@ -747,28 +894,41 @@ export function AdminDashboard() {
       {/* Main Content Area */}
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Sticky Topbar */}
-        <header className="sticky top-0 z-30 border-b border-white/[0.08] bg-[#070D1D]/90 backdrop-blur-xl">
-          <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-2.5 px-4 sm:h-16 sm:px-6 lg:px-8">
+        <header className="sticky top-0 z-30 border-b border-[var(--band-border)] bg-[#F6F7FB]/88 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#09090B]/88">
+          <div className="mx-auto flex h-15 max-w-[1260px] items-center justify-between gap-2.5 px-4 sm:h-16 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/10 bg-[#0E172E] text-[#E2E8F0] transition hover:border-[#38BDF8]/40 lg:hidden"
+                className="inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border border-[var(--band-border)] bg-white text-[#10204A] transition hover:border-[var(--border-strong)] lg:hidden dark:border-white/10 dark:bg-[#111115] dark:text-[#FAFAFA]"
                 aria-label={copy.openMenu}
               >
-                <Menu className="h-4.5 w-4.5" />
+                <Menu className="h-4 w-4" />
               </button>
               <div className="min-w-0">
-                <p className="hidden text-[11px] font-semibold uppercase tracking-[0.08em] text-[#38BDF8] sm:block">
+                <p className="hidden text-[11px] font-bold uppercase tracking-[0.08em] text-[#5A6785] sm:block dark:text-[#71717A]">
                   {activeGroupLabel}
                 </p>
-                <h1 className="font-display truncate text-base font-bold tracking-[-0.025em] text-white sm:text-xl">
+                <h1 className="font-display truncate text-base font-extrabold tracking-[-0.025em] text-[#10204A] sm:text-xl dark:text-white">
                   {activeMeta.title}
                 </h1>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={isDark ? "Switch to Light theme" : "Switch to Dark theme"}
+                title={isDark ? "Light Mode" : "Dark Mode"}
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-[var(--band-border)] bg-white text-[#10204A] transition hover:border-[var(--border-strong)] dark:border-white/10 dark:bg-[#111115] dark:text-[#FAFAFA]"
+              >
+                {isDark ? (
+                  <Sun className="h-4 w-4" strokeWidth={1.9} />
+                ) : (
+                  <Moon className="h-4 w-4" strokeWidth={1.9} />
+                )}
+              </button>
               <LanguageToggle lang={adminLang} onChange={changeLang} label={copy.languageLabel} />
               <button
                 type="button"
@@ -776,10 +936,10 @@ export function AdminDashboard() {
                 disabled={loadingData}
                 title={copy.refresh}
                 aria-label={copy.refresh}
-                className="inline-flex h-9 w-9 items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-[#0E172E] text-[13px] font-medium text-[#E2E8F0] transition hover:border-[#38BDF8]/40 hover:text-white disabled:opacity-60 sm:w-auto sm:px-3"
+                className="inline-flex h-9 w-9 cursor-pointer items-center justify-center gap-1.5 rounded-full border border-[var(--band-border)] bg-white text-[12.5px] font-bold text-[#10204A] transition hover:border-[var(--border-strong)] disabled:opacity-60 sm:w-auto sm:px-3.5 dark:border-white/10 dark:bg-[#111115] dark:text-[#FAFAFA]"
               >
                 <RefreshCw
-                  className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#38BDF8]" : ""}`}
+                  className={`h-3.5 w-3.5 ${loadingData ? "animate-spin text-[#1557E6] dark:text-[#FFD24A]" : ""}`}
                 />
                 <span className="hidden sm:inline">{copy.refresh}</span>
               </button>
@@ -787,41 +947,43 @@ export function AdminDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-8">
-          <p className="max-w-3xl text-[13.5px] leading-relaxed text-[#9FB0CC] sm:text-[14px]">
-            {activeMeta.desc}
-          </p>
-
-          {/* At-a-glance KPI strip (hidden on Revenue tab so it focuses purely on revenue metrics) */}
+        <main className="mx-auto w-full max-w-[1260px] flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-7">
           {activeTab !== "revenue" && (
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4">
-              {kpiCards.map((card) => (
-                <button
-                  key={card.id}
-                  type="button"
-                  onClick={() => selectTab(card.id)}
-                  className="surface-card group flex flex-col items-start rounded-2xl p-3.5 text-left transition active:scale-[0.98] hover:border-[#38BDF8]/35 sm:p-4"
-                >
-                  <span className="flex items-center gap-2 text-[11.5px] font-medium text-[#9FB0CC] sm:text-[12px]">
-                    <span className={`h-2 w-2 shrink-0 rounded-full ${card.dot}`} aria-hidden="true" />
-                    <span className="truncate">{card.label}</span>
-                  </span>
-                  <span
-                    className={`mt-1.5 font-display text-xl font-bold tracking-[-0.03em] tabular-nums sm:mt-2 sm:text-2xl ${card.tone}`}
+            <>
+              <p className="max-w-3xl text-[13.5px] leading-relaxed text-[#5A6785] sm:text-[14px] dark:text-[#A1A1AA]">
+                {activeMeta.desc}
+              </p>
+
+              {/* At-a-glance KPI strip */}
+              <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 lg:grid-cols-4">
+                {kpiCards.map((card) => (
+                  <button
+                    key={card.id}
+                    type="button"
+                    onClick={() => selectTab(card.id)}
+                    className="group flex cursor-pointer flex-col items-start rounded-[24px] border border-[var(--band-border)] bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] dark:border-white/[0.09] dark:bg-[#111115] dark:hover:border-white/20"
                   >
-                    {card.value}
-                  </span>
-                  <span className="mt-0.5 truncate text-[11.5px] text-[#7688A8] sm:mt-1 sm:text-[12px]">
-                    {card.sub}
-                  </span>
-                </button>
-              ))}
-            </div>
+                    <span className="flex items-center gap-2 text-[12px] font-semibold text-[#5A6785] dark:text-[#A1A1AA]">
+                      <span className={`h-2 w-2 shrink-0 rounded-full ${card.dot}`} aria-hidden="true" />
+                      <span className="truncate">{card.label}</span>
+                    </span>
+                    <span
+                      className={`font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] tabular-nums ${card.tone}`}
+                    >
+                      {card.value}
+                    </span>
+                    <span className="mt-0.5 truncate text-[12px] text-[#8894B0] dark:text-[#71717A]">
+                      {card.sub}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </>
           )}
 
           {/* Active Manager Content */}
-          <div className="mt-6">
-            {activeTab === "revenue" && <RevenueManager />}
+          <div className={activeTab === "revenue" ? "" : "mt-6"}>
+            {activeTab === "revenue" && <RevenueManager lang={adminLang} />}
             {activeTab === "pro-pricing" && <ProPricingManager />}
             {activeTab === "pro-licenses" && <ProLicenseManager />}
             {activeTab === "bugs" && (
@@ -856,7 +1018,7 @@ export function AdminDashboard() {
         {/* Mobile Bottom Navigation Bar */}
         <nav
           aria-label="Mobile admin navigation"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.08] bg-[#0A1122]/95 px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--band-border)] bg-white/95 px-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] pt-1.5 backdrop-blur-xl lg:hidden dark:border-white/[0.08] dark:bg-[#0D0D11]/95"
         >
           <div className="mx-auto grid max-w-md grid-cols-4 gap-1">
             {(
@@ -878,16 +1040,16 @@ export function AdminDashboard() {
                   key={item.id}
                   type="button"
                   onClick={() => selectTab(item.id)}
-                  className={`relative flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold transition ${
+                  className={`relative flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-bold transition ${
                     isActive
-                      ? "bg-[#2F7BFF]/18 text-[#60A5FA]"
-                      : "text-[#9FB0CC] active:bg-white/[0.06]"
+                      ? "bg-[#10204A] text-white dark:bg-white dark:text-[#09090B]"
+                      : "text-[#5A6785] dark:text-[#A1A1AA]"
                   }`}
                 >
                   <Icon className="h-4.5 w-4.5" />
                   <span className="max-w-full truncate">{item.label}</span>
                   {"badge" in item && item.badge !== undefined && (
-                    <span className="absolute right-3 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-amber-400 px-1 font-mono text-[9.5px] font-bold text-[#070D1D]">
+                    <span className="absolute right-3 top-1.5 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-rose-500 px-1 font-mono text-[9.5px] font-bold text-white">
                       {item.badge}
                     </span>
                   )}
@@ -897,7 +1059,7 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="flex min-h-[52px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-semibold text-[#9FB0CC] transition active:bg-white/[0.06]"
+              className="flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-bold text-[#5A6785] dark:text-[#A1A1AA]"
             >
               <Menu className="h-4.5 w-4.5" />
               <span>{copy.more}</span>

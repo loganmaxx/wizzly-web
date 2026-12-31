@@ -1,22 +1,26 @@
 import type { Lang, LocalizedString } from "@/lib/i18n";
 export type { Lang };
 
+/**
+ * Before publishing 1.1.0: upload the final installer to GitHub Releases, then
+ * update releaseDate, installerSize and sha256 here from that exact file.
+ */
 export const WIZZLY_META = {
   name: "Wizzly",
-  version: "1.0.1",
-  releaseDate: "2026-12-21",
-  installerFile: "Wizzly_1.0.1_x64-setup.exe",
-  installerSize: "7.6 MB",
-  binarySize: "9.4 MB",
-  sha256: "0967e30e240a2a6ce7ba9155cc93fa56a85c2c4ec823741dd37d6ef30e4930f1",
+  version: "1.1.0",
+  releaseDate: "2026-12-29",
+  installerFile: "Wizzly_1.1.0_x64-setup.exe",
+  installerSize: "9.0 MB",
+  binarySize: "23.1 MB",
+  sha256: "51c7b010b08fa230f097758df4eb4759aefdea5bb1dbe8cb216a489267cf0d77",
   osSupport: "Windows 10 (1903+) & Windows 11 (64-bit)",
-  engine: "Rust + Tauri 2 + Direct2D / D3D11",
+  engine: "Rust + Direct2D",
   downloadUrl:
-    "https://github.com/loganmaxx/wizzly/releases/download/v1.0.1/Wizzly_1.0.1_x64-setup.exe",
+    "https://github.com/loganmaxx/wizzly/releases/download/v1.1.0/Wizzly_1.1.0_x64-setup.exe",
   msStoreUrl:
     "https://apps.microsoft.com/detail/9P55JHTK8K8K?hl=en-us&gl=ID&ocid=pdpshare",
   msStoreProductId: "9P55JHTK8K8K",
-  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v1.0.1",
+  releaseUrl: "https://github.com/loganmaxx/wizzly/releases/tag/v1.1.0",
   githubUrl: "https://github.com/loganmaxx/wizzly",
   siteUrl: "https://wizzly.web.id",
   donation: {
@@ -234,6 +238,161 @@ export interface ReleaseNotes {
   changed: ReleaseNoteItem[];
   fixed: ReleaseNoteItem[];
 }
+
+export const RELEASE_NOTES_V110: ReleaseNotes = {
+  version: "1.1.0",
+  date: WIZZLY_META.releaseDate,
+  summary: {
+    id: "Semua jendela Wizzly kini digambar dengan Rust dan Direct2D, tanpa WebView2.",
+    en: "Every Wizzly window is now drawn with Rust and Direct2D, without WebView2.",
+  },
+  added: [
+    {
+      title: { id: "Tampilan native di semua jendela", en: "Every window is native" },
+      detail: {
+        id: "Dock, Notch, bilah atas, Pengaturan, Spotlight, dan Launchpad kini digambar dengan Rust dan Direct2D. WebView2 tidak dipakai lagi. Pengaturan dan susunan menunya tetap sama.",
+        en: "The Dock, Notch, top bar, Settings, Spotlight, and Launchpad are now drawn with Rust and Direct2D. WebView2 is gone. Your settings and the menu layout stay the same.",
+      },
+    },
+    {
+      title: { id: "Control Center yang bisa disusun", en: "A Control Center you can arrange" },
+      detail: {
+        id: "Geser kotaknya untuk memindahkan dan tarik sisinya untuk mengubah ukuran. Isinya menyesuaikan dengan ukuran kotak.",
+        en: "Drag a tile to move it and pull its edge to resize it. What it shows adapts to its size.",
+      },
+    },
+    {
+      title: { id: "Widget Kebiasaan", en: "Habit widget" },
+      detail: {
+        id: "Hewan piksel yang menetas dan tumbuh selama kebiasaanmu dijaga. Gratis untuk 3 kebiasaan, dan sampai 12 dengan Pro.",
+        en: "A pixel pet that hatches and grows while you keep your habits. Free for 3 habits, and up to 12 with Pro.",
+      },
+    },
+    {
+      title: { id: "Widget Foto", en: "Photo widget" },
+      detail: {
+        id: "Foto di desktop yang berganti saat diklik, tiap jam, atau tiap hari. Gaya Kartu dan Tumpukan gratis, sedangkan Kamera instan dan Photobooth untuk Pro.",
+        en: "Photos on your desktop that change on click, every hour, or every day. Card and Pile are free, Instant camera and Photobooth are for Pro.",
+      },
+    },
+    {
+      title: { id: "Widget Agenda Kerja (Pro)", en: "Work Agenda widget (Pro)" },
+      detail: {
+        id: "Acara berikutnya, garis waktu hari ini, atau seminggu kerja, lengkap dengan tombol Gabung untuk Zoom, Meet, dan Teams.",
+        en: "The next event, today's timeline, or the work week, with a Join button for Zoom, Meet, and Teams.",
+      },
+    },
+    {
+      title: { id: "Dock Pro (Pro)", en: "Dock Pro (Pro)" },
+      detail: {
+        id: "Dock kedua yang terbagi menjadi beberapa pulau dan bisa kamu susun sendiri, dengan modul musik, jam, agenda, dan timer.",
+        en: "A second Dock made of islands you arrange yourself, with music, clock, agenda, and timer modules.",
+      },
+    },
+    {
+      title: { id: "Lirik layar penuh", en: "Full-screen lyrics" },
+      detail: {
+        id: "Gaya Sampul gratis menampilkan sampul dan lirik. Gaya Poster untuk Pro menggerakkan tiap kata.",
+        en: "The free Cover style shows the album art and lyrics. The Poster style for Pro animates every word.",
+      },
+    },
+    {
+      title: { id: "Salin teks dari layar", en: "Copy text from the screen" },
+      detail: {
+        id: "Tekan Alt + Shift + T, lalu pilih area di gambar, video, atau PDF. Teksnya dibaca di PC-mu tanpa internet.",
+        en: "Press Alt + Shift + T and select an area of an image, video, or PDF. The text is read on your PC, without internet.",
+      },
+    },
+    {
+      title: { id: "Gaya Alt + Tab dari Wizzly", en: "Wizzly styles for Alt + Tab" },
+      detail: {
+        id: "Pilih gaya Busur atau Lengkung di Pengaturan. Bawaan Windows tetap dipakai sampai kamu menggantinya.",
+        en: "Choose Arc or Curve in Settings. The Windows switcher stays until you change it.",
+      },
+    },
+    {
+      title: { id: "Hot Corners (Pro)", en: "Hot Corners (Pro)" },
+      detail: {
+        id: "Arahkan mouse ke sudut layar untuk membuka Spotlight, mengunci PC, menampilkan desktop, dan aksi lain.",
+        en: "Move the mouse to a screen corner to open Spotlight, lock the PC, show the desktop, and more.",
+      },
+    },
+    {
+      title: { id: "Pintasan bisa diganti", en: "Shortcuts you can change" },
+      detail: {
+        id: "Sembilan pintasan global bisa dimatikan atau direkam ulang satu per satu, dengan peringatan kalau bentrok.",
+        en: "Nine global shortcuts can be turned off or recorded again one by one, with a warning when two clash.",
+      },
+    },
+  ],
+  changed: [
+    {
+      title: { id: "Ukuran widget bebas", en: "Widgets resize freely" },
+      detail: {
+        id: "Tarik sisi atau sudut widget berkartu. Isinya menyesuaikan, dan garis bantu memudahkan menyejajarkannya.",
+        en: "Pull the side or corner of any card widget. Its content adapts, and a guide helps you line widgets up.",
+      },
+    },
+    {
+      title: { id: "Wizzly Drop lebih tahan putus", en: "Wizzly Drop recovers from dropouts" },
+      detail: {
+        id: "Kiriman bisa dijeda dan dicoba lagi. Kalau Wi-Fi putus, kiriman lanjut dari titik terakhir.",
+        en: "Transfers can be paused and retried. If Wi-Fi drops, they continue from where they stopped.",
+      },
+    },
+    {
+      title: { id: "Kalender dan notifikasi dirombak", en: "Calendar and notifications reworked" },
+      detail: {
+        id: "Notifikasi bisa diklik untuk membuka chat atau aplikasinya, dan pesan dari aplikasi yang sama ditumpuk.",
+        en: "Click a notification to open its chat or app. Messages from the same app are stacked.",
+      },
+    },
+    {
+      title: { id: "Pemakaian RAM dikurangi", en: "Lower memory use" },
+      detail: {
+        id: "Widget, bilah atas, menu, Spotlight, dan Launchpad berbagi satu perangkat grafis. Dulu tiap jendela punya sendiri.",
+        en: "Widgets, the top bar, menus, Spotlight, and Launchpad share one graphics device. Each window used to have its own.",
+      },
+    },
+  ],
+  fixed: [
+    {
+      title: { id: "Notifikasi di Notch lebih cepat", en: "Faster notifications in the Notch" },
+      detail: {
+        id: "Dulu bisa terlambat sampai 10 detik. Notifikasi yang datang bersamaan kini tampil bergantian.",
+        en: "They could arrive up to 10 seconds late. Notifications that arrive together now take turns.",
+      },
+    },
+    {
+      title: { id: "Banner Windows tidak ikut muncul", en: "Windows banners stay hidden" },
+      detail: {
+        id: "Banner aslinya kadang tetap tampil walau sudah disembunyikan. Sekarang tidak lagi.",
+        en: "The original banners sometimes appeared even when hidden. They no longer do.",
+      },
+    },
+    {
+      title: { id: "Dock dan taskbar tidak bertumpuk saat PC menyala", en: "Dock and taskbar no longer overlap at startup" },
+      detail: {
+        id: "Dock menunggu sampai taskbar benar-benar hilang, lalu keduanya bertukar sekali.",
+        en: "The Dock waits until the taskbar is gone, then they swap once.",
+      },
+    },
+    {
+      title: { id: "Lirik lebih pas dengan lagunya", en: "Lyrics match the song better" },
+      detail: {
+        id: "Wizzly membandingkan beberapa sumber dan memilih waktu yang cocok dengan rekaman yang diputar.",
+        en: "Wizzly compares several sources and picks the timing that fits the recording you are playing.",
+      },
+    },
+    {
+      title: { id: "Terjemahan dilengkapi", en: "More complete translations" },
+      detail: {
+        id: "Teks yang masih berbahasa Inggris di sembilan bahasa sudah diterjemahkan.",
+        en: "Text that was still in English in nine languages has been translated.",
+      },
+    },
+  ],
+};
 
 export const RELEASE_NOTES_V101: ReleaseNotes = {
   version: "1.0.1",
@@ -2359,6 +2518,7 @@ export const RELEASE_NOTES_V011: ReleaseNotes = {
 };
 
 export const RELEASE_NOTES_HISTORY: ReleaseNotes[] = [
+  RELEASE_NOTES_V110,
   RELEASE_NOTES_V101,
   RELEASE_NOTES_V100,
   RELEASE_NOTES_V018,

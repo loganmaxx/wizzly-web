@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import {
-  ArrowLeft,
+  ArrowRight,
   ArrowUpRight,
   BookOpen,
   Bug,
@@ -13,11 +13,15 @@ import {
   Mail,
   MessageCircle,
   Send,
-  Sparkles,
+  Users,
 } from "lucide-react";
 import { WIZZLY_META } from "@/data/wizzlyData";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { SubpageHero } from "@/components/SubpageHero";
+import { getContactCopy } from "@/components/contactCopy";
 import { useSiteLang } from "@/lib/sitePreferences";
+
+const TELEGRAM_GROUP_URL = "https://t.me/wizzlyapp";
 
 function GitHubIcon({ className = "h-5 w-5" }: { className?: string }) {
   return (
@@ -29,7 +33,7 @@ function GitHubIcon({ className = "h-5 w-5" }: { className?: string }) {
 
 export function ContactPage() {
   const { lang, setLang } = useSiteLang("en");
-  const isId = lang === "id";
+  const c = getContactCopy(lang);
   const [copiedEmail, setCopiedEmail] = useState(false);
 
   const contact = WIZZLY_META.donation.contact;
@@ -44,244 +48,234 @@ export function ContactPage() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div
-        aria-hidden="true"
-        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[460px]"
-        style={{
-          maskImage: "radial-gradient(ellipse 68% 60% at 50% 0%, black 15%, transparent 78%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 68% 60% at 50% 0%, black 15%, transparent 78%)",
-        }}
-      />
-
       <SiteHeader lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-4xl px-5 pb-16 pt-12 sm:px-8 sm:pt-16">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {isId ? "Kembali ke Beranda" : "Back to Home"}
-        </Link>
+      <SubpageHero title={c.heroTitle} subtitle={c.heroSub} />
 
-        {/* Page Heading */}
-        <header className="mt-7 max-w-2xl">
-          <p className="section-eyebrow">
-            {isId ? "Hubungi Kami" : "Contact & Support"}
-          </p>
-          <h1 className="font-display mt-2.5 text-3xl font-bold tracking-[-0.03em] text-[var(--text-primary)] sm:text-5xl">
-            {isId ? "Ada pertanyaan atau butuh bantuan?" : "Need help or have a question?"}
-          </h1>
-          <p className="mt-4 text-[15px] leading-[1.7] text-[var(--text-secondary)] sm:text-[16px]">
-            {isId
-              ? "Hubungi kami langsung untuk kendala pembayaran Wizzly Pro, kode lisensi belum diterima, masalah redeem key, atau pertanyaan seputar Wizzly."
-              : "Reach out directly for Wizzly Pro payment support, missing license keys, key redemption issues, or general questions about Wizzly."}
-          </p>
-        </header>
-
-        {/* Primary Contact Channels */}
-        <section className="mt-10 grid gap-4 sm:grid-cols-2">
-          {/* Email Card (Featured Full-Width on Mobile, Spans 2 cols on sm+) */}
-          <div className="surface-card flex flex-col justify-between gap-5 rounded-3xl p-6 sm:col-span-2 sm:flex-row sm:items-center sm:p-7">
-            <div className="flex items-start gap-4">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2563EB]/10 text-[#2563EB] dark:bg-[#38BDF8]/12 dark:text-[#38BDF8]">
-                <Mail className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                  Email
-                </p>
-                <p className="mt-1 font-mono text-[15px] font-semibold text-[var(--text-primary)] sm:text-base">
-                  {contact.email}
-                </p>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  {isId
-                    ? "Paling cocok untuk bantuan lisensi Pro, bukti transaksi, dan pertanyaan resmi."
-                    : "Best for Pro license support, payment receipts, and detailed inquiries."}
-                </p>
-              </div>
-            </div>
-
-            <div className="flex shrink-0 flex-wrap items-center gap-2.5">
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                className="inline-flex h-10 items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
-              >
-                {copiedEmail ? (
-                  <>
-                    <Check className="h-3.5 w-3.5 text-[#0F9F6E] dark:text-[#34D399]" />
-                    {isId ? "Disalin" : "Copied"}
-                  </>
-                ) : (
-                  <>
-                    <Copy className="h-3.5 w-3.5" />
-                    {isId ? "Salin Email" : "Copy Email"}
-                  </>
-                )}
-              </button>
-              <a
-                href={`mailto:${contact.email}?subject=Wizzly%20Support`}
-                className="wizzly-btn-primary inline-flex h-10 items-center gap-1.5 rounded-full px-5 text-[13px] font-semibold transition active:scale-[0.98]"
-              >
-                <span>{isId ? "Kirim Email" : "Send Email"}</span>
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </a>
+      <main className="mx-auto max-w-[920px] px-4 pb-16 pt-4 sm:px-6">
+        {/* Primary Email Card */}
+        <section className="rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6 sm:p-7">
+          <div className="flex items-start gap-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#1557E6] text-white">
+              <Mail className="h-5 w-5" strokeWidth={2.2} />
+            </span>
+            <div>
+              <p className="text-[12.5px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                Email
+              </p>
+              <p className="mt-0.5 font-mono text-[16px] font-bold text-[var(--text-primary)] sm:text-[18px]">
+                {contact.email}
+              </p>
+              <p className="mt-1 text-[13.5px] text-[var(--text-secondary)]">
+                {c.emailDesc}
+              </p>
             </div>
           </div>
 
-          {/* Threads Card */}
+          <div className="mt-5 flex shrink-0 flex-wrap items-center gap-2.5 sm:mt-0">
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              className="tap inline-flex h-11 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 text-[13.5px] font-bold text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
+            >
+              {copiedEmail ? (
+                <>
+                  <Check className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
+                  {c.copied}
+                </>
+              ) : (
+                <>
+                  <Copy className="h-4 w-4" />
+                  {c.copyEmail}
+                </>
+              )}
+            </button>
+            <a
+              href={`mailto:${contact.email}?subject=Wizzly%20Support`}
+              className="tap inline-flex h-11 items-center gap-1.5 rounded-full bg-[#10204A] px-5 text-[13.5px] font-bold text-white transition-transform hover:-translate-y-0.5 dark:bg-white dark:text-[#09090B]"
+            >
+              <span>{c.sendEmail}</span>
+              <ArrowUpRight className="h-4 w-4" />
+            </a>
+          </div>
+        </section>
+
+        {/* 3 Community & Direct Channels */}
+        <section className="mt-4 grid gap-4 sm:grid-cols-3">
           <a
-            href={contact.threadsUrl}
+            href={TELEGRAM_GROUP_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="surface-card group flex items-start justify-between gap-4 rounded-3xl p-6 transition hover:border-[var(--border-strong)]"
+            className="group flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           >
-            <div className="flex items-start gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] text-[var(--text-primary)] transition group-hover:bg-[#2563EB]/10 group-hover:text-[#2563EB] dark:group-hover:bg-[#38BDF8]/12 dark:group-hover:text-[#38BDF8]">
-                <MessageCircle className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                  Threads
-                </p>
-                <p className="mt-1 font-mono text-[14.5px] font-semibold text-[var(--text-primary)]">
-                  {contact.threadsHandle}
-                </p>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  {isId ? "DM atau mention untuk respon cepat." : "DM or mention for quick updates & help."}
-                </p>
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[#FFD24A] text-[#10204A]">
+                  <Users className="h-5 w-5" strokeWidth={2.2} />
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
               </div>
+              <h2 className="font-display mt-4 text-[18px] font-bold">
+                {c.tgGroupTitle}
+              </h2>
+              <p className="mt-1 font-mono text-[13px] font-semibold text-[var(--text-muted)]">
+                t.me/wizzlyapp
+              </p>
+              <p className="mt-1.5 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
+                {c.tgGroupDesc}
+              </p>
             </div>
-            <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--text-primary)]" />
           </a>
 
-          {/* Telegram Card */}
           <a
             href={contact.telegramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="surface-card group flex items-start justify-between gap-4 rounded-3xl p-6 transition hover:border-[var(--border-strong)]"
+            className="group flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           >
-            <div className="flex items-start gap-3.5">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[var(--bg-subtle)] text-[var(--text-primary)] transition group-hover:bg-[#0EA5E9]/12 group-hover:text-[#0284C7] dark:group-hover:bg-[#38BDF8]/12 dark:group-hover:text-[#38BDF8]">
-                <Send className="h-5 w-5" />
-              </span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[var(--text-muted)]">
-                  Telegram
-                </p>
-                <p className="mt-1 font-mono text-[14.5px] font-semibold text-[var(--text-primary)]">
-                  {contact.telegramHandle}
-                </p>
-                <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
-                  {isId ? "Chat langsung untuk kendala teknis & lisensi." : "Direct chat for license & technical support."}
-                </p>
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--tint-soft)] text-[#1557E6] dark:text-[#FFD24A]">
+                  <Send className="h-5 w-5" strokeWidth={2.2} />
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
               </div>
+              <h2 className="font-display mt-4 text-[18px] font-bold">
+                {c.tgDmTitle}
+              </h2>
+              <p className="mt-1 font-mono text-[13px] font-semibold text-[var(--text-muted)]">
+                {contact.telegramHandle}
+              </p>
+              <p className="mt-1.5 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
+                {c.tgDmDesc}
+              </p>
             </div>
-            <ArrowUpRight className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--text-primary)]" />
+          </a>
+
+          <a
+            href={contact.threadsUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="group flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-2">
+                <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--tint-soft)] text-[var(--text-primary)]">
+                  <MessageCircle className="h-5 w-5" strokeWidth={2.2} />
+                </span>
+                <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[var(--text-primary)]" />
+              </div>
+              <h2 className="font-display mt-4 text-[18px] font-bold">Threads</h2>
+              <p className="mt-1 font-mono text-[13px] font-semibold text-[var(--text-muted)]">
+                {contact.threadsHandle}
+              </p>
+              <p className="mt-1.5 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
+                {c.threadsDesc}
+              </p>
+            </div>
           </a>
         </section>
 
-        {/* License Key & Redeem Troubleshooting Guide */}
-        <section className="surface-card mt-6 rounded-3xl p-6 sm:p-7">
-          <div className="flex items-start gap-3.5">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#0F9F6E]/10 text-[#0F9F6E] dark:bg-[#34D399]/12 dark:text-[#34D399]">
-              <KeyRound className="h-5 w-5" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h2 className="font-display text-lg font-bold tracking-[-0.02em] text-[var(--text-primary)]">
-                {isId
-                  ? "Kendala License Key atau Gagal Redeem?"
-                  : "Missing License Key or Redeem Issue?"}
-              </h2>
-              <p className="mt-1.5 text-[14px] leading-[1.65] text-[var(--text-secondary)]">
-                {isId
-                  ? "Supaya bisa kami bantu lebih cepat, sertakan detail berikut saat menghubungi kami:"
-                  : "To help us resolve your issue faster, please include these details when reaching out:"}
-              </p>
-
-              <ul className="mt-4 grid gap-2.5 text-[13.5px] text-[var(--text-secondary)] sm:grid-cols-3">
-                <li className="tonal-tile rounded-xl px-4 py-3">
-                  <span className="block font-semibold text-[var(--text-primary)]">
-                    1. {isId ? "Email Checkout" : "Checkout Email"}
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] text-[var(--text-muted)]">
-                    {isId ? "Email yang dipakai saat bayar" : "Email used during payment"}
-                  </span>
-                </li>
-                <li className="tonal-tile rounded-xl px-4 py-3">
-                  <span className="block font-semibold text-[var(--text-primary)]">
-                    2. {isId ? "Bukti / Order ID" : "Receipt / Order ID"}
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] text-[var(--text-muted)]">
-                    {isId ? "Midtrans atau Ko-fi receipt" : "Midtrans or Ko-fi receipt"}
-                  </span>
-                </li>
-                <li className="tonal-tile rounded-xl px-4 py-3">
-                  <span className="block font-semibold text-[var(--text-primary)]">
-                    3. {isId ? "Pesan Error (bila ada)" : "Error Message (if any)"}
-                  </span>
-                  <span className="mt-0.5 block text-[12.5px] text-[var(--text-muted)]">
-                    {isId ? "Screenshot saat redeem gagal" : "Screenshot if redeem fails"}
-                  </span>
-                </li>
-              </ul>
-
-              <div className="mt-5 flex flex-wrap items-center gap-3 text-[13px] font-semibold">
-                <Link
-                  href="/pro"
-                  className="inline-flex items-center gap-1.5 text-[#2563EB] hover:underline dark:text-[#38BDF8]"
-                >
-                  <Sparkles className="h-3.5 w-3.5" />
-                  {isId ? "Cek Halaman Wizzly Pro" : "Go to Wizzly Pro"}
-                </Link>
-                <span aria-hidden="true" className="text-[var(--text-muted)] opacity-40">·</span>
-                <Link
-                  href="/pro/activate"
-                  className="inline-flex items-center gap-1.5 text-[#0F9F6E] hover:underline dark:text-[#34D399]"
-                >
-                  <KeyRound className="h-3.5 w-3.5" />
-                  {isId ? "Buka Aktivasi / Redeem Key" : "Open Key Activation / Redeem"}
-                </Link>
+        {/* License Key Checklist Card */}
+        <section className="mt-6 overflow-hidden rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)]">
+          <div className="border-b border-[var(--band-border)] p-6 sm:p-7">
+            <div className="flex items-center gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-emerald-500/12 text-emerald-600 dark:text-emerald-400">
+                <KeyRound className="h-5 w-5" strokeWidth={2.2} />
+              </span>
+              <div>
+                <h2 className="font-display text-[20px] font-bold">
+                  {c.helpTitle}
+                </h2>
+                <p className="text-[13.5px] text-[var(--text-secondary)]">
+                  {c.helpSub}
+                </p>
               </div>
             </div>
           </div>
+
+          <div className="grid divide-y divide-[var(--band-border)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-5">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                01
+              </span>
+              <p className="mt-1 text-[14.5px] font-bold">
+                {c.step1Title}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                {c.step1Desc}
+              </p>
+            </div>
+            <div className="p-5">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                02
+              </span>
+              <p className="mt-1 text-[14.5px] font-bold">
+                {c.step2Title}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                {c.step2Desc}
+              </p>
+            </div>
+            <div className="p-5">
+              <span className="text-[12px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                03
+              </span>
+              <p className="mt-1 text-[14.5px] font-bold">
+                {c.step3Title}
+              </p>
+              <p className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                {c.step3Desc}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 border-t border-[var(--band-border)] bg-[var(--tint-soft)]/50 px-6 py-4 text-[13.5px] font-bold">
+            <Link
+              href="/pro/"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[var(--bg-surface)] px-4 py-1.5 text-[var(--text-primary)] border border-[var(--band-border)] transition hover:border-[var(--border-strong)]"
+            >
+              <span>{c.proPageBtn}</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Link>
+            <Link
+              href="/pro/activate/"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#10204A] px-4 py-1.5 text-white transition hover:opacity-90 dark:bg-white dark:text-[#09090B]"
+            >
+              <KeyRound className="h-3.5 w-3.5" />
+              <span>{c.activateBtn}</span>
+            </Link>
+          </div>
         </section>
 
-        {/* Secondary Links: Bug Report, Tutorials, GitHub */}
-        <section className="mt-6 grid gap-3 sm:grid-cols-3">
+        {/* Secondary Links */}
+        <section className="mt-6 grid gap-3.5 sm:grid-cols-3">
           <Link
-            href="/bug-report"
-            className="tonal-tile group flex items-center gap-3 rounded-2xl p-4"
+            href="/bug-report/"
+            className="group flex items-center gap-3.5 rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-4 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           >
-            <Bug className="h-4.5 w-4.5 shrink-0 text-[#DC405B] dark:text-[#FB7185]" />
+            <Bug className="h-5 w-5 shrink-0 text-rose-500" />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-                {isId ? "Lapor Bug" : "Bug Report"}
+              <p className="text-[14.5px] font-bold text-[var(--text-primary)]">
+                {c.bugTitle}
               </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                {isId ? "Kirim laporan teknis" : "Submit an issue"}
+              <p className="text-[12.5px] text-[var(--text-muted)]">
+                {c.bugDesc}
               </p>
             </div>
           </Link>
 
           <Link
-            href="/tutorial"
-            className="tonal-tile group flex items-center gap-3 rounded-2xl p-4"
+            href="/tutorial/"
+            className="group flex items-center gap-3.5 rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-4 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           >
-            <BookOpen className="h-4.5 w-4.5 shrink-0 text-[#2563EB] dark:text-[#38BDF8]" />
+            <BookOpen className="h-5 w-5 shrink-0 text-[#1557E6] dark:text-[#FFD24A]" />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
-                {isId ? "Wiki & Tutorial" : "Wiki & Tutorials"}
+              <p className="text-[14.5px] font-bold text-[var(--text-primary)]">
+                {c.guideTitle}
               </p>
-              <p className="text-xs text-[var(--text-muted)]">
-                {isId ? "Panduan lengkap Wizzly" : "Setup & guides"}
+              <p className="text-[12.5px] text-[var(--text-muted)]">
+                {c.guideDesc}
               </p>
             </div>
           </Link>
@@ -290,13 +284,13 @@ export function ContactPage() {
             href={WIZZLY_META.githubUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="tonal-tile group flex items-center gap-3 rounded-2xl p-4"
+            className="group flex items-center gap-3.5 rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-4 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
           >
-            <GitHubIcon className="h-4.5 w-4.5 shrink-0 text-[var(--text-primary)]" />
+            <GitHubIcon className="h-5 w-5 shrink-0 text-[var(--text-primary)]" />
             <div className="min-w-0">
-              <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">GitHub</p>
-              <p className="text-xs text-[var(--text-muted)]">
-                {isId ? "Rilis & repositori" : "Releases & repo"}
+              <p className="text-[14.5px] font-bold text-[var(--text-primary)]">GitHub</p>
+              <p className="text-[12.5px] text-[var(--text-muted)]">
+                {c.githubDesc}
               </p>
             </div>
           </a>

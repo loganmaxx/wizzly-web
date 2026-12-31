@@ -264,35 +264,35 @@ export function ProLicenseManager() {
       {/* Summary Strip */}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Total Lisensi
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-white">{summary.total}</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-[#10204A] dark:text-white">{summary.total}</p>
         </div>
         <div className="surface-card rounded-2xl p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Aktif
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-[#38D996]">{summary.active}</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-emerald-700 dark:text-emerald-300">{summary.active}</p>
         </div>
         <div className="surface-card rounded-2xl p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Dicabut (Revoked)
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-rose-400">{summary.revoked}</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-rose-600 dark:text-rose-400">{summary.revoked}</p>
         </div>
         <div className="surface-card rounded-2xl p-4">
-          <p className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Total PC Aktif
           </p>
-          <p className="mt-1 font-mono text-2xl font-bold text-[#31C8FF]">
+          <p className="mt-1 font-mono text-2xl font-bold text-[#1557E6] dark:text-[#FFD24A]">
             {summary.totalDevices}
           </p>
         </div>
       </div>
 
       {/* Toolbar */}
-      <div className="surface-card rounded-3xl p-5">
+      <div className="surface-card rounded-[28px] p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <form
             onSubmit={(e) => {
@@ -302,18 +302,18 @@ export function ProLicenseManager() {
             className="flex w-full min-w-0 flex-1 items-center gap-2 sm:min-w-[220px]"
           >
             <div className="relative flex-1 min-w-0">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#8496B7]" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#64748B] dark:text-[#8E8E99]" />
               <input
                 type="text"
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari License Key, email, Order ID, atau catatan..."
-                className="h-10 w-full rounded-xl border border-[#263957] bg-[#0B152E] pl-9 pr-3 text-xs text-white outline-none placeholder:text-[#6B7FA1] focus:border-[#31C8FF]"
+                className="h-10 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] pl-9 pr-3 text-xs text-[#10204A] dark:text-white outline-none placeholder:text-[#8894B0] dark:text-[#71717A] focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
               />
             </div>
             <button
               type="submit"
-              className="h-10 shrink-0 rounded-xl border border-[#263957] bg-[#111D38] px-3.5 text-xs font-semibold text-[#F5F8FF] transition hover:border-[#31C8FF]/60"
+              className="h-10 shrink-0 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3.5 text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA] transition hover:border-[#1557E6] dark:border-[#FFD24A]/60"
             >
               Cari
             </button>
@@ -327,8 +327,8 @@ export function ProLicenseManager() {
                 onClick={() => setStatusFilter(st)}
                 className={`rounded-xl px-3 py-1.5 text-[11px] font-semibold transition ${
                   statusFilter === st
-                    ? "bg-[#2878FF] text-white"
-                    : "border border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:text-white"
+                    ? "bg-[#1557E6] text-white"
+                    : "border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                 }`}
               >
                 {st === "all" ? "Semua" : st === "active" ? "Aktif" : "Dicabut"}
@@ -348,9 +348,9 @@ export function ProLicenseManager() {
               type="button"
               onClick={() => void fetchLicenses()}
               disabled={loading}
-              className="inline-flex items-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-[#AAB9D4] transition hover:text-white"
+              className="inline-flex items-center gap-1 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-xs text-[#5A6785] dark:text-[#A1A1AA] transition hover:text-[#10204A] dark:hover:text-white"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#31C8FF]" : ""}`} />
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin text-[#1557E6] dark:text-[#FFD24A]" : ""}`} />
             </button>
           </div>
         </div>
@@ -359,21 +359,21 @@ export function ProLicenseManager() {
         {showCreateForm && (
           <form
             onSubmit={handleCreateKeys}
-            className="mt-4 rounded-2xl border border-[#263957] bg-[#0B152E] p-4"
+            className="mt-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-4"
           >
             <div className="flex items-center justify-between gap-2">
-              <div className="text-xs font-bold text-white">Buat License Key Manual</div>
+              <div className="text-xs font-bold text-[#10204A] dark:text-white">Buat License Key Manual</div>
               <button
                 type="button"
                 onClick={() => setShowCreateForm(false)}
-                className="text-[#8496B7] hover:text-white"
+                className="text-[#64748B] dark:text-[#8E8E99] hover:text-[#10204A] dark:hover:text-white"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#8496B7]">
+                <label className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-[#8E8E99]">
                   Jumlah (1–20)
                 </label>
                 <input
@@ -382,11 +382,11 @@ export function ProLicenseManager() {
                   max={20}
                   value={createCount}
                   onChange={(e) => setCreateCount(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#263957] bg-[#111D38] px-3 py-1.5 font-mono text-xs text-white outline-none focus:border-[#31C8FF]"
+                  className="mt-1 w-full rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 font-mono text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#8496B7]">
+                <label className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-[#8E8E99]">
                   Tag (4 huruf, opsional)
                 </label>
                 <input
@@ -395,11 +395,11 @@ export function ProLicenseManager() {
                   value={createTag}
                   onChange={(e) => setCreateTag(e.target.value.toUpperCase())}
                   placeholder="BETA / GIFT"
-                  className="mt-1 w-full rounded-lg border border-[#263957] bg-[#111D38] px-3 py-1.5 font-mono text-xs uppercase text-white outline-none focus:border-[#31C8FF]"
+                  className="mt-1 w-full rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 font-mono text-xs uppercase text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#8496B7]">
+                <label className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-[#8E8E99]">
                   Max PC
                 </label>
                 <input
@@ -408,11 +408,11 @@ export function ProLicenseManager() {
                   max={10}
                   value={createMaxDevices}
                   onChange={(e) => setCreateMaxDevices(e.target.value)}
-                  className="mt-1 w-full rounded-lg border border-[#263957] bg-[#111D38] px-3 py-1.5 font-mono text-xs text-white outline-none focus:border-[#31C8FF]"
+                  className="mt-1 w-full rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 font-mono text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#8496B7]">
+                <label className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-[#8E8E99]">
                   Email (opsional)
                 </label>
                 <input
@@ -420,11 +420,11 @@ export function ProLicenseManager() {
                   value={createEmail}
                   onChange={(e) => setCreateEmail(e.target.value)}
                   placeholder="user@email.com"
-                  className="mt-1 w-full rounded-lg border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-white outline-none focus:border-[#31C8FF]"
+                  className="mt-1 w-full rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                 />
               </div>
               <div>
-                <label className="block text-[10px] font-semibold uppercase text-[#8496B7]">
+                <label className="block text-[10px] font-semibold uppercase text-[#64748B] dark:text-[#8E8E99]">
                   Catatan (opsional)
                 </label>
                 <input
@@ -432,7 +432,7 @@ export function ProLicenseManager() {
                   value={createNote}
                   onChange={(e) => setCreateNote(e.target.value)}
                   placeholder="Reward / Giveaway"
-                  className="mt-1 w-full rounded-lg border border-[#263957] bg-[#111D38] px-3 py-1.5 text-xs text-white outline-none focus:border-[#31C8FF]"
+                  className="mt-1 w-full rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                 />
               </div>
             </div>
@@ -452,8 +452,8 @@ export function ProLicenseManager() {
             </div>
 
             {newlyCreatedKeys.length > 0 && (
-              <div className="mt-3 rounded-xl border border-[#38D996]/35 bg-[#38D996]/10 p-3">
-                <div className="text-[11px] font-semibold text-[#38D996]">
+              <div className="mt-3 rounded-xl border border-emerald-500/35 dark:border-emerald-400/35 bg-emerald-500/10 dark:bg-emerald-500/12 p-3">
+                <div className="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">
                   Key baru siap disalin:
                 </div>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -462,13 +462,13 @@ export function ProLicenseManager() {
                       key={k}
                       type="button"
                       onClick={() => handleCopy(k)}
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#38D996]/40 bg-[#0B152E] px-2.5 py-1 font-mono text-xs font-semibold text-white hover:border-[#38D996]"
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/35 dark:border-emerald-400/35 bg-[#F6F7FB] dark:bg-[#09090B] px-2.5 py-1 font-mono text-xs font-semibold text-[#10204A] dark:text-white hover:border-[#38D996]"
                     >
                       <span>{k}</span>
                       {copiedKey === k ? (
-                        <Check className="h-3 w-3 text-[#38D996]" />
+                        <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
                       ) : (
-                        <Copy className="h-3 w-3 text-[#8496B7]" />
+                        <Copy className="h-3 w-3 text-[#64748B] dark:text-[#8E8E99]" />
                       )}
                     </button>
                   ))}
@@ -479,7 +479,7 @@ export function ProLicenseManager() {
         )}
 
         {errorMsg && (
-          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-200">
+          <div className="mt-4 flex items-start gap-2 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{errorMsg}</span>
           </div>
@@ -489,8 +489,8 @@ export function ProLicenseManager() {
           <div
             className={`mt-4 flex items-start gap-2 rounded-2xl border p-3.5 text-xs ${
               notice.type === "ok"
-                ? "border-[#38D996]/35 bg-[#38D996]/12 text-[#38D996]"
-                : "border-rose-500/35 bg-rose-500/12 text-rose-300"
+                ? "border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 text-emerald-700 dark:text-emerald-300"
+                : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300"
             }`}
           >
             {notice.type === "ok" ? (
@@ -505,12 +505,12 @@ export function ProLicenseManager() {
         {/* License Rows */}
         <div className="mt-5 space-y-3">
           {loading ? (
-            <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#AAB9D4]">
-              <Loader2 className="h-4 w-4 animate-spin text-[#31C8FF]" />
+            <div className="flex items-center justify-center gap-2 py-10 text-xs text-[#5A6785] dark:text-[#A1A1AA]">
+              <Loader2 className="h-4 w-4 animate-spin text-[#1557E6] dark:text-[#FFD24A]" />
               Memuat lisensi dari D1...
             </div>
           ) : licenses.length === 0 ? (
-            <div className="rounded-2xl border border-[#263957] bg-[#0B152E]/60 py-10 text-center text-xs text-[#8496B7]">
+            <div className="rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB]/70 dark:bg-[#09090B]/60 py-10 text-center text-xs text-[#64748B] dark:text-[#8E8E99]">
               Belum ada license key yang cocok dengan filter ini.
             </div>
           ) : (
@@ -528,24 +528,24 @@ export function ProLicenseManager() {
                   className={`rounded-2xl border p-4 transition ${
                     isRevoked
                       ? "border-rose-500/25 bg-rose-500/5"
-                      : "border-[#263957] bg-[#0B152E]/75"
+                      : "border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]/75"
                   }`}
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <code className="font-mono text-sm font-bold tracking-wider text-white">
+                        <code className="font-mono text-sm font-bold tracking-wider text-[#10204A] dark:text-white">
                           {lic.licenseKey}
                         </code>
                         <button
                           type="button"
                           onClick={() => handleCopy(lic.licenseKey)}
                           title="Salin License Key"
-                          className="inline-flex items-center gap-1 rounded-md border border-[#263957] bg-[#111D38] px-2 py-0.5 text-[10px] text-[#AAB9D4] hover:text-white"
+                          className="inline-flex items-center gap-1 rounded-md border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2 py-0.5 text-[10px] text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                         >
                           {copiedKey === lic.licenseKey ? (
                             <>
-                              <Check className="h-3 w-3 text-[#38D996]" />
+                              <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
                               Disalin
                             </>
                           ) : (
@@ -558,26 +558,26 @@ export function ProLicenseManager() {
                         <span
                           className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold uppercase ${
                             isRevoked
-                              ? "border border-rose-500/35 bg-rose-500/15 text-rose-300"
-                              : "border border-[#38D996]/35 bg-[#38D996]/12 text-[#38D996]"
+                              ? "border border-rose-500/35 bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                              : "border border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 text-emerald-700 dark:text-emerald-300"
                           }`}
                         >
                           {isRevoked ? "Revoked" : "Active"}
                         </span>
-                        <span className="rounded-full border border-[#263957] bg-[#111D38] px-2 py-0.5 font-mono text-[10px] text-[#31C8FF]">
+                        <span className="rounded-full border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2 py-0.5 font-mono text-[10px] text-[#1557E6] dark:text-[#FFD24A]">
                           {lic.devicesUsed}/{lic.maxDevices} PCs
                         </span>
                       </div>
 
-                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#8496B7]">
+                      <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                         {lic.email && (
                           <span>
-                            Email: <strong className="text-[#CBD5E1]">{lic.email}</strong>
+                            Email: <strong className="text-[#334155] dark:text-[#D4D4D8]">{lic.email}</strong>
                           </span>
                         )}
                         {lic.orderId && (
                           <span className="font-mono">
-                            Order: <strong className="text-[#CBD5E1]">{lic.orderId}</strong>
+                            Order: <strong className="text-[#334155] dark:text-[#D4D4D8]">{lic.orderId}</strong>
                           </span>
                         )}
                         {lic.note && <span>Catatan: {lic.note}</span>}
@@ -597,7 +597,7 @@ export function ProLicenseManager() {
                               licenseKey: lic.licenseKey,
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#263957] bg-[#111D38] px-2.5 py-1.5 text-[11px] font-medium text-[#AAB9D4] transition hover:border-[#31C8FF]/50 hover:text-white disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2.5 py-1.5 text-[11px] font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:hover:text-white disabled:opacity-50"
                         >
                           <Unlink className="h-3 w-3" />
                           Reset PC
@@ -623,7 +623,7 @@ export function ProLicenseManager() {
                             <button
                               type="button"
                               onClick={() => setConfirmAction(null)}
-                              className="rounded-xl border border-[#263957] px-2 py-1.5 text-[11px] text-[#8496B7] hover:text-white"
+                              className="rounded-xl border border-[var(--band-border)] dark:border-white/10 px-2 py-1.5 text-[11px] text-[#64748B] dark:text-[#8E8E99] hover:text-[#10204A] dark:hover:text-white"
                             >
                               Batal
                             </button>
@@ -635,7 +635,7 @@ export function ProLicenseManager() {
                             onClick={() =>
                               setConfirmAction({ licenseKey: lic.licenseKey, action: "revoke" })
                             }
-                            className="inline-flex items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-400/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-200 transition hover:bg-amber-400/20 disabled:opacity-50"
+                            className="inline-flex items-center gap-1 rounded-xl border border-amber-400/35 bg-amber-400/10 px-2.5 py-1.5 text-[11px] font-semibold text-amber-800 dark:text-amber-200 transition hover:bg-amber-400/20 disabled:opacity-50"
                           >
                             <Ban className="h-3 w-3" />
                             Terminate
@@ -651,7 +651,7 @@ export function ProLicenseManager() {
                               licenseKey: lic.licenseKey,
                             })
                           }
-                          className="inline-flex items-center gap-1 rounded-xl border border-[#38D996]/35 bg-[#38D996]/12 px-2.5 py-1.5 text-[11px] font-semibold text-[#38D996] transition hover:bg-[#38D996]/20 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 px-2.5 py-1.5 text-[11px] font-semibold text-emerald-700 dark:text-emerald-300 transition hover:bg-[#38D996]/20 disabled:opacity-50"
                         >
                           <RotateCcw className="h-3 w-3" />
                           Aktifkan Lagi
@@ -676,7 +676,7 @@ export function ProLicenseManager() {
                           <button
                             type="button"
                             onClick={() => setConfirmAction(null)}
-                            className="rounded-xl border border-[#263957] px-2 py-1.5 text-[11px] text-[#8496B7] hover:text-white"
+                            className="rounded-xl border border-[var(--band-border)] dark:border-white/10 px-2 py-1.5 text-[11px] text-[#64748B] dark:text-[#8E8E99] hover:text-[#10204A] dark:hover:text-white"
                           >
                             Batal
                           </button>
@@ -689,7 +689,7 @@ export function ProLicenseManager() {
                             setConfirmAction({ licenseKey: lic.licenseKey, action: "delete" })
                           }
                           title="Hapus permanen dari D1"
-                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
+                          className="inline-flex items-center gap-1 rounded-xl border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] font-semibold text-rose-700 dark:text-rose-300 transition hover:bg-rose-500/20 disabled:opacity-50"
                         >
                           <Trash2 className="h-3 w-3" />
                           Hapus
@@ -700,13 +700,13 @@ export function ProLicenseManager() {
 
                   {/* Active Devices List */}
                   {lic.devices.length > 0 && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[#263957]/70 pt-2.5">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 border-t border-[var(--band-border)] dark:border-white/10/70 pt-2.5">
                       {lic.devices.map((dev) => (
                         <span
                           key={dev.deviceId}
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#263957] bg-[#111D38] px-2.5 py-1 text-[11px] text-[#CBD5E1]"
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2.5 py-1 text-[11px] text-[#334155] dark:text-[#D4D4D8]"
                         >
-                          <Laptop className="h-3 w-3 text-[#31C8FF]" />
+                          <Laptop className="h-3 w-3 text-[#1557E6] dark:text-[#FFD24A]" />
                           <span>{dev.deviceName || `${dev.deviceId.slice(0, 12)}…`}</span>
                           <button
                             type="button"
@@ -719,7 +719,7 @@ export function ProLicenseManager() {
                                 deviceId: dev.deviceId,
                               })
                             }
-                            className="ml-0.5 rounded text-[#8496B7] hover:text-rose-400"
+                            className="ml-0.5 rounded text-[#64748B] dark:text-[#8E8E99] hover:text-rose-600 dark:hover:text-rose-400"
                           >
                             <X className="h-3 w-3" />
                           </button>

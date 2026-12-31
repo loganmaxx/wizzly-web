@@ -13,6 +13,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
+      url: `${WIZZLY_META.siteUrl}/id/`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
       url: `${WIZZLY_META.siteUrl}/pro/`,
       lastModified: now,
       changeFrequency: "weekly",
@@ -28,12 +34,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${WIZZLY_META.siteUrl}/bug-report/`,
       lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.7,
-    },
-    {
-      url: `${WIZZLY_META.siteUrl}/survey/`,
-      lastModified: now,
-      changeFrequency: "weekly",
       priority: 0.7,
     },
     {

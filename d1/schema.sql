@@ -11,6 +11,8 @@ CREATE TABLE IF NOT EXISTS trials (
   ip_hash     TEXT
 );
 
+CREATE INDEX IF NOT EXISTS idx_trials_ip_started ON trials(ip_hash, started_at);
+
 CREATE TABLE IF NOT EXISTS licenses (
   license_key TEXT PRIMARY KEY,
   status      TEXT NOT NULL DEFAULT 'active', -- 'active' | 'revoked'
@@ -71,6 +73,7 @@ CREATE TABLE IF NOT EXISTS orders (
 CREATE INDEX IF NOT EXISTS idx_orders_email ON orders(email);
 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
 CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);
+CREATE INDEX IF NOT EXISTS idx_orders_ip_created ON orders(ip_hash, created_at);
 
 CREATE TABLE IF NOT EXISTS pro_pricing (
   id                       TEXT PRIMARY KEY DEFAULT 'default',

@@ -29,24 +29,27 @@ export function useSiteTheme() {
   return { isDark, toggleTheme };
 }
 
-export function useSiteLang(defaultLang: Lang = "en") {
+/** With `fixed`, the page starts in `defaultLang` even if the visitor prefers another language. */
+export function useSiteLang(defaultLang: Lang = "en", fixed = false) {
   const [lang, setLangState] = useState<Lang>(defaultLang);
 
   useEffect(() => {
     let resolved: Lang = defaultLang;
     try {
       const saved = localStorage.getItem(LANG_STORAGE_KEY);
-      if (isValidLang(saved)) {
+      if (fixed) {
+        resolved = defaultLang;
+      } else if (isValidLang(saved)) {
         resolved = saved;
       } else {
         resolved = detectBrowserLang();
       }
     } catch {
-      resolved = detectBrowserLang();
+      if (!fixed) resolved = detectBrowserLang();
     }
     setLangState(resolved);
     document.documentElement.lang = resolved;
-  }, [defaultLang]);
+  }, [defaultLang, fixed]);
 
   const setLang = useCallback((next: Lang | ((prev: Lang) => Lang)) => {
     setLangState((prev) => {

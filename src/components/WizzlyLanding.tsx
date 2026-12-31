@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { COFFEE_TIERS } from "@/data/wizzlyData";
 import { DonorConnectPanel } from "@/components/DonorConnectPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
@@ -8,20 +9,30 @@ import { PostDownloadModal, QrisModal } from "@/components/SupportSection";
 import { getHomeCopy } from "@/components/home/homeCopy";
 import { HomeDonate } from "@/components/home/HomeDonate";
 import { HomeFeatures } from "@/components/home/HomeFeatures";
-import { HomeHero, HomeNumbers } from "@/components/home/HomeHero";
-import { HomeDownload, HomeSpecs } from "@/components/home/HomeInfo";
-import { HomePreview } from "@/components/home/HomePreview";
+import { HomeHero } from "@/components/home/HomeHero";
+import { HomeDownload, HomeQuestions } from "@/components/home/HomeInfo";
 import { HomePro } from "@/components/home/HomePro";
+import { HomeRam } from "@/components/home/HomeRam";
 import { HomeReleases } from "@/components/home/HomeReleases";
-import { getLanguageMeta } from "@/lib/i18n";
+import { SECTION } from "@/components/home/HomeParts";
+import { useEntrances } from "@/components/home/motion";
+import { getLanguageMeta, type Lang } from "@/lib/i18n";
 import { useSiteLang } from "@/lib/sitePreferences";
 import { useWizzlyLiveData } from "@/lib/wizzlyLive";
 
-export function WizzlyLanding() {
-  const { lang, setLang } = useSiteLang("en");
-  const copy = getHomeCopy(lang);
+/** With `pageLang`, the page is in that language for everyone, whatever the browser prefers. */
+export function WizzlyLanding({ pageLang }: { pageLang?: Lang }) {
+  const { lang, setLang } = useSiteLang(pageLang ?? "en", Boolean(pageLang));
+  const router = useRouter();
+  const selectLang = (next: Lang) => {
+    setLang(next);
+    if ((next === "id") !== (pageLang === "id")) router.push(next === "id" ? "/id/" : "/", { scroll: false });
+  };
   const locale = getLanguageMeta(lang).localeTag;
-  const { milestone, supporters, roadmapItems, loaded } = useWizzlyLiveData();
+  const mainRef = useRef<HTMLElement>(null);
+  useEntrances(mainRef);
+  const copy = getHomeCopy(lang);
+  const { milestone, supporters } = useWizzlyLiveData();
 
   const [tier, setTier] = useState(COFFEE_TIERS.find((t) => t.recommended) ?? COFFEE_TIERS[0]);
   const [qrisOpen, setQrisOpen] = useState(false);
@@ -49,31 +60,15 @@ export function WizzlyLanding() {
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      {/* Atmospheric backdrop aligned with the rest of the site */}
-      <div
-        aria-hidden="true"
-        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[640px]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[520px]"
-        style={{
-          maskImage: "radial-gradient(ellipse 75% 65% at 50% 0%, black 18%, transparent 80%)",
-          WebkitMaskImage: "radial-gradient(ellipse 75% 65% at 50% 0%, black 18%, transparent 80%)",
-        }}
-      />
+      <SiteHeader lang={lang} onSelectLang={selectLang} />
 
-      <SiteHeader lang={lang} onSelectLang={setLang} />
-
-      <main className="relative">
-        <HomeHero copy={copy} locale={locale} onDownload={download} />
-        <HomeNumbers copy={copy} locale={locale} />
-        <HomePreview copy={copy} locale={locale} />
+      <main ref={mainRef} className="relative flex flex-col">
+        <HomeHero copy={copy} lang={lang} locale={locale} onDownload={download} />
         <HomeFeatures copy={copy} locale={locale} />
-        <HomePro copy={copy} />
-        <HomeSpecs copy={copy} lang={lang} roadmap={loaded ? roadmapItems : undefined} />
-        <HomeDownload copy={copy} lang={lang} onDownload={download} />
-        <HomeReleases copy={copy} lang={lang} />
+        <HomeRam copy={copy} locale={locale} />
+        <HomePro copy={copy} lang={lang} />
+        <HomeQuestions copy={copy} lang={lang} />
+        <HomeReleases copy={copy} lang={lang} locale={locale} />
         <HomeDonate
           copy={copy}
           lang={lang}
@@ -86,16 +81,20 @@ export function WizzlyLanding() {
         />
 
         {proofOpen && (
-          <section className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
-            <DonorConnectPanel
-              lang={lang}
-              selectedTier={tier}
-              supporters={supporters}
-              formOpen
-              onToggleForm={() => setProofOpen(false)}
-            />
+          <section className="bg-[var(--band-clean)] pb-8">
+            <div className={SECTION}>
+              <DonorConnectPanel
+                lang={lang}
+                selectedTier={tier}
+                supporters={supporters}
+                formOpen
+                onToggleForm={() => setProofOpen(false)}
+              />
+            </div>
           </section>
         )}
+
+        <HomeDownload copy={copy} locale={locale} onDownload={download} />
       </main>
 
       <SiteFooter lang={lang} />

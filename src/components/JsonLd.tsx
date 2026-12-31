@@ -1,4 +1,7 @@
+import { getHomeCopy } from "@/components/home/homeCopy";
+import { GOOGLE_CALENDAR_FAQ } from "@/data/googleCalendarData";
 import { WIZZLY_META } from "@/data/wizzlyData";
+import { tr, type Lang } from "@/lib/i18n";
 
 export function JsonLd() {
   const schema = {
@@ -10,7 +13,7 @@ export function JsonLd() {
     softwareVersion: WIZZLY_META.version,
     fileSize: WIZZLY_META.installerSize,
     description:
-      "Wizzly v1.0.1 brings a macOS-style Liquid Glass Dock with GPU Genie Effect, Show Desktop Edge Pill & Spaces Switcher, Dynamic Island Notch with Word-by-Word Lyrics, Direct2D Corner Toast, Wizzly Drop LAN transfer, 10 Native Direct2D Desktop Widgets (including Wizzly Workspace), Customizable iOS-Style Control Center, Alt+Space Spotlight, and optional Wizzly Pro with a 7-Day Free Trial (no credit card required, no charge when expired) to Windows 10 and Windows 11.",
+      "A Notch, a Dock, Spotlight, and 13 desktop widgets for Windows 10 and 11, drawn natively with Rust and Direct2D. The core is free, and Wizzly Pro has a 7-day trial without a credit card.",
     url: WIZZLY_META.siteUrl,
     downloadUrl: WIZZLY_META.downloadUrl,
     sameAs: [WIZZLY_META.githubUrl, WIZZLY_META.msStoreUrl],
@@ -25,12 +28,38 @@ export function JsonLd() {
       priceCurrency: "USD",
     },
     featureList: [
-      "macOS-style Auto-Adaptive Liquid Glass Dock (Left, Bottom, or Right) with Direct3D11 VSync Genie Effect, Per-App Quiet Mode & Fullscreen Exceptions, Keyboard Layout Switcher, Generic MDI Multi-Window Support, Auto-Fit Reserve Dock Space & Real-Time Internet Speed Indicator",
-      "10 Native Win32 Direct2D Desktop Widgets (0 WebView2): Wizzly Workspace (Lite Free & Full Pro with Kanban Board), iOS Tall & Samsung One UI Adaptive Depth Clock with Floating Live Customizer, Clock Card (3 layouts), Vinyl Turntable, Unified Calendar v2, Notes/Memo v2, Offline Prayer Times, System Monitor, Offline World Clock & Weather",
-      "Dynamic Island Notch & Native Direct2D Corner Toast Notifications with Word-by-Word Synced Lyrics (LyricsPlus + LRCLIB, Smooth Sweep & Word Pop), 3-Slot Idle Notch Customizer & Empty Notch Mode, WASAPI 5-Band FFT Audio Equalizer, Wizzly Drop Local Wi-Fi File Transfer, File Shelf, Clipboard History & Pomodoro",
-      "Upgraded Alt + Space Spotlight Launcher with On-Demand Local File Search, Quick System Actions, Smart Converters & Quick Capture, plus Instant TrySuspend Launchpad & Control Center with Multi-Monitor Brightness",
-      "Wizzly Pro with 7-Day Free Trial (No Credit Card Required, No Auto-Charge When Expired): Simultaneous Multi-Monitor Dock & Dynamic Island, macOS-Style Top Menu Bar, Window Tiling Manager, 1-Click Workspaces, Dock App Folders, Offline Notch Quick Convert & Pro Theme Studio",
+      "Dock on the left, bottom, or right of the screen, with the Genie effect",
+      "Notch with music controls, word-by-word lyrics, notifications, and a focus timer",
+      "13 desktop widgets, including calendar, weather, prayer times, notes, habits, and photos",
+      "Spotlight search for apps, files, calculations, and unit conversion",
+      "Wizzly Drop file transfer between phone and PC over Wi-Fi",
+      "Wizzly Pro: window tiling, workspaces, multiple monitors, top menu bar, and Dock folders",
     ],
+  };
+
+  return (
+    <script
+      type="application/ld+json"
+      dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+    />
+  );
+}
+
+/** The questions of the home page, word for word as the page shows them. */
+export function FaqJsonLd({ lang }: { lang: Lang }) {
+  const questions = [
+    ...getHomeCopy(lang).download.faq,
+    ...GOOGLE_CALENDAR_FAQ.map((item): [string, string] => [tr(item.q, lang), tr(item.a, lang)]),
+  ];
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    inLanguage: lang,
+    mainEntity: questions.map(([name, text]) => ({
+      "@type": "Question",
+      name,
+      acceptedAnswer: { "@type": "Answer", text },
+    })),
   };
 
   return (

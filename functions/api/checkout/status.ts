@@ -4,6 +4,7 @@ import {
   hasValidDb,
   internalErrorResponse,
   jsonResponse,
+  nowUnixSecs,
   PagesContext,
   readJsonBody,
 } from "../../_lib/proCrypto";
@@ -15,6 +16,8 @@ import {
   resolveMidtransConfig,
   sha256Hex,
 } from "../../_lib/midtrans";
+
+const MIDTRANS_POLL_COOLDOWN_SECS = 5;
 
 export const onRequestOptions = () => handleOptions();
 
@@ -67,18 +70,28 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
 
     let currentOrder = order;
     if (currentOrder.status === "pending" && cfg.configured) {
-      try {
-        const liveTx = await fetchMidtransTransactionStatus(cfg, currentOrder.order_id);
-        if (
-          liveTx &&
-          liveTx.transaction_status &&
-          (!liveTx.gross_amount || grossAmountMatchesOrder(liveTx.gross_amount, currentOrder.amount_idr))
-        ) {
-          const applied = await applyMidtransTransactionState(env, currentOrder, liveTx);
-          currentOrder = applied.order;
+      const now = nowUnixSecs();
+      const pollClaim = await env.DB.prepare(
+        "UPDATE orders SET updated_at = ? WHERE order_id = ? AND status = 'pending' AND updated_at <= ?"
+      )
+        .bind(now, currentOrder.order_id, now - MIDTRANS_POLL_COOLDOWN_SECS)
+        .run();
+
+      if ((pollClaim.meta?.changes ?? 0) === 1) {
+        try {
+          const liveTx = await fetchMidtransTransactionStatus(cfg, currentOrder.order_id);
+          if (
+            liveTx &&
+            liveTx.transaction_status &&
+            Boolean(liveTx.gross_amount) &&
+            grossAmountMatchesOrder(liveTx.gross_amount, currentOrder.amount_idr)
+          ) {
+            const applied = await applyMidtransTransactionState(env, currentOrder, liveTx);
+            currentOrder = applied.order;
+          }
+        } catch {
+          // Non-fatal: keep returning current D1 state while waiting for webhook.
         }
-      } catch {
-        // Non-fatal: keep returning current D1 state while waiting for webhook.
       }
     }
 

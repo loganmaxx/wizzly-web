@@ -180,17 +180,17 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
   return (
     <div className="space-y-6">
       {/* Add item form */}
-      <form onSubmit={handleAdd} className="surface-card rounded-3xl p-6">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-amber-300">
+      <form onSubmit={handleAdd} className="surface-card rounded-[28px] p-6">
+        <p className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
           Roadmap Wizzly
         </p>
-        <h2 className="mt-1 text-lg font-semibold text-white">
+        <h2 className="mt-1 text-lg font-semibold text-[#10204A] dark:text-white">
           Tambah Item Roadmap Baru
         </h2>
 
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+            <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
               Judul Bahasa Indonesia
             </label>
             <input
@@ -198,11 +198,11 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
               value={titleId}
               onChange={(e) => setTitleId(e.target.value)}
               placeholder="Misal: Live System Stats HUD di Notch"
-              className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2.5 text-xs text-[#10204A] dark:text-white placeholder:text-[#8894B0] dark:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+            <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
               English Title
             </label>
             <input
@@ -210,13 +210,13 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
               value={titleEn}
               onChange={(e) => setTitleEn(e.target.value)}
               placeholder="e.g. Live System Stats HUD in Notch"
-              className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2.5 text-xs text-white placeholder:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2.5 text-xs text-[#10204A] dark:text-white placeholder:text-[#8894B0] dark:text-zinc-500 focus:border-amber-400/60 focus:outline-none"
             />
           </div>
         </div>
 
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-300">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#334155] dark:text-zinc-300">
             <input
               type="checkbox"
               checked={newDone}
@@ -243,7 +243,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
         {feedback && (
           <p
             className={`mt-3 text-xs ${
-              feedback.type === "ok" ? "text-emerald-300" : "text-rose-300"
+              feedback.type === "ok" ? "text-emerald-700 dark:text-emerald-300" : "text-rose-700 dark:text-rose-300"
             }`}
           >
             {feedback.text}
@@ -252,7 +252,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
       </form>
 
       {/* Roadmap list */}
-      <div className="surface-card divide-y divide-white/[0.06] overflow-hidden rounded-3xl">
+      <div className="surface-card divide-y divide-white/[0.06] overflow-hidden rounded-[28px]">
         {items.map((row, idx) => {
           const busy = busyId === row.id;
           const isEditing = editingId === row.id;
@@ -266,13 +266,13 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       type="text"
                       value={editTitleId}
                       onChange={(e) => setEditTitleId(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/12 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                     />
                     <input
                       type="text"
                       value={editTitleEn}
                       onChange={(e) => setEditTitleEn(e.target.value)}
-                      className="w-full rounded-xl border border-white/15 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                      className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/12 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                     />
                   </div>
                   <div className="flex items-center gap-2">
@@ -288,7 +288,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                     <button
                       type="button"
                       onClick={() => setEditingId(null)}
-                      className="inline-flex items-center gap-1 rounded-lg border border-white/12 px-3 py-1.5 text-xs text-zinc-300 hover:text-white"
+                      className="inline-flex items-center gap-1 rounded-lg border border-[var(--band-border)] dark:border-white/10 px-3 py-1.5 text-xs text-[#334155] dark:text-zinc-300 hover:text-[#10204A] dark:hover:text-white"
                     >
                       <X className="h-3.5 w-3.5" />
                       Batal
@@ -304,8 +304,8 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       onClick={() => handleToggleDone(row)}
                       className={`mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full border px-2.5 py-1 text-[11px] font-medium transition ${
                         row.done
-                          ? "border-emerald-400/35 bg-emerald-500/12 text-emerald-300 hover:bg-emerald-500/20"
-                          : "border-amber-400/35 bg-amber-400/10 text-amber-200 hover:bg-amber-400/20"
+                          ? "border-emerald-400/35 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20"
+                          : "border-amber-400/35 bg-amber-400/10 text-amber-800 dark:text-amber-200 hover:bg-amber-400/20"
                       }`}
                     >
                       {row.done ? (
@@ -322,10 +322,10 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                     </button>
 
                     <div className="min-w-0">
-                      <p className="text-xs font-semibold text-white sm:text-sm">
+                      <p className="text-xs font-semibold text-[#10204A] dark:text-white sm:text-sm">
                         {row.title_id}
                       </p>
-                      <p className="mt-0.5 text-[11px] text-zinc-400">{row.title_en}</p>
+                      <p className="mt-0.5 text-[11px] text-[#5A6785] dark:text-zinc-400">{row.title_en}</p>
                     </div>
                   </div>
 
@@ -335,7 +335,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       disabled={busy || idx === 0}
                       onClick={() => handleMove(idx, -1)}
                       title="Naikkan urutan"
-                      className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                      className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.03] p-1.5 text-[#5A6785] dark:text-zinc-400 hover:text-[#10204A] dark:hover:text-white disabled:opacity-30"
                     >
                       <ArrowUp className="h-3.5 w-3.5" />
                     </button>
@@ -344,7 +344,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       disabled={busy || idx === items.length - 1}
                       onClick={() => handleMove(idx, 1)}
                       title="Turunkan urutan"
-                      className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:text-white disabled:opacity-30"
+                      className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.03] p-1.5 text-[#5A6785] dark:text-zinc-400 hover:text-[#10204A] dark:hover:text-white disabled:opacity-30"
                     >
                       <ArrowDown className="h-3.5 w-3.5" />
                     </button>
@@ -353,7 +353,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       disabled={busy}
                       onClick={() => startEdit(row)}
                       title="Edit"
-                      className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-300 hover:border-amber-400/40 hover:text-amber-300"
+                      className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.03] p-1.5 text-[#334155] dark:text-zinc-300 hover:border-amber-400/40 hover:text-amber-700 dark:hover:text-amber-300"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -362,7 +362,7 @@ export function RoadmapManager({ items, onRefresh }: RoadmapManagerProps) {
                       disabled={busy}
                       onClick={() => handleDelete(row)}
                       title="Hapus"
-                      className="rounded-lg border border-white/10 bg-white/[0.03] p-1.5 text-zinc-400 hover:border-rose-400/40 hover:text-rose-300"
+                      className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.03] p-1.5 text-[#5A6785] dark:text-zinc-400 hover:border-rose-400/40 hover:text-rose-700 dark:hover:text-rose-300"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

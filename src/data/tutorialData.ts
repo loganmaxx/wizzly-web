@@ -12,6 +12,8 @@ import { KEYBOARD_LAYOUT_WIKI } from "@/data/wiki/keyboardLayoutWiki";
 import { SPOTLIGHT_WIKI } from "@/data/wiki/spotlightWiki";
 import { WINDOW_TILING_WIKI } from "@/data/wiki/windowTilingWiki";
 import { WORKSPACES_WIKI } from "@/data/wiki/workspacesWiki";
+import { V110_GUIDES_A } from "@/data/wiki/v110GuidesA";
+import { V110_GUIDES_B } from "@/data/wiki/v110GuidesB";
 
 export type { DocTier, TutorialCategory, TutorialItem, TutorialLang, WikiBlock, WikiSection };
 export const TUTORIAL_LANGUAGES = SUPPORTED_LANGUAGES;
@@ -451,7 +453,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     slug: "smartscreen-and-direct-install",
     category: "getting-started",
     tier: "free",
-    updatedAt: "v1.0.1",
+    updatedAt: "v1.1.0",
     title: {
       en: "Install Wizzly Safely & Bypass Windows SmartScreen",
       id: "Cara Install Wizzly & Lewati Windows SmartScreen",
@@ -480,19 +482,23 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
     },
     steps: {
       en: [
-        "Download the official WizzlySetup `.exe` from the homepage Download button (recommended over sandboxed Store packages so Wizzly can manage the Windows Taskbar, system tray, and Direct2D overlays properly).",
+        "Download the official WizzlySetup `.exe` from the homepage Download button (recommended over sandboxed Store packages so Wizzly gets updates faster and starts the Dock automatically with Windows).",
+        "**Optional — Verify SHA-256 checksum:** Open PowerShell (`Win` → type `PowerShell`) and run `Get-FileHash \"$env:USERPROFILE\\Downloads\\WizzlySetup.exe\" -Algorithm SHA256`. Match the output hash against the **SHA-256** value shown on the homepage Download card.",
         "If the blue **Windows protected your PC** SmartScreen dialog appears, click **More info** just below the description.",
-        "Click **Run anyway** to start the installer. As a solo indie project, Wizzly does not yet pay for an annual commercial EV code-signing certificate.",
+        "Click **Run anyway** to start the installer. As a solo indie project, Wizzly does not pay for an annual commercial EV code-signing certificate. No WebView2 or extra runtime is required in v1.1.0.",
         "After installation finishes, open **Wizzly Settings** from the system tray or Dock Preferences icon and pick your language in **Quick Setup**.",
       ],
       id: [
-        "Unduh installer resmi WizzlySetup (`.exe`) dari tombol Download di beranda. Versi `.exe` langsung disarankan agar integrasi Taskbar, System Tray, dan overlay Direct2D berjalan penuh.",
+        "Unduh installer resmi WizzlySetup (`.exe`) dari tombol Unduh di beranda. Versi `.exe` lebih disarankan karena pembaruan lebih cepat dan Dock otomatis berjalan saat PC menyala.",
+        "**Opsional — Cek kode SHA-256:** Buka PowerShell (`Win` → ketik `PowerShell`) lalu jalankan `Get-FileHash \"$env:USERPROFILE\\Downloads\\WizzlySetup.exe\" -Algorithm SHA256`. Cocokkan hasilnya dengan kode **SHA-256** pada kartu Unduh di beranda.",
         "Jika muncul jendela biru **Windows protected your PC** (SmartScreen), klik tulisan **More info** di bawah teks peringatan.",
-        "Klik tombol **Run anyway** untuk melanjutkan instalasi. Sebagai proyek indie mandiri, installer belum memakai sertifikat EV komersial berbayar tahunan.",
+        "Klik tombol **Run anyway** untuk melanjutkan instalasi. Sebagai proyek indie mandiri, installer belum memakai sertifikat EV komersial berbayar tahunan. Sejak v1.1.0, Wizzly tidak memerlukan WebView2.",
         "Setelah terpasang, buka **Pengaturan Wizzly** lewat ikon Tray atau ikon Settings di Dock, lalu pilih bahasa di **Pengaturan Cepat (Quick Setup)**.",
       ],
     },
   },
+  ...V110_GUIDES_A,
+  ...V110_GUIDES_B,
   SPOTLIGHT_WIKI,
   FULLSCREEN_MULTIWINDOW_WIKI,
   KEYBOARD_LAYOUT_WIKI,
@@ -536,14 +542,16 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
         "Set **Auto-Hide Dock** to `Smart` (auto-hides only when an active window overlaps the Dock), `Always`, or `Never`.",
         "Fine-tune **Reveal Sensitivity** between `Strict` (`3px` edge hit), `Normal` (`4px`), or `Sensitive` (`12px`), and adjust **Auto-Hide Delay** from `200ms` to `1500ms`.",
         "Enable **Genie Minimize & Restore Effect** for smooth liquid-like window minimizing, or toggle **Reserve Screen Space for Dock** so maximized windows never cover the Dock.",
-        "Tip: Right-click the **Start/Launchpad** icon on the Dock to trigger the Windows Quick Link menu (`Win + X`), or right-click the **Spaces** icon to toggle Show Desktop (`Win + D`).",
+        "Pick **Position on Screen** (`Left`, `Bottom`, or `Right`) under **Settings → Dock → General**, and use `Win + 1..0` (can be toggled under Shortcuts) or `Shift + Click` / middle-click to open a new window.",
+        "Tip: Right-click the **Start/Launchpad** icon on the Dock to trigger the Windows Quick Link menu (`Win + X`), or use the subtle **Show Desktop** edge strip at the end of the Dock.",
       ],
       id: [
         "Buka **Settings -> Perilaku & Taskbar (Behavior & Taskbar)**. Pada **Windows Taskbar Mode**, pilih `Hide Total` untuk tampilan bersih penuh, `Auto-Hide`, atau `Normal`.",
         "Atur **Auto-Hide Dock** ke `Smart` (sembunyi otomatis hanya saat jendela aplikasi menyentuh area Dock), `Always`, atau `Never`.",
         "Sesuaikan **Reveal Sensitivity** antara `Strict` (`3px`), `Normal` (`4px`), atau `Sensitive` (`12px`), serta atur **Auto-Hide Delay** dari `200ms` hingga `1500ms`.",
         "Aktifkan **Genie Minimize & Restore Effect** untuk animasi minimize halus, atau aktifkan **Reserve Screen Space for Dock** agar jendela maximize tidak menutupi Dock.",
-        "Tips: Klik kanan ikon **Start/Launchpad** di Dock untuk membuka menu cepat Windows (`Win + X`), dan klik kanan ikon **Spaces** untuk Show Desktop (`Win + D`).",
+        "Atur **Posisi di Layar** (`Kiri`, `Bawah`, atau `Kanan`) di **Pengaturan → Dock → Umum**, dan gunakan `Win + 1..0` (bisa dimatikan di Pintasan) atau `Shift + Klik` / klik tengah untuk membuka jendela baru.",
+        "Tips: Klik kanan ikon **Start/Launchpad** di Dock untuk membuka menu cepat Windows (`Win + X`), atau klik garis tipis **Show Desktop** di ujung Dock.",
       ],
     },
   },
@@ -586,6 +594,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
         "While media is playing, open **Floating Karaoke** from the Notch media pill. Drag any of its 8 edges/corners to resize, or click **Switch Lyrics** to pick a different LRCLIB track match.",
         "Enable **Prayer** under Dynamic Island settings, pick your City / Coordinates (or Auto-Detect), and select Kemenag RI, MWL, ISNA, or Umm Al-Qura calculation.",
         "Keep **Privacy Indicators** and **Clipboard History** enabled in Dynamic Island to see live Microphone/Camera dots and recall recent copied items right from the notch.",
+        "Try the **Candle Focus** tab (select a task directly from your Workspace widget) and the unified **Health / Wellness** tab for Stand, Water, and Eye Rest nudges — both pause animations on battery power.",
       ],
       id: [
         "Buka **Settings -> Dynamic Island**, lalu pilih **Position Style**: `Notch` (menempel di tepi atas layar) atau `Island` (kapsul melayang sedikit di bawah tepi).",
@@ -593,6 +602,7 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
         "Saat musik diputar, buka **Floating Karaoke** dari pill media Notch. Kamu bisa mengubah ukurannya dari 8 sisi/sudut, atau klik **Switch Lyrics** untuk memilih kecocokan lirik LRCLIB lain.",
         "Aktifkan modul **Prayer** di pengaturan Dynamic Island, isi Kota / Koordinat (atau Auto-Detect), lalu pilih metode hisab Kemenag RI, MWL, ISNA, atau Umm Al-Qura.",
         "Aktifkan juga indikator privasi Kamera/Mikrofon serta **Clipboard History** agar riwayat salinan terbaru bisa diakses cepat langsung dari area Notch.",
+        "Coba tab **Fokus Lilin** (bisa memilih tugas langsung dari widget Workspace) dan tab **Kesehatan** (berdiri, minum air, dan istirahat mata) — animasinya otomatis diam saat memakai baterai.",
       ],
     },
   },
@@ -727,11 +737,13 @@ export const TUTORIAL_ITEMS: TutorialItem[] = [
         "**Multi-Monitor Scaling Tips:** If icons or widgets look offset after changing Windows display scaling (e.g., `125%` to `100%`), right-click **System Tray -> Restart Wizzly** so DPI metrics recalibrate cleanly.",
         "**Windows Running as Administrator (UIPI):** Because Wizzly runs normally without forcing UAC admin prompts, Windows security blocks minimizing/dragging/tiling windows launched *As Administrator* unless Wizzly is launched with matching elevation.",
         "**Change Language or Backup Settings:** Open **Settings -> System & Backup** (or **Quick Setup**) to switch between all **11 built-in languages** (`EN`, `ID`, `MS`, `TR`, `简中`, `繁中`, `ES`, `PT-BR`, `UK`, `PL`, `VI`) or community `locales/*.json` files, and export/import your full JSON config backup.",
+        "**Empty Wi-Fi List on Windows 11:** Windows 11 requires **Location Services** to be turned on for desktop apps to list nearby Wi-Fi networks. Open Windows Settings → Privacy & security → Location to enable it.",
       ],
       id: [
         "**Perubahan DPI / Scaling Layar:** Jika posisi ikon atau widget bergeser setelah mengganti Display Scaling Windows (misalnya `125%` ke `100%`), klik kanan ikon **System Tray Wizzly -> Restart** agar metrik DPI terkalibrasi ulang.",
         "**Aplikasi Run as Administrator (UIPI):** Secara default Wizzly berjalan tanpa hak Admin demi keamanan dan autostart, sehingga aturan Windows UIPI membatasi kontrol (minimize/drag/tiling/input language) pada jendela yang dibuka sebagai Administrator.",
         "**Ganti Bahasa atau Cadangkan Pengaturan:** Buka **Settings -> Sistem & Cadangan (System & Backup)** atau **Quick Setup** untuk memilih salah satu dari **11 bahasa bawaan** (`EN`, `ID`, `MS`, `TR`, `简中`, `繁中`, `ES`, `PT-BR`, `UK`, `PL`, `VI`) atau file `locales/*.json` komunitas, serta ekspor/impor cadangan JSON.",
+        "**Daftar Wi-Fi Kosong di Windows 11:** Windows 11 mewajibkan izin **Lokasi (Location)** aktif agar aplikasi desktop dapat memindai jaringan Wi-Fi sekitar. Aktifkan di Pengaturan Windows → Privasi & keamanan → Lokasi.",
       ],
     },
   },

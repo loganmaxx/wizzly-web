@@ -626,8 +626,8 @@ export function ProPricingManager() {
 
   if (loading) {
     return (
-      <div className="surface-card flex items-center justify-center gap-2 rounded-3xl p-10 text-xs text-[#AAB9D4]">
-        <Loader2 className="h-4 w-4 animate-spin text-[#31C8FF]" />
+      <div className="surface-card flex items-center justify-center gap-2 rounded-[28px] p-10 text-xs text-[#5A6785] dark:text-[#A1A1AA]">
+        <Loader2 className="h-4 w-4 animate-spin text-[#1557E6] dark:text-[#FFD24A]" />
         Memuat konfigurasi harga Midtrans &amp; Ko-fi dari Cloudflare D1...
       </div>
     );
@@ -641,19 +641,19 @@ export function ProPricingManager() {
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
               Live Indonesia (IDR)
             </span>
             {savedPricing?.promoActive && (
-              <span className="rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-rose-300">
+              <span className="rounded-full bg-rose-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-rose-700 dark:text-rose-300">
                 -{savedPricing.effectiveDiscountPercent}%
               </span>
             )}
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-white">
+          <div className="mt-1.5 font-mono text-xl font-bold text-[#10204A] dark:text-white">
             {formatIdr(savedPricing?.finalPriceIdr ?? previewFinalIdr)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#8496B7]">
+          <div className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
             {savedPricing?.promoActive
               ? `Normal ${formatIdr(savedPricing.basePriceIdr)}`
               : "Harga normal aktif"}
@@ -662,47 +662,47 @@ export function ProPricingManager() {
 
         <div className="surface-card rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
-            <span className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
               Live Global (Ko-fi)
             </span>
             {savedPricing?.kofiPromoActive && (
-              <span className="rounded-full bg-[#31C8FF]/15 px-2 py-0.5 font-mono text-[9px] font-bold text-[#31C8FF]">
+              <span className="rounded-full bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 px-2 py-0.5 font-mono text-[9px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
                 {savedPricing.kofiEffectiveDiscountPercent > 0
                   ? `-${savedPricing.kofiEffectiveDiscountPercent}%`
                   : "PROMO"}
               </span>
             )}
           </div>
-          <div className="mt-1.5 font-mono text-xl font-bold text-white">
+          <div className="mt-1.5 font-mono text-xl font-bold text-[#10204A] dark:text-white">
             {formatUsd(savedPricing?.kofiFinalPriceUsd ?? previewKofiFinalUsd)}{" "}
-            <span className="text-xs font-medium text-[#8496B7]">USD</span>
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#8E8E99]">USD</span>
           </div>
-          <div className="mt-0.5 truncate text-[11px] text-[#8496B7]">
-            Code: <span className="font-mono text-[#CBD8EE]">{savedPricing?.kofiItemCode ?? kofiItemCodeInput}</span>
+          <div className="mt-0.5 truncate text-[11px] text-[#64748B] dark:text-[#8E8E99]">
+            Code: <span className="font-mono text-[#334155] dark:text-[#E4E4E7]">{savedPricing?.kofiItemCode ?? kofiItemCodeInput}</span>
           </div>
         </div>
 
         <div className="surface-card rounded-2xl p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Omzet Midtrans (IDR)
           </span>
-          <div className="mt-1.5 font-mono text-xl font-bold text-[#38D996]">
+          <div className="mt-1.5 font-mono text-xl font-bold text-emerald-700 dark:text-emerald-300">
             {formatIdr(stats.midtransRevenueIdr)}
           </div>
-          <div className="mt-0.5 text-[11px] text-[#8496B7]">
+          <div className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
             {stats.midtransPaidCount} berhasil · {stats.midtransPendingCount} pending
           </div>
         </div>
 
         <div className="surface-card rounded-2xl p-4">
-          <span className="font-mono text-[10px] uppercase tracking-wider text-[#8496B7]">
+          <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Omzet Ko-fi (USD)
           </span>
-          <div className="mt-1.5 font-mono text-xl font-bold text-[#31C8FF]">
+          <div className="mt-1.5 font-mono text-xl font-bold text-[#1557E6] dark:text-[#FFD24A]">
             {formatUsd(kofiRevenueUsd)}{" "}
-            <span className="text-xs font-medium text-[#8496B7]">USD</span>
+            <span className="text-xs font-medium text-[#64748B] dark:text-[#8E8E99]">USD</span>
           </div>
-          <div className="mt-0.5 text-[11px] text-[#8496B7]">
+          <div className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
             {stats.kofiPaidCount} order berhasil
           </div>
         </div>
@@ -710,7 +710,7 @@ export function ProPricingManager() {
 
       {/* Soft Reset Omzet Control Bar */}
       <div className="surface-card flex flex-wrap items-center justify-between gap-3 rounded-2xl px-4 py-2.5 text-xs">
-        <div className="flex min-w-0 items-center gap-2 text-[#9BB0D3]">
+        <div className="flex min-w-0 items-center gap-2 text-[#5A6785] dark:text-[#A1A1AA]">
           <span
             className={`h-2 w-2 shrink-0 rounded-full ${
               stats.statsResetAt ? "bg-[#31C8FF]" : "bg-[#38D996]"
@@ -720,15 +720,15 @@ export function ProPricingManager() {
             {stats.statsResetAt ? (
               <>
                 Soft reset aktif · Omzet dihitung sejak{" "}
-                <strong className="font-mono text-[#E3ECFA]">
+                <strong className="font-mono text-[#10204A] dark:text-[#FAFAFA]">
                   {formatResetTimestamp(stats.statsResetAt)}
                 </strong>{" "}
-                <span className="text-[#7D91B4]">(riwayat order &amp; recovery key tetap aman)</span>
+                <span className="text-[#64748B] dark:text-[#8E8E99]">(riwayat order &amp; recovery key tetap aman)</span>
               </>
             ) : (
               <>
-                Menampilkan omzet <strong className="text-[#E3ECFA]">all-time</strong> Midtrans &amp; Ko-fi.{" "}
-                <span className="text-[#7D91B4]">Soft reset tidak menghapus data order.</span>
+                Menampilkan omzet <strong className="text-[#10204A] dark:text-[#FAFAFA]">all-time</strong> Midtrans &amp; Ko-fi.{" "}
+                <span className="text-[#64748B] dark:text-[#8E8E99]">Soft reset tidak menghapus data order.</span>
               </>
             )}
           </span>
@@ -737,14 +737,14 @@ export function ProPricingManager() {
         <div className="flex flex-wrap items-center gap-2">
           {confirmResetStats ? (
             <>
-              <span className="text-[11px] font-medium text-amber-200">
+              <span className="text-[11px] font-medium text-amber-800 dark:text-amber-200">
                 Reset omzet ke 0 sekarang?
               </span>
               <button
                 type="button"
                 disabled={statsBusy}
                 onClick={() => void handleStatsAction("reset_stats")}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/20 px-3 py-1.5 text-[11px] font-semibold text-amber-100 transition hover:bg-amber-500/30 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-400/45 bg-amber-500/20 px-3 py-1.5 text-[11px] font-semibold text-amber-900 dark:text-amber-100 transition hover:bg-amber-500/30 disabled:opacity-50"
               >
                 {statsBusy ? (
                   <Loader2 className="h-3 w-3 animate-spin" />
@@ -757,7 +757,7 @@ export function ProPricingManager() {
                 type="button"
                 disabled={statsBusy}
                 onClick={() => setConfirmResetStats(false)}
-                className="rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#AAB9D4] transition hover:text-white disabled:opacity-50"
+                className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-[11px] font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:text-[#10204A] dark:hover:text-white disabled:opacity-50"
               >
                 Batal
               </button>
@@ -769,7 +769,7 @@ export function ProPricingManager() {
                   type="button"
                   disabled={statsBusy}
                   onClick={() => void handleStatsAction("restore_stats")}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#CBD8EE] transition hover:border-[#31C8FF]/50 hover:text-white disabled:opacity-50"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-[11px] font-medium text-[#334155] dark:text-[#E4E4E7] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:hover:text-white disabled:opacity-50"
                 >
                   {statsBusy && <Loader2 className="h-3 w-3 animate-spin" />}
                   Tampilkan All-Time
@@ -782,7 +782,7 @@ export function ProPricingManager() {
                   setStatsNotice(null);
                   setConfirmResetStats(true);
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-1.5 text-[11px] font-medium text-[#AAB9D4] transition hover:border-amber-400/50 hover:text-amber-200 disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-1.5 text-[11px] font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:border-amber-400/50 hover:text-amber-800 dark:hover:text-amber-200 disabled:opacity-50"
               >
                 <RotateCcw className="h-3 w-3" />
                 Reset Omzet ke 0
@@ -796,8 +796,8 @@ export function ProPricingManager() {
         <div
           className={`flex items-start gap-2.5 rounded-2xl border p-3 text-xs ${
             statsNotice.type === "ok"
-              ? "border-[#38D996]/35 bg-[#38D996]/10 text-[#38D996]"
-              : "border-rose-500/35 bg-rose-500/10 text-rose-300"
+              ? "border-emerald-500/35 dark:border-emerald-400/35 bg-emerald-500/10 dark:bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+              : "border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300"
           }`}
         >
           {statsNotice.type === "ok" ? (
@@ -810,7 +810,7 @@ export function ProPricingManager() {
       )}
 
       {loadError && (
-        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-200">
+        <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/35 bg-amber-400/10 p-3.5 text-xs text-amber-800 dark:text-amber-200">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{loadError}</span>
         </div>
@@ -821,11 +821,11 @@ export function ProPricingManager() {
         {/* Left: Channel-Tabbed Editor Form */}
         <form
           onSubmit={handleSave}
-          className="surface-card rounded-3xl p-5 sm:p-6 lg:col-span-7"
+          className="surface-card rounded-[28px] p-5 sm:p-6 lg:col-span-7"
         >
           {/* Channel Segmented Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#1E2E4D] pb-4">
-            <div className="inline-grid grid-cols-2 rounded-2xl border border-[#263957] bg-[#091229] p-1">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--band-border)] dark:border-white/10 pb-4">
+            <div className="inline-grid grid-cols-2 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-1">
               <button
                 type="button"
                 onClick={() => {
@@ -834,8 +834,8 @@ export function ProPricingManager() {
                 }}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   channelTab === "kofi"
-                    ? "bg-[#2878FF] text-white shadow-sm"
-                    : "text-[#9BB0D3] hover:text-white"
+                    ? "bg-[#1557E6] text-white shadow-sm"
+                    : "text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                 }`}
               >
                 <Globe className="h-3.5 w-3.5" />
@@ -852,8 +852,8 @@ export function ProPricingManager() {
                 }}
                 className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
                   channelTab === "midtrans"
-                    ? "bg-[#2878FF] text-white shadow-sm"
-                    : "text-[#9BB0D3] hover:text-white"
+                    ? "bg-[#1557E6] text-white shadow-sm"
+                    : "text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                 }`}
               >
                 <CreditCard className="h-3.5 w-3.5" />
@@ -867,7 +867,7 @@ export function ProPricingManager() {
             <button
               type="button"
               onClick={() => void fetchPricing()}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-3 py-2 text-[11px] font-medium text-[#AAB9D4] transition hover:border-[#31C8FF]/50 hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-3 py-2 text-[11px] font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:hover:text-white"
             >
               <RefreshCw className="h-3 w-3" />
               Muat Ulang
@@ -882,7 +882,7 @@ export function ProPricingManager() {
                 <div className="flex items-center justify-between gap-2">
                   <label
                     htmlFor="admin-kofi-url"
-                    className="block text-xs font-semibold text-[#F5F8FF]"
+                    className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                   >
                     Link Produk Utama Ko-fi
                   </label>
@@ -891,7 +891,7 @@ export function ProPricingManager() {
                       href={kofiUrlInput.trim()}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#31C8FF] hover:underline"
+                      className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1557E6] dark:text-[#FFD24A] hover:underline"
                     >
                       Buka Link
                       <ExternalLink className="h-3 w-3" />
@@ -906,13 +906,13 @@ export function ProPricingManager() {
                     value={kofiUrlInput}
                     onChange={(e) => handleKofiUrlChange(e.target.value)}
                     placeholder="https://ko-fi.com/s/06637f73c1"
-                    className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2.5 pl-9 pr-3.5 font-mono text-xs text-white outline-none focus:border-[#31C8FF]"
+                    className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2.5 pl-9 pr-3.5 font-mono text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                   />
                 </div>
 
                 {/* Smart feedback for main URL */}
                 {mainUrlLooksLikeDiscount ? (
-                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 p-2.5 text-[11px] text-amber-200">
+                  <div className="mt-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-amber-400/10 p-2.5 text-[11px] text-amber-800 dark:text-amber-200">
                     <span className="flex items-start gap-1.5">
                       <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <span>
@@ -928,22 +928,22 @@ export function ProPricingManager() {
                           savedPricing?.kofiUrl || "https://ko-fi.com/s/06637f73c1"
                         );
                       }}
-                      className="inline-flex items-center gap-1 rounded-lg bg-amber-400/20 px-2.5 py-1 font-semibold text-amber-100 hover:bg-amber-400/30"
+                      className="inline-flex items-center gap-1 rounded-lg bg-amber-400/20 px-2.5 py-1 font-semibold text-amber-900 dark:text-amber-100 hover:bg-amber-400/30"
                     >
                       Pindahkan ke Link Diskon
                       <ArrowRight className="h-3 w-3" />
                     </button>
                   </div>
                 ) : mainUrlExtractedCode ? (
-                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#38D996]">
+                  <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-emerald-700 dark:text-emerald-300">
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
                     Item Code otomatis terdeteksi untuk Webhook:{" "}
-                    <code className="rounded bg-[#38D996]/15 px-1.5 py-0.5 font-mono font-bold">
+                    <code className="rounded bg-emerald-500/12 dark:bg-emerald-500/15 px-1.5 py-0.5 font-mono font-bold">
                       {mainUrlExtractedCode}
                     </code>
                   </p>
                 ) : (
-                  <p className="mt-1.5 text-[11px] text-[#8496B7]">
+                  <p className="mt-1.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                     Link halaman produk normal di Ko-fi Shop (format <code>https://ko-fi.com/s/&lt;kode&gt;</code>). Dipakai otomatis saat tidak ada promo atau setelah promo berakhir.
                   </p>
                 )}
@@ -954,13 +954,13 @@ export function ProPricingManager() {
                 <div className="sm:col-span-7">
                   <label
                     htmlFor="admin-kofi-base-usd"
-                    className="block text-xs font-semibold text-[#F5F8FF]"
+                    className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                   >
                     Harga Normal Ko-fi (USD)
                   </label>
                   <div className="mt-1.5 flex flex-wrap items-center gap-2">
                     <div className="relative flex-1 min-w-[120px]">
-                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8496B7]">
+                      <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#64748B] dark:text-[#8E8E99]">
                         $
                       </span>
                       <input
@@ -971,7 +971,7 @@ export function ProPricingManager() {
                         step={0.01}
                         value={kofiBaseUsdInput}
                         onChange={(e) => setKofiBaseUsdInput(e.target.value)}
-                        className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2.5 pl-8 pr-3 font-mono text-sm text-white outline-none focus:border-[#31C8FF]"
+                        className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2.5 pl-8 pr-3 font-mono text-sm text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                       />
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -982,8 +982,8 @@ export function ProPricingManager() {
                           onClick={() => setKofiBaseUsdInput(preset.toFixed(2))}
                           className={`rounded-lg border px-2 py-1.5 font-mono text-[11px] transition ${
                             Math.abs(parsedKofiBaseUsd - preset) < 0.005
-                              ? "border-[#31C8FF] bg-[#31C8FF]/15 text-[#31C8FF]"
-                              : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:border-[#31C8FF]/40"
+                              ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#1557E6] dark:text-[#FFD24A]"
+                              : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#1557E6]/40 dark:hover:border-[#FFD24A]/40"
                           }`}
                         >
                           ${preset.toFixed(2)}
@@ -996,7 +996,7 @@ export function ProPricingManager() {
                 <div className="sm:col-span-5">
                   <label
                     htmlFor="admin-kofi-code"
-                    className="block text-xs font-semibold text-[#F5F8FF]"
+                    className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                   >
                     Item Code Webhook
                   </label>
@@ -1006,21 +1006,21 @@ export function ProPricingManager() {
                     value={kofiItemCodeInput}
                     onChange={(e) => setKofiItemCodeInput(e.target.value)}
                     placeholder="06637f73c1"
-                    className="mt-1.5 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3.5 py-2.5 font-mono text-xs text-[#31C8FF] outline-none focus:border-[#31C8FF]"
+                    className="mt-1.5 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-[#1557E6] dark:text-[#FFD24A] outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                   />
-                  <p className="mt-1 text-[10px] text-[#7D91B4]">
+                  <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#8E8E99]">
                     Tetap sama walau pakai link diskon <code>/link/...</code>
                   </p>
                 </div>
               </div>
 
               {/* Ko-fi Promo & Discount Link Toggle */}
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#263957] bg-[#0B152E]/80 px-4 py-3.5">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB]/80 dark:bg-[#09090B]/80 px-4 py-3.5">
                 <div>
-                  <div className="text-xs font-semibold text-white">
+                  <div className="text-xs font-semibold text-[#10204A] dark:text-white">
                     Aktifkan Diskon / Link Promo Ko-fi
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#8496B7]">
+                  <div className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                     Pakai link diskon Ko-fi (mis. <code>/link/WIZZLAUNCH</code>) &amp; harga promo USD selama periode tertentu
                   </div>
                 </div>
@@ -1030,7 +1030,7 @@ export function ProPricingManager() {
                   aria-checked={kofiPromoEnabled}
                   onClick={() => setKofiPromoEnabled((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-                    kofiPromoEnabled ? "bg-[#2878FF]" : "bg-[#263957]"
+                    kofiPromoEnabled ? "bg-[#1557E6]" : "bg-[#EFF2F8] dark:bg-[#1F1F28]"
                   }`}
                 >
                   <span
@@ -1042,13 +1042,13 @@ export function ProPricingManager() {
               </div>
 
               {kofiPromoEnabled && (
-                <div className="space-y-4 rounded-2xl border border-[#263957] bg-[#0B152E]/50 p-4">
+                <div className="space-y-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]/50 p-4">
                   {/* Ko-fi Discount Link */}
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <label
                         htmlFor="admin-kofi-promo-url"
-                        className="block text-xs font-semibold text-[#F5F8FF]"
+                        className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                       >
                         Link Diskon Ko-fi (Opsional)
                       </label>
@@ -1057,7 +1057,7 @@ export function ProPricingManager() {
                           href={trimmedKofiPromoUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#31C8FF] hover:underline"
+                          className="inline-flex items-center gap-1 text-[11px] font-medium text-[#1557E6] dark:text-[#FFD24A] hover:underline"
                         >
                           Tes Link Diskon
                           <ExternalLink className="h-3 w-3" />
@@ -1070,10 +1070,10 @@ export function ProPricingManager() {
                       value={kofiPromoUrlInput}
                       onChange={(e) => setKofiPromoUrlInput(e.target.value)}
                       placeholder="https://ko-fi.com/wizzlypro/link/WIZZLAUNCH"
-                      className="mt-1.5 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3.5 py-2.5 font-mono text-xs text-white outline-none focus:border-[#31C8FF]"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2.5 font-mono text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                     />
                     {promoUrlDiscountCode ? (
-                      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#31C8FF]">
+                      <p className="mt-1.5 flex items-center gap-1.5 text-[11px] text-[#1557E6] dark:text-[#FFD24A]">
                         <ShieldCheck className="h-3.5 w-3.5 shrink-0" />
                         Link Diskon terdeteksi (
                         <code className="font-mono font-bold">{promoUrlDiscountCode}</code>) ·
@@ -1081,7 +1081,7 @@ export function ProPricingManager() {
                         <code className="font-mono font-bold">{kofiItemCodeInput}</code>.
                       </p>
                     ) : (
-                      <p className="mt-1 text-[11px] text-[#8496B7]">
+                      <p className="mt-1 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                         Kosongkan jika kamu langsung menurunkan harga pada produk utama Ko-fi tanpa link diskon terpisah.
                       </p>
                     )}
@@ -1092,13 +1092,13 @@ export function ProPricingManager() {
                     <div className="sm:col-span-7">
                       <label
                         htmlFor="admin-kofi-promo-usd"
-                        className="block text-xs font-semibold text-[#F5F8FF]"
+                        className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                       >
                         Harga Promo Ko-fi (USD)
                       </label>
                       <div className="mt-1.5 flex flex-wrap items-center gap-2">
                         <div className="relative flex-1 min-w-[110px]">
-                          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8496B7]">
+                          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#64748B] dark:text-[#8E8E99]">
                             $
                           </span>
                           <input
@@ -1109,7 +1109,7 @@ export function ProPricingManager() {
                             step={0.01}
                             value={kofiPromoUsdInput}
                             onChange={(e) => setKofiPromoUsdInput(e.target.value)}
-                            className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2 pl-8 pr-3 font-mono text-sm text-white outline-none focus:border-[#31C8FF]"
+                            className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2 pl-8 pr-3 font-mono text-sm text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                           />
                         </div>
                         <div className="flex flex-wrap gap-1">
@@ -1121,8 +1121,8 @@ export function ProPricingManager() {
                               className={`rounded-lg border px-2 py-1.5 font-mono text-[11px] transition ${
                                 parsedKofiPromoUsd !== null &&
                                 Math.abs(parsedKofiPromoUsd - preset) < 0.005
-                                  ? "border-[#31C8FF] bg-[#31C8FF]/15 text-[#31C8FF]"
-                                  : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:border-[#31C8FF]/40"
+                                  ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#1557E6] dark:text-[#FFD24A]"
+                                  : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#1557E6]/40 dark:hover:border-[#FFD24A]/40"
                               }`}
                             >
                               ${preset.toFixed(2)}
@@ -1130,7 +1130,7 @@ export function ProPricingManager() {
                           ))}
                         </div>
                       </div>
-                      <p className="mt-1 text-[10px] text-[#8496B7]">
+                      <p className="mt-1 text-[10px] text-[#64748B] dark:text-[#8E8E99]">
                         Webhook otomatis menurunkan batas minimal pembayaran ke harga ini selama promo berlangsung.
                       </p>
                     </div>
@@ -1138,7 +1138,7 @@ export function ProPricingManager() {
                     <div className="sm:col-span-5">
                       <label
                         htmlFor="admin-kofi-promo-label"
-                        className="block text-xs font-semibold text-[#F5F8FF]"
+                        className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                       >
                         Label Badge Promo
                       </label>
@@ -1149,7 +1149,7 @@ export function ProPricingManager() {
                         value={kofiPromoLabel}
                         onChange={(e) => setKofiPromoLabel(e.target.value)}
                         placeholder="Launch Promo"
-                        className="mt-1.5 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                       />
                     </div>
                   </div>
@@ -1157,15 +1157,15 @@ export function ProPricingManager() {
                   {/* Ko-fi Promo Schedule */}
                   <div>
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F5F8FF]">
-                        <Calendar className="h-3.5 w-3.5 text-[#31C8FF]" />
+                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]">
+                        <Calendar className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#FFD24A]" />
                         Jadwal Promo Ko-fi (Otomatis Kembali Normal)
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         <button
                           type="button"
                           onClick={setKofiUntilDec31}
-                          className="rounded-lg border border-[#31C8FF]/35 bg-[#31C8FF]/10 px-2.5 py-1 text-[10px] font-semibold text-[#31C8FF] hover:bg-[#31C8FF]/20"
+                          className="rounded-lg border border-[#1557E6]/35 dark:border-[#FFD24A]/35 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 px-2.5 py-1 text-[10px] font-semibold text-[#1557E6] dark:text-[#FFD24A] hover:bg-[#31C8FF]/20"
                         >
                           Sampai 31 Des 23:59
                         </button>
@@ -1173,7 +1173,7 @@ export function ProPricingManager() {
                           <button
                             type="button"
                             onClick={syncKofiScheduleWithMidtrans}
-                            className="rounded-lg border border-[#263957] bg-[#111D38] px-2.5 py-1 text-[10px] font-medium text-[#AAB9D4] hover:text-white"
+                            className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2.5 py-1 text-[10px] font-medium text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                           >
                             Samakan Jadwal Midtrans
                           </button>
@@ -1185,7 +1185,7 @@ export function ProPricingManager() {
                       <div>
                         <label
                           htmlFor="admin-kofi-start"
-                          className="block text-[11px] font-medium text-[#8496B7]"
+                          className="block text-[11px] font-medium text-[#64748B] dark:text-[#8E8E99]"
                         >
                           Mulai (Opsional)
                         </label>
@@ -1194,13 +1194,13 @@ export function ProPricingManager() {
                           type="datetime-local"
                           value={kofiStartsAtInput}
                           onChange={(e) => setKofiStartsAtInput(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                          className="mt-1 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                         />
                       </div>
                       <div>
                         <label
                           htmlFor="admin-kofi-end"
-                          className="block text-[11px] font-medium text-[#8496B7]"
+                          className="block text-[11px] font-medium text-[#64748B] dark:text-[#8E8E99]"
                         >
                           Berakhir (Opsional)
                         </label>
@@ -1209,7 +1209,7 @@ export function ProPricingManager() {
                           type="datetime-local"
                           value={kofiEndsAtInput}
                           onChange={(e) => setKofiEndsAtInput(e.target.value)}
-                          className="mt-1 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                          className="mt-1 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                         />
                       </div>
                     </div>
@@ -1220,12 +1220,12 @@ export function ProPricingManager() {
                           setKofiStartsAtInput("");
                           setKofiEndsAtInput("");
                         }}
-                        className="mt-2 text-[11px] font-medium text-[#31C8FF] hover:underline"
+                        className="mt-2 text-[11px] font-medium text-[#1557E6] dark:text-[#FFD24A] hover:underline"
                       >
                         Hapus jadwal (aktif langsung tanpa batas waktu)
                       </button>
                     )}
-                    <p className="mt-2 text-[11px] text-[#8496B7]">
+                    <p className="mt-2 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                       Saat waktu berakhir tiba, tombol di <code>/pro</code> otomatis balik ke Link Produk Utama &amp; Harga Normal. Webhook punya masa tenggang 30 menit agar transaksi mepet batas waktu tetap masuk.
                     </p>
                   </div>
@@ -1241,13 +1241,13 @@ export function ProPricingManager() {
               <div>
                 <label
                   htmlFor="admin-base-price"
-                  className="block text-xs font-semibold text-[#F5F8FF]"
+                  className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                 >
                   Harga Normal (IDR)
                 </label>
                 <div className="mt-1.5 flex flex-wrap items-center gap-2">
                   <div className="relative flex-1 min-w-[180px]">
-                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8496B7]">
+                    <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#64748B] dark:text-[#8E8E99]">
                       Rp
                     </span>
                     <input
@@ -1258,7 +1258,7 @@ export function ProPricingManager() {
                       step={500}
                       value={basePriceInput}
                       onChange={(e) => setBasePriceInput(e.target.value)}
-                      className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2.5 pl-10 pr-3.5 font-mono text-sm text-white outline-none focus:border-[#31C8FF]"
+                      className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2.5 pl-10 pr-3.5 font-mono text-sm text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                     />
                   </div>
                   <div className="flex flex-wrap gap-1.5">
@@ -1269,8 +1269,8 @@ export function ProPricingManager() {
                         onClick={() => setBasePriceInput(String(preset))}
                         className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition ${
                           parsedBase === preset
-                            ? "border-[#31C8FF] bg-[#31C8FF]/15 text-[#31C8FF]"
-                            : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:border-[#31C8FF]/40"
+                            ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#1557E6] dark:text-[#FFD24A]"
+                            : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#1557E6]/40 dark:hover:border-[#FFD24A]/40"
                         }`}
                       >
                         {preset / 1000}k
@@ -1281,12 +1281,12 @@ export function ProPricingManager() {
               </div>
 
               {/* Promo Toggle IDR */}
-              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[#263957] bg-[#0B152E]/80 px-4 py-3.5">
+              <div className="flex items-center justify-between gap-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB]/80 dark:bg-[#09090B]/80 px-4 py-3.5">
                 <div>
-                  <div className="text-xs font-semibold text-white">
+                  <div className="text-xs font-semibold text-[#10204A] dark:text-white">
                     Aktifkan Promo / Diskon IDR
                   </div>
-                  <div className="mt-0.5 text-[11px] text-[#8496B7]">
+                  <div className="mt-0.5 text-[11px] text-[#64748B] dark:text-[#8E8E99]">
                     Tampilkan harga normal dicoret &amp; potongan harga otomatis di checkout Midtrans
                   </div>
                 </div>
@@ -1296,7 +1296,7 @@ export function ProPricingManager() {
                   aria-checked={promoEnabled}
                   onClick={() => setPromoEnabled((v) => !v)}
                   className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition ${
-                    promoEnabled ? "bg-[#2878FF]" : "bg-[#263957]"
+                    promoEnabled ? "bg-[#1557E6]" : "bg-[#EFF2F8] dark:bg-[#1F1F28]"
                   }`}
                 >
                   <span
@@ -1308,17 +1308,17 @@ export function ProPricingManager() {
               </div>
 
               {promoEnabled && (
-                <div className="space-y-4 rounded-2xl border border-[#263957] bg-[#0B152E]/50 p-4">
+                <div className="space-y-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]/50 p-4">
                   <div>
-                    <span className="block text-xs font-semibold text-[#F5F8FF]">Mode Diskon</span>
+                    <span className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]">Mode Diskon</span>
                     <div className="mt-2 grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setDiscountType("fixed_price")}
                         className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           discountType === "fixed_price"
-                            ? "border-[#31C8FF] bg-[#2878FF]/20 text-white"
-                            : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:text-white"
+                            ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#10204A] dark:text-white"
+                            : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                         }`}
                       >
                         <Tag className="h-3.5 w-3.5" />
@@ -1329,8 +1329,8 @@ export function ProPricingManager() {
                         onClick={() => setDiscountType("percent")}
                         className={`inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           discountType === "percent"
-                            ? "border-[#31C8FF] bg-[#2878FF]/20 text-white"
-                            : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:text-white"
+                            ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#10204A] dark:text-white"
+                            : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                         }`}
                       >
                         <Percent className="h-3.5 w-3.5" />
@@ -1343,12 +1343,12 @@ export function ProPricingManager() {
                     <div>
                       <label
                         htmlFor="admin-promo-price"
-                        className="block text-xs font-semibold text-[#F5F8FF]"
+                        className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                       >
                         Harga Promo (IDR)
                       </label>
                       <div className="relative mt-1.5">
-                        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8496B7]">
+                        <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 font-mono text-xs text-[#64748B] dark:text-[#8E8E99]">
                           Rp
                         </span>
                         <input
@@ -1359,7 +1359,7 @@ export function ProPricingManager() {
                           step={500}
                           value={promoPriceInput}
                           onChange={(e) => setPromoPriceInput(e.target.value)}
-                          className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2.5 pl-10 pr-3.5 font-mono text-sm text-white outline-none focus:border-[#31C8FF]"
+                          className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2.5 pl-10 pr-3.5 font-mono text-sm text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                         />
                       </div>
                     </div>
@@ -1367,7 +1367,7 @@ export function ProPricingManager() {
                     <div>
                       <label
                         htmlFor="admin-discount-pct"
-                        className="block text-xs font-semibold text-[#F5F8FF]"
+                        className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                       >
                         Persentase Diskon (%)
                       </label>
@@ -1381,9 +1381,9 @@ export function ProPricingManager() {
                             step={1}
                             value={discountPercentInput}
                             onChange={(e) => setDiscountPercentInput(e.target.value)}
-                            className="w-full rounded-xl border border-[#263957] bg-[#0B152E] py-2.5 pl-3.5 pr-8 font-mono text-sm text-white outline-none focus:border-[#31C8FF]"
+                            className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-2.5 pl-3.5 pr-8 font-mono text-sm text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                           />
-                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[#8496B7]">
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 font-mono text-xs text-[#64748B] dark:text-[#8E8E99]">
                             %
                           </span>
                         </div>
@@ -1395,8 +1395,8 @@ export function ProPricingManager() {
                               onClick={() => setDiscountPercentInput(String(pct))}
                               className={`rounded-lg border px-2.5 py-1.5 font-mono text-[11px] transition ${
                                 parsedPercent === pct
-                                  ? "border-[#31C8FF] bg-[#31C8FF]/15 text-[#31C8FF]"
-                                  : "border-[#263957] bg-[#111D38] text-[#AAB9D4] hover:border-[#31C8FF]/40"
+                                  ? "border-[#1557E6] dark:border-[#FFD24A] bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 text-[#1557E6] dark:text-[#FFD24A]"
+                                  : "border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#1557E6]/40 dark:hover:border-[#FFD24A]/40"
                               }`}
                             >
                               -{pct}%
@@ -1410,7 +1410,7 @@ export function ProPricingManager() {
                   <div>
                     <label
                       htmlFor="admin-promo-label"
-                      className="block text-xs font-semibold text-[#F5F8FF]"
+                      className="block text-xs font-semibold text-[#10204A] dark:text-[#FAFAFA]"
                     >
                       Label Badge Promo
                     </label>
@@ -1421,7 +1421,7 @@ export function ProPricingManager() {
                       value={promoLabel}
                       onChange={(e) => setPromoLabel(e.target.value)}
                       placeholder="Launch Promo"
-                      className="mt-1.5 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3.5 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                      className="mt-1.5 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                     />
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       {LABEL_PRESETS.map((lbl) => (
@@ -1429,7 +1429,7 @@ export function ProPricingManager() {
                           key={lbl}
                           type="button"
                           onClick={() => setPromoLabel(lbl)}
-                          className="rounded-lg border border-[#263957] bg-[#111D38] px-2.5 py-1 text-[10px] font-medium text-[#AAB9D4] transition hover:border-[#31C8FF]/50 hover:text-white"
+                          className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2.5 py-1 text-[10px] font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:hover:text-white"
                         >
                           {lbl}
                         </button>
@@ -1441,7 +1441,7 @@ export function ProPricingManager() {
                     <div>
                       <label
                         htmlFor="admin-promo-start"
-                        className="block text-[11px] font-medium text-[#8496B7]"
+                        className="block text-[11px] font-medium text-[#64748B] dark:text-[#8E8E99]"
                       >
                         Mulai Promo (Opsional)
                       </label>
@@ -1450,13 +1450,13 @@ export function ProPricingManager() {
                         type="datetime-local"
                         value={startsAtInput}
                         onChange={(e) => setStartsAtInput(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                        className="mt-1 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="admin-promo-end"
-                        className="block text-[11px] font-medium text-[#8496B7]"
+                        className="block text-[11px] font-medium text-[#64748B] dark:text-[#8E8E99]"
                       >
                         Berakhir Promo (Opsional)
                       </label>
@@ -1465,7 +1465,7 @@ export function ProPricingManager() {
                         type="datetime-local"
                         value={endsAtInput}
                         onChange={(e) => setEndsAtInput(e.target.value)}
-                        className="mt-1 w-full rounded-xl border border-[#263957] bg-[#0B152E] px-3 py-2 text-xs text-white outline-none focus:border-[#31C8FF]"
+                        className="mt-1 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white outline-none focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
                       />
                     </div>
                   </div>
@@ -1476,7 +1476,7 @@ export function ProPricingManager() {
                         setStartsAtInput("");
                         setEndsAtInput("");
                       }}
-                      className="text-[11px] font-medium text-[#31C8FF] hover:underline"
+                      className="text-[11px] font-medium text-[#1557E6] dark:text-[#FFD24A] hover:underline"
                     >
                       Hapus jadwal (aktif langsung tanpa batas waktu)
                     </button>
@@ -1491,8 +1491,8 @@ export function ProPricingManager() {
             <div
               className={`mt-5 flex items-start gap-2 rounded-2xl border p-3.5 text-xs ${
                 statusMsg.type === "ok"
-                  ? "border-[#38D996]/35 bg-[#38D996]/12 text-[#38D996]"
-                  : "border-rose-500/35 bg-rose-500/12 text-rose-300"
+                  ? "border-emerald-500/35 dark:border-emerald-400/35 bg-[#38D996]/12 text-emerald-700 dark:text-emerald-300"
+                  : "border-rose-500/35 bg-rose-500/12 text-rose-700 dark:text-rose-300"
               }`}
             >
               {statusMsg.type === "ok" ? (
@@ -1504,7 +1504,7 @@ export function ProPricingManager() {
             </div>
           )}
 
-          <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[#1E2E4D] pt-4">
+          <div className="mt-6 flex flex-wrap items-center justify-between gap-2.5 border-t border-[var(--band-border)] dark:border-white/10 pt-4">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="submit"
@@ -1526,13 +1526,13 @@ export function ProPricingManager() {
               <button
                 type="button"
                 onClick={handleReset}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-[#263957] bg-[#111D38] px-4 py-2.5 text-xs font-medium text-[#AAB9D4] transition hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-4 py-2.5 text-xs font-medium text-[#5A6785] dark:text-[#A1A1AA] transition hover:text-[#10204A] dark:hover:text-white"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
                 Reset
               </button>
             </div>
-            <span className="text-[10px] text-[#7D91B4]">
+            <span className="text-[10px] text-[#64748B] dark:text-[#8E8E99]">
               Menyimpan Midtrans &amp; Ko-fi sekaligus
             </span>
           </div>
@@ -1540,20 +1540,20 @@ export function ProPricingManager() {
 
         {/* Right: Live Preview + Webhook & Integration Status */}
         <div className="space-y-5 lg:col-span-5">
-          <div className="surface-card rounded-3xl p-5 sm:p-6">
+          <div className="surface-card rounded-[28px] p-5 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#31C8FF]">
+              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#1557E6] dark:text-[#FFD24A]">
                 <Sparkles className="h-3.5 w-3.5" />
                 Live Preview /pro
               </span>
-              <div className="inline-flex rounded-lg border border-[#263957] bg-[#091229] p-0.5 text-[10px] font-semibold">
+              <div className="inline-flex rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-0.5 text-[10px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setPreviewChannel("kofi")}
                   className={`rounded-md px-2 py-1 transition ${
                     previewChannel === "kofi"
-                      ? "bg-[#2878FF] text-white"
-                      : "text-[#8496B7] hover:text-white"
+                      ? "bg-[#1557E6] text-white"
+                      : "text-[#64748B] dark:text-[#8E8E99] hover:text-[#10204A] dark:hover:text-white"
                   }`}
                 >
                   Ko-fi (USD)
@@ -1563,8 +1563,8 @@ export function ProPricingManager() {
                   onClick={() => setPreviewChannel("midtrans")}
                   className={`rounded-md px-2 py-1 transition ${
                     previewChannel === "midtrans"
-                      ? "bg-[#2878FF] text-white"
-                      : "text-[#8496B7] hover:text-white"
+                      ? "bg-[#1557E6] text-white"
+                      : "text-[#64748B] dark:text-[#8E8E99] hover:text-[#10204A] dark:hover:text-white"
                   }`}
                 >
                   Midtrans (IDR)
@@ -1573,16 +1573,16 @@ export function ProPricingManager() {
             </div>
 
             {previewChannel === "kofi" ? (
-              <div className="mt-4 rounded-2xl border border-[#263957] bg-[#0B152E] p-5">
+              <div className="mt-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8496B7]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                     Wizzly Pro Lifetime
                   </span>
-                  <span className="rounded-full border border-[#31C8FF]/30 bg-[#31C8FF]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#31C8FF]">
+                  <span className="rounded-full border border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#31C8FF]/12 px-2 py-0.5 font-mono text-[10px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
                     International
                   </span>
                   {previewKofiPromoActive && (
-                    <span className="rounded-full border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
+                    <span className="rounded-full border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-700 dark:text-rose-300">
                       {kofiPromoLabel.trim() || promoLabel.trim() || "Promo"}
                       {previewKofiPct > 0 ? ` · -${previewKofiPct}%` : ""}
                     </span>
@@ -1590,19 +1590,19 @@ export function ProPricingManager() {
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-baseline gap-2">
-                  <span className="text-3xl font-extrabold tracking-tight text-white">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#10204A] dark:text-white">
                     {formatUsd(previewKofiFinalUsd)}
                   </span>
                   {previewKofiPromoActive && parsedKofiBaseUsd > previewKofiFinalUsd && (
-                    <span className="text-sm font-medium text-[#8496B7] line-through">
+                    <span className="text-sm font-medium text-[#64748B] dark:text-[#8E8E99] line-through">
                       {formatUsd(parsedKofiBaseUsd)}
                     </span>
                   )}
-                  <span className="text-xs font-semibold text-[#8496B7]">USD / one-time</span>
+                  <span className="text-xs font-semibold text-[#64748B] dark:text-[#8E8E99]">USD / one-time</span>
                 </div>
 
                 {previewKofiPromoActive && (previewKofiSavingsUsd > 0 || parsedKofiEnds) && (
-                  <p className="mt-1.5 text-xs font-medium text-[#38D996]">
+                  <p className="mt-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                     {previewKofiSavingsUsd > 0
                       ? `Hemat ${formatUsd(previewKofiSavingsUsd)} USD`
                       : "Link diskon aktif"}
@@ -1616,53 +1616,53 @@ export function ProPricingManager() {
                   </p>
                 )}
 
-                <div className="mt-3 rounded-xl border border-[#1E2E4D] bg-[#081026] px-3 py-2">
-                  <div className="text-[10px] font-mono uppercase text-[#6E82A6]">
+                <div className="mt-3 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2">
+                  <div className="text-[10px] font-mono uppercase text-[#64748B] dark:text-[#71717A]">
                     Tujuan Tombol Checkout Aktif
                   </div>
-                  <div className="mt-0.5 truncate font-mono text-[11px] text-[#31C8FF]">
+                  <div className="mt-0.5 truncate font-mono text-[11px] text-[#1557E6] dark:text-[#FFD24A]">
                     {previewKofiActiveUrl || "—"}
                   </div>
                 </div>
 
                 {kofiScheduleStatus === "scheduled" && (
-                  <p className="mt-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+                  <p className="mt-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-200">
                     Promo Ko-fi terjadwal — saat ini masih memakai link &amp; harga normal.
                   </p>
                 )}
                 {kofiScheduleStatus === "expired" && (
-                  <p className="mt-2.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[11px] text-rose-200">
+                  <p className="mt-2.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[11px] text-rose-800 dark:text-rose-200">
                     Jadwal promo Ko-fi sudah lewat — otomatis kembali ke link produk utama &amp; harga normal.
                   </p>
                 )}
               </div>
             ) : (
-              <div className="mt-4 rounded-2xl border border-[#263957] bg-[#0B152E] p-5">
+              <div className="mt-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-5">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#8496B7]">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
                     Wizzly Pro Lifetime
                   </span>
                   {previewPromoActiveIdr && (
-                    <span className="rounded-full border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-300">
+                    <span className="rounded-full border border-rose-500/35 bg-rose-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-700 dark:text-rose-300">
                       {promoLabel.trim() || "Promo"} · -{previewEffectivePctIdr}%
                     </span>
                   )}
                 </div>
 
                 <div className="mt-2.5 flex flex-wrap items-baseline gap-2.5">
-                  <span className="text-3xl font-extrabold tracking-tight text-white">
+                  <span className="text-3xl font-extrabold tracking-tight text-[#10204A] dark:text-white">
                     {formatIdr(previewFinalIdr)}
                   </span>
                   {previewPromoActiveIdr && (
-                    <span className="text-sm font-medium text-[#8496B7] line-through">
+                    <span className="text-sm font-medium text-[#64748B] dark:text-[#8E8E99] line-through">
                       {formatIdr(parsedBase)}
                     </span>
                   )}
-                  <span className="text-xs text-[#8496B7]">/ sekali bayar</span>
+                  <span className="text-xs text-[#64748B] dark:text-[#8E8E99]">/ sekali bayar</span>
                 </div>
 
                 {previewPromoActiveIdr && (
-                  <p className="mt-1.5 text-xs font-medium text-[#38D996]">
+                  <p className="mt-1.5 text-xs font-medium text-emerald-700 dark:text-emerald-300">
                     Hemat {formatIdr(previewSavingsIdr)}
                     {parsedEnds
                       ? ` · Berakhir ${new Date(parsedEnds * 1000).toLocaleDateString("id-ID", {
@@ -1675,12 +1675,12 @@ export function ProPricingManager() {
                 )}
 
                 {idrScheduleStatus === "scheduled" && (
-                  <p className="mt-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-200">
+                  <p className="mt-2.5 rounded-lg border border-amber-400/30 bg-amber-400/10 px-2.5 py-1.5 text-[11px] text-amber-800 dark:text-amber-200">
                     Promo terjadwal — belum aktif sampai waktu mulai tiba.
                   </p>
                 )}
                 {idrScheduleStatus === "expired" && (
-                  <p className="mt-2.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[11px] text-rose-200">
+                  <p className="mt-2.5 rounded-lg border border-rose-400/30 bg-rose-400/10 px-2.5 py-1.5 text-[11px] text-rose-800 dark:text-rose-200">
                     Jadwal promo sudah lewat — harga otomatis kembali ke harga normal.
                   </p>
                 )}
@@ -1691,7 +1691,7 @@ export function ProPricingManager() {
               <Link
                 href="/pro"
                 target="_blank"
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#31C8FF] hover:underline"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#1557E6] dark:text-[#FFD24A] hover:underline"
               >
                 Lihat Halaman /pro Live
                 <ExternalLink className="h-3 w-3" />
@@ -1700,31 +1700,31 @@ export function ProPricingManager() {
           </div>
 
           {/* Integration & Webhook Health Card */}
-          <div className="surface-card rounded-3xl p-5 sm:p-6">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#8496B7]">
+          <div className="surface-card rounded-[28px] p-5 sm:p-6">
+            <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
               Status Integrasi &amp; Webhook
             </p>
 
             <dl className="mt-4 space-y-2.5 text-xs">
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#8496B7]">Ko-fi Webhook</dt>
+                <dt className="text-[#64748B] dark:text-[#8E8E99]">Ko-fi Webhook</dt>
                 <dd
                   className={`font-mono font-semibold ${
-                    kofiInfo?.configured ? "text-[#38D996]" : "text-amber-300"
+                    kofiInfo?.configured ? "text-emerald-700 dark:text-emerald-300" : "text-amber-700 dark:text-amber-300"
                   }`}
                 >
                   {kofiInfo?.configured ? "Aktif & Sinkron D1" : "Token belum diset"}
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#8496B7]">Midtrans API</dt>
+                <dt className="text-[#64748B] dark:text-[#8E8E99]">Midtrans API</dt>
                 <dd
                   className={`font-mono font-semibold ${
                     !midtransInfo?.configured
-                      ? "text-rose-300"
+                      ? "text-rose-700 dark:text-rose-300"
                       : midtransInfo.isSandbox
-                        ? "text-amber-300"
-                        : "text-[#38D996]"
+                        ? "text-amber-700 dark:text-amber-300"
+                        : "text-emerald-700 dark:text-emerald-300"
                   }`}
                 >
                   {!midtransInfo?.configured
@@ -1735,27 +1735,27 @@ export function ProPricingManager() {
                 </dd>
               </div>
               <div className="flex items-center justify-between gap-2">
-                <dt className="text-[#8496B7]">Email Resend</dt>
-                <dd className="font-mono text-[#CBD8EE]">
+                <dt className="text-[#64748B] dark:text-[#8E8E99]">Email Resend</dt>
+                <dd className="font-mono text-[#334155] dark:text-[#E4E4E7]">
                   {midtransInfo?.emailConfigured ? "Aktif" : "Opsional (belum diset)"}
                 </dd>
               </div>
             </dl>
 
             {/* Copyable Ko-fi Webhook Endpoint */}
-            <div className="mt-4 rounded-2xl border border-[#1E2E4D] bg-[#091229] p-3">
+            <div className="mt-4 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-3">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-mono text-[10px] uppercase tracking-wider text-[#6E82A6]">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#71717A]">
                   Ko-fi Webhook URL (Tetap Sama)
                 </span>
                 <button
                   type="button"
                   onClick={handleCopyWebhook}
-                  className="inline-flex items-center gap-1 rounded-md border border-[#263957] bg-[#111D38] px-2 py-0.5 text-[10px] font-medium text-[#CBD8EE] hover:border-[#31C8FF]/50 hover:text-white"
+                  className="inline-flex items-center gap-1 rounded-md border border-[var(--band-border)] dark:border-white/10 bg-white dark:bg-[#111115] px-2 py-0.5 text-[10px] font-medium text-[#334155] dark:text-[#E4E4E7] hover:border-[#1557E6]/50 dark:hover:border-[#FFD24A]/50 hover:text-[#10204A] dark:hover:text-white"
                 >
                   {copiedWebhook ? (
                     <>
-                      <Check className="h-3 w-3 text-[#38D996]" />
+                      <Check className="h-3 w-3 text-emerald-700 dark:text-emerald-300" />
                       Disalin
                     </>
                   ) : (
@@ -1766,10 +1766,10 @@ export function ProPricingManager() {
                   )}
                 </button>
               </div>
-              <div className="mt-1 truncate font-mono text-[11px] text-[#9BB0D3]">
+              <div className="mt-1 truncate font-mono text-[11px] text-[#5A6785] dark:text-[#A1A1AA]">
                 {kofiInfo?.webhookUrl || "https://wizzly.web.id/api/kofi-webhook"}
               </div>
-              <p className="mt-1.5 text-[10px] leading-relaxed text-[#7D91B4]">
+              <p className="mt-1.5 text-[10px] leading-relaxed text-[#64748B] dark:text-[#8E8E99]">
                 URL &amp; Verification Token di dashboard Ko-fi tidak berubah saat kamu mengganti harga atau link diskon di sini.
               </p>
             </div>

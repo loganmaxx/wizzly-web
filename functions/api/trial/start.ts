@@ -19,6 +19,9 @@ interface TrialRow {
   expires_at: number;
 }
 
+const MAX_TRIALS_PER_IP_PER_WINDOW = 5;
+const TRIAL_IP_WINDOW_SECS = 30 * 24 * 60 * 60;
+
 export const onRequestOptions = () => handleOptions();
 
 export const onRequestPost = async ({ request, env }: PagesContext) => {
@@ -65,11 +68,42 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     } else {
       expiresAt = now + TRIAL_DURATION_SECS;
       const ipHash = await hashIpOptional(request);
-      await env.DB.prepare(
-        "INSERT INTO trials (device_id, started_at, expires_at, ip_hash) VALUES (?, ?, ?, ?)"
-      )
-        .bind(deviceId, now, expiresAt, ipHash)
-        .run();
+      if (ipHash) {
+        const cutoff = now - TRIAL_IP_WINDOW_SECS;
+        const insertRes = await env.DB.prepare(
+          `INSERT INTO trials (device_id, started_at, expires_at, ip_hash)
+           SELECT ?, ?, ?, ?
+           WHERE (SELECT COUNT(*) FROM trials WHERE ip_hash = ? AND started_at >= ?) < ?`
+        )
+          .bind(
+            deviceId,
+            now,
+            expiresAt,
+            ipHash,
+            ipHash,
+            cutoff,
+            MAX_TRIALS_PER_IP_PER_WINDOW
+          )
+          .run();
+
+        if ((insertRes.meta?.changes ?? 0) === 0) {
+          return jsonResponse(
+            {
+              ok: false,
+              code: "trial_ip_limit_reached",
+              message:
+                "Too many free trials have been started from this network recently. Please try again later or contact support.",
+            },
+            429
+          );
+        }
+      } else {
+        await env.DB.prepare(
+          "INSERT INTO trials (device_id, started_at, expires_at, ip_hash) VALUES (?, ?, ?, ?)"
+        )
+          .bind(deviceId, now, expiresAt, null)
+          .run();
+      }
     }
 
     const token = await signEntitlementToken(

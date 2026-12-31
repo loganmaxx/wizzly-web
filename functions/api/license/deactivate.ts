@@ -1,9 +1,12 @@
 import {
+  constantTimeEqual,
   handleOptions,
   hasValidDb,
   internalErrorResponse,
   isValidDeviceId,
+  isValidLicenseKey,
   jsonResponse,
+  normalizeLicenseKey,
   nowUnixSecs,
   PagesContext,
   readJsonBody,
@@ -37,7 +40,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     );
   }
 
-  const body = await readJsonBody<{ deviceId?: unknown }>(request);
+  const body = await readJsonBody<{ deviceId?: unknown; key?: unknown }>(request);
   if (!body || !isValidDeviceId(body.deviceId)) {
     return jsonResponse(
       { ok: false, code: "invalid_device_id", message: "Invalid device ID" },
@@ -60,19 +63,60 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       });
     }
 
+    // Phase 1 (backward compatible with existing desktop apps):
+    // If a client provides `key`, verify it matches the bound license in constant time.
+    if (typeof body.key === "string" && body.key.trim().length > 0) {
+      const providedKey = normalizeLicenseKey(body.key);
+      if (
+        !isValidLicenseKey(providedKey) ||
+        !constantTimeEqual(providedKey, existing.license_key.trim().toUpperCase())
+      ) {
+        return jsonResponse(
+          { ok: false, code: "unauthorized", message: "License key does not match this device." },
+          403
+        );
+      }
+    }
+
     const now = nowUnixSecs();
     const cutoff = now - DEACTIVATE_WINDOW_SECS;
 
     await ensureDeactivationLogsTable(env);
 
-    const recentRow = await env.DB.prepare(
-      "SELECT COUNT(*) AS cnt FROM deactivation_logs WHERE license_key = ? AND deactivated_at >= ?"
+    // Atomically reserve a deactivation slot before deleting so concurrent requests
+    // cannot bypass the 30-day self-deactivation limit.
+    const claimRes = await env.DB.prepare(
+      `INSERT INTO deactivation_logs (license_key, device_id, deactivated_at)
+       SELECT ?, ?, ?
+       WHERE EXISTS (SELECT 1 FROM activations WHERE license_key = ? AND device_id = ?)
+         AND (SELECT COUNT(*) FROM deactivation_logs WHERE license_key = ? AND deactivated_at >= ?) < ?`
     )
-      .bind(existing.license_key, cutoff)
-      .first<{ cnt: number }>();
+      .bind(
+        existing.license_key,
+        deviceId,
+        now,
+        existing.license_key,
+        deviceId,
+        existing.license_key,
+        cutoff,
+        MAX_SELF_DEACTIVATIONS_PER_WINDOW
+      )
+      .run();
 
-    const recentCount = Number(recentRow?.cnt ?? 0);
-    if (recentCount >= MAX_SELF_DEACTIVATIONS_PER_WINDOW) {
+    if ((claimRes.meta?.changes ?? 0) === 0) {
+      const stillBound = await env.DB.prepare(
+        "SELECT 1 AS found FROM activations WHERE license_key = ? AND device_id = ? LIMIT 1"
+      )
+        .bind(existing.license_key, deviceId)
+        .first<{ found: number }>();
+
+      if (!stillBound) {
+        return jsonResponse({
+          ok: true,
+          released: false,
+        });
+      }
+
       return jsonResponse(
         {
           ok: false,
@@ -85,14 +129,23 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       );
     }
 
-    const res = await env.DB.prepare("DELETE FROM activations WHERE device_id = ?")
-      .bind(deviceId)
+    const res = await env.DB.prepare(
+      "DELETE FROM activations WHERE license_key = ? AND device_id = ?"
+    )
+      .bind(existing.license_key, deviceId)
       .run();
 
     const released = (res.meta?.changes ?? 0) > 0;
-    if (released) {
+    if (!released) {
+      // Undo the log entry if the activation disappeared concurrently (e.g. admin reset).
       await env.DB.prepare(
-        "INSERT INTO deactivation_logs (license_key, device_id, deactivated_at) VALUES (?, ?, ?)"
+        `DELETE FROM deactivation_logs
+         WHERE id = (
+           SELECT id FROM deactivation_logs
+           WHERE license_key = ? AND device_id = ? AND deactivated_at = ?
+           ORDER BY id DESC
+           LIMIT 1
+         )`
       )
         .bind(existing.license_key, deviceId, now)
         .run();

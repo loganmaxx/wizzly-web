@@ -14,7 +14,6 @@ import {
   Mail,
   MessageSquareHeart,
   Send,
-  Sparkles,
   Trash2,
   Wrench,
 } from "lucide-react";
@@ -57,7 +56,7 @@ const STATUS_BADGE_MAP: Record<
   planned: {
     label: { id: "Direncanakan", en: "Planned" },
     className:
-      "border-[#2878FF]/35 bg-[#2878FF]/10 text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]",
+      "border-[#1557E6]/35 bg-[#1557E6]/10 text-[#1557E6] dark:border-[#7CB8FF]/30 dark:bg-[#7CB8FF]/12 dark:text-[#7CB8FF]",
   },
   "in-progress": {
     label: { id: "Dikerjakan", en: "In Progress" },
@@ -183,14 +182,14 @@ export function DirectContactStrip({
         href={telegramHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="group flex items-center justify-between gap-2 rounded-xl border border-[#1e96fc]/25 bg-[#1e96fc]/10 px-3 py-2 text-left transition hover:border-[#1e96fc]/50 dark:border-[#38bdf8]/25 dark:bg-[#38bdf8]/10"
+        className="group flex items-center justify-between gap-2 rounded-xl border border-[#1e96fc]/25 bg-[#1e96fc]/10 px-3 py-2 text-left transition hover:border-[#1e96fc]/50 dark:border-[#7CB8FF]/25 dark:bg-[#7CB8FF]/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
-            <TelegramIcon className="h-3.5 w-3.5 shrink-0 text-[#1e96fc] dark:text-[#38bdf8]" />
+          <span className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
+            <TelegramIcon className="h-3.5 w-3.5 shrink-0 text-[#1e96fc] dark:text-[#7CB8FF]" />
             Telegram
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-[#1272c8] dark:text-[#7dd3fc]">
+          <span className="mt-0.5 block truncate font-mono text-[13px] text-[#1272c8] dark:text-[#7dd3fc]">
             {telegramHandle}
           </span>
         </div>
@@ -208,15 +207,15 @@ export function DirectContactStrip({
         className="group flex items-center justify-between gap-2 rounded-xl border border-[#9b5cff]/25 bg-[#9b5cff]/10 px-3 py-2 text-left transition hover:border-[#9b5cff]/50 dark:border-[#c084fc]/25 dark:bg-[#c084fc]/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+          <span className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
             <DiscordIcon className="h-3.5 w-3.5 shrink-0 text-[#8b5cf6] dark:text-[#c084fc]" />
             Discord
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-[#6d28d9] dark:text-[#e9d5ff]">
+          <span className="mt-0.5 block truncate font-mono text-[13px] text-[#6d28d9] dark:text-[#e9d5ff]">
             {copiedKey === "discord"
               ? lang === "id"
-                ? "Disalin!"
-                : "Copied!"
+                ? "Disalin"
+                : "Copied"
               : discordUsername}
           </span>
         </div>
@@ -233,11 +232,11 @@ export function DirectContactStrip({
         className="group flex items-center justify-between gap-2 rounded-xl border border-amber-500/25 bg-amber-400/12 px-3 py-2 text-left transition hover:border-amber-500/50 dark:border-amber-400/25 dark:bg-amber-400/10"
       >
         <div className="min-w-0">
-          <span className="flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
+          <span className="flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
             <Mail className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400" />
             Email
           </span>
-          <span className="mt-0.5 block truncate font-mono text-[10px] text-amber-800 dark:text-amber-200">
+          <span className="mt-0.5 block truncate font-mono text-[13px] text-amber-800 dark:text-amber-200">
             {email}
           </span>
         </div>
@@ -501,11 +500,10 @@ export function DonorConnectPanel({
       {/* Compact Header + Live Supporter Wall */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-amber-500 dark:text-amber-400" />
-          <h3 className="text-sm font-bold text-[var(--text-primary)] sm:text-base">
+          <h3 className="text-[15px] font-bold text-[var(--text-primary)] sm:text-base">
             {lang === "id" ? "Supporter Wall & Balasan Dev" : "Supporter Wall & Dev Replies"}
           </h3>
-          <span className="rounded-full border border-amber-500/25 bg-amber-400/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:text-amber-300">
+          <span className="rounded-lg border border-amber-500/25 bg-amber-400/12 px-2 py-0.5 font-mono text-[13px] font-semibold text-amber-800 dark:text-amber-300">
             {combinedWallItems.length}
           </span>
         </div>
@@ -513,7 +511,7 @@ export function DonorConnectPanel({
         <button
           type="button"
           onClick={onToggleForm}
-          className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-[var(--bg-surface)] px-3.5 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500/60 dark:bg-white/[0.04]"
+          className="inline-flex items-center gap-1.5 rounded-lg border border-amber-500/35 bg-[var(--bg-surface)] px-3.5 py-1.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-amber-500/60 dark:bg-white/[0.04]"
         >
           <MessageSquareHeart className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
           {formOpen
@@ -532,7 +530,7 @@ export function DonorConnectPanel({
       {/* Supporter Wall Cards (Compact 2-4 col grid) */}
       {combinedWallItems.length === 0 ? (
         <div className="mt-4 rounded-2xl border border-dashed border-amber-500/30 bg-[var(--bg-surface)]/70 p-4 text-center dark:bg-white/[0.02]">
-          <p className="text-xs font-semibold text-[var(--text-primary)]">
+          <p className="text-[13px] font-semibold text-[var(--text-primary)]">
             {lang === "id"
               ? "Jadilah supporter pertama yang tampil di sini"
               : "Be the first supporter featured here"}
@@ -549,39 +547,39 @@ export function DonorConnectPanel({
               >
                 <div>
                   <div className="flex items-start justify-between gap-2">
-                    <span className="truncate text-xs font-bold text-[var(--text-primary)]">
+                    <span className="truncate text-[13px] font-bold text-[var(--text-primary)]">
                       {item.name}
                     </span>
-                    <span className="shrink-0 font-mono text-[10px] text-[var(--text-muted)]">
+                    <span className="shrink-0 font-mono text-[13px] text-[var(--text-muted)]">
                       {item.date}
                     </span>
                   </div>
-                  <span className="mt-1.5 inline-block rounded-full border border-amber-500/30 bg-amber-400/15 px-2 py-0.5 font-mono text-[10px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/12 dark:text-amber-300">
+                  <span className="mt-1.5 inline-block rounded-lg border border-amber-500/30 bg-amber-400/15 px-2 py-0.5 font-mono text-[13px] font-semibold text-amber-800 dark:border-amber-400/30 dark:bg-amber-400/12 dark:text-amber-300">
                     {tr(item.tierLabel, lang)}
                     {item.amountText ? ` • ${item.amountText}` : ""}
                   </span>
 
                   {item.pendingLocal && (
-                    <span className="mt-1.5 block rounded-md border border-amber-500/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[9.5px] text-amber-800 dark:text-amber-200">
+                    <span className="mt-1.5 block rounded-md border border-amber-500/30 bg-amber-400/10 px-2 py-0.5 font-mono text-[13px] text-amber-800 dark:text-amber-200">
                       {lang === "id" ? "Menunggu verifikasi dev" : "Pending review"}
                     </span>
                   )}
 
                   {item.message && (
-                    <p className="mt-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <p className="mt-2 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       {item.message}
                     </p>
                   )}
 
                   {item.featureRequest && (
-                    <div className="mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-2.5 py-1.5 text-[11px] text-[var(--text-secondary)] dark:bg-black/30">
-                      <span className="font-mono text-[9.5px] font-semibold uppercase text-amber-700 dark:text-amber-300">
+                    <div className="mt-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-2.5 py-1.5 text-[13px] text-[var(--text-secondary)] dark:bg-black/30">
+                      <span className="text-[13px] font-semibold text-amber-700 dark:text-amber-300">
                         {item.featureArea ? `${item.featureArea} • ` : ""}
                       </span>
                       {item.featureRequest}
                       {statusCfg && (
                         <span
-                          className={`ml-1.5 inline-block rounded-full border px-1.5 py-0.2 font-mono text-[9px] font-semibold uppercase ${statusCfg.className}`}
+                          className={`ml-1.5 inline-flex items-center gap-2 text-[14px] text-[var(--text-secondary)]`}
                         >
                           {tr(statusCfg.label, lang)}
                         </span>
@@ -592,10 +590,10 @@ export function DonorConnectPanel({
 
                 {item.devReply && (
                   <div className="mt-2.5 rounded-lg border-l-2 border-amber-400 bg-amber-400/10 px-2.5 py-1.5">
-                    <p className="text-[10px] font-bold text-amber-800 dark:text-amber-300">
+                    <p className="text-[13px] font-bold text-amber-800 dark:text-amber-300">
                       {item.devReply.author} (Dev)
                     </p>
-                    <p className="mt-0.5 text-[11px] leading-snug text-[var(--text-secondary)]">
+                    <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-secondary)]">
                       {item.devReply.message}
                     </p>
                   </div>
@@ -640,7 +638,7 @@ export function DonorConnectPanel({
                     <div>
                       <label
                         htmlFor="donor-name"
-                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                        className="mb-1 block text-[13px] font-semibold text-[var(--text-secondary)]"
                       >
                         {lang === "id" ? "Nama / Panggilan" : "Name / Handle"}
                       </label>
@@ -658,7 +656,7 @@ export function DonorConnectPanel({
                     <div>
                       <label
                         htmlFor="donor-contact"
-                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                        className="mb-1 block text-[13px] font-semibold text-[var(--text-secondary)]"
                       >
                         {lang === "id" ? "Kontak Balasan (Opsional)" : "Reply Contact (Optional)"}
                       </label>
@@ -678,7 +676,7 @@ export function DonorConnectPanel({
                   {/* Channel Pills + Amount */}
                   <div className="grid gap-3 sm:grid-cols-12">
                     <div className="sm:col-span-8">
-                      <span className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]">
+                      <span className="mb-1 block text-[13px] font-semibold text-[var(--text-secondary)]">
                         {lang === "id" ? "Metode" : "Channel"}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
@@ -687,11 +685,11 @@ export function DonorConnectPanel({
                             key={ch}
                             type="button"
                             onClick={() => setChannel(ch)}
-                            className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-semibold transition ${
-                              channel === ch
-                                ? "border-amber-500/70 bg-amber-400/20 text-amber-900 dark:border-amber-400/70 dark:bg-amber-400/18 dark:text-amber-200"
-                                : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                            }`}
+                            className={`rounded-lg border px-2.5 py-1.5 text-[13px] font-semibold transition ${
+ channel === ch
+ ? "border-amber-500/70 bg-amber-400/20 text-amber-900 dark:border-amber-400/70 dark:bg-amber-400/18 dark:text-amber-200"
+ : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+ }`}
                           >
                             {CHANNEL_LABELS[ch][lang]}
                           </button>
@@ -701,7 +699,7 @@ export function DonorConnectPanel({
                     <div className="sm:col-span-4">
                       <label
                         htmlFor="donor-amount"
-                        className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                        className="mb-1 block text-[13px] font-semibold text-[var(--text-secondary)]"
                       >
                         {lang === "id" ? "Nominal" : "Amount"}
                       </label>
@@ -721,7 +719,7 @@ export function DonorConnectPanel({
                   <div>
                     <label
                       htmlFor="donor-message"
-                      className="mb-1 block text-[11px] font-semibold text-[var(--text-secondary)]"
+                      className="mb-1 block text-[13px] font-semibold text-[var(--text-secondary)]"
                     >
                       {lang === "id" ? "Ucapan / Pesan" : "Note / Message"}
                     </label>
@@ -749,7 +747,7 @@ export function DonorConnectPanel({
                       <div className="mb-1 flex items-center justify-between gap-2">
                         <label
                           htmlFor="donor-feature"
-                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-secondary)]"
+                          className="inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--text-secondary)]"
                         >
                           <Wrench className="h-3 w-3 text-amber-600 dark:text-amber-400" />
                           {lang === "id" ? "Request Fitur (Opsional)" : "Feature Request (Optional)"}
@@ -759,7 +757,7 @@ export function DonorConnectPanel({
                           name="feature_area"
                           value={featureArea}
                           onChange={(e) => setFeatureArea(e.target.value)}
-                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[10px] text-[var(--text-primary)]"
+                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-2 py-0.5 font-mono text-[13px] text-[var(--text-primary)]"
                         >
                           {FEATURE_AREAS.map((area) => (
                             <option key={area} value={area}>
@@ -802,10 +800,10 @@ export function DonorConnectPanel({
                             className="h-10 w-10 rounded-lg object-cover"
                           />
                           <div className="min-w-0 flex-1">
-                            <p className="truncate text-[11px] font-semibold text-[var(--text-primary)]">
+                            <p className="truncate text-[13px] font-semibold text-[var(--text-primary)]">
                               {proofFile.name}
                             </p>
-                            <p className="font-mono text-[10px] text-[var(--text-muted)]">
+                            <p className="font-mono text-[13px] text-[var(--text-muted)]">
                               {(proofFile.size / 1024).toFixed(0)} KB
                             </p>
                           </div>
@@ -822,7 +820,7 @@ export function DonorConnectPanel({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 px-3 py-2.5 text-xs font-medium text-[var(--text-secondary)] transition hover:border-amber-500/50 hover:text-[var(--text-primary)]"
+                          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-subtle)]/50 px-3 py-2.5 text-[13px] font-medium text-[var(--text-secondary)] transition hover:border-amber-500/50 hover:text-[var(--text-primary)]"
                         >
                           <ImagePlus className="h-3.5 w-3.5 text-amber-600 dark:text-amber-400" />
                           {lang === "id"
@@ -834,7 +832,7 @@ export function DonorConnectPanel({
                   </div>
 
                   {errorMsg && (
-                    <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-2.5 text-[11px] text-rose-700 dark:text-rose-200">
+                    <div className="flex items-start gap-2 rounded-xl border border-rose-500/35 bg-rose-500/10 p-2.5 text-[13px] text-rose-700 dark:text-rose-200">
                       <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
                       <div>
                         <p>{errorMsg}</p>
@@ -852,18 +850,18 @@ export function DonorConnectPanel({
                   )}
 
                   {submitState === "success" && (
-                    <div className="flex items-center gap-2 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/12 p-2.5 text-[11px] font-semibold text-[#15803d] dark:text-[#86efac]">
+                    <div className="flex items-center gap-2 rounded-xl border border-[#22c55e]/35 bg-[#22c55e]/12 p-2.5 text-[13px] font-semibold text-[#15803d] dark:text-[#86efac]">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       {lang === "id"
-                        ? "Terkirim! Terima kasih banyak atas dukungannya."
-                        : "Sent! Thank you so much for your support."}
+                        ? "Terkirim. Terima kasih banyak atas dukungannya."
+                        : "Sent. Thank you so much for your support."}
                     </div>
                   )}
 
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="donate-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-xs font-bold transition disabled:opacity-60"
+                    className="donate-cta-btn flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-[13px] font-bold transition disabled:opacity-60"
                   >
                     {submitting ? (
                       <>
@@ -882,7 +880,7 @@ export function DonorConnectPanel({
 
               {/* Direct Contact Strip */}
               <div className="mt-4 border-t border-[var(--border-hairline)] pt-4">
-                <div className="mb-2 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
+                <div className="mb-2 flex items-center justify-between text-[13px] text-[var(--text-muted)]">
                   <span>
                     {lang === "id"
                       ? "Atau chat langsung dengan Adrian:"
@@ -891,7 +889,7 @@ export function DonorConnectPanel({
                   <button
                     type="button"
                     onClick={() => copy("template", formattedMessage)}
-                    className="inline-flex items-center gap-1 font-mono text-[10px] font-semibold text-amber-700 hover:underline dark:text-amber-300"
+                    className="inline-flex items-center gap-1 font-mono text-[13px] font-semibold text-amber-700 hover:underline dark:text-amber-300"
                   >
                     {copiedKey === "template" ? (
                       <>

@@ -196,10 +196,10 @@ export async function hashIpOptional(req: Request): Promise<string | null> {
 export function constantTimeEqual(a: string, b: string): boolean {
   const ab = new TextEncoder().encode(a);
   const bb = new TextEncoder().encode(b);
-  if (ab.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ab.length; i++) {
-    diff |= ab[i] ^ bb[i];
+  const maxLen = Math.max(ab.length, bb.length);
+  let diff = ab.length ^ bb.length;
+  for (let i = 0; i < maxLen; i++) {
+    diff |= (ab[i] ?? 0) ^ (bb[i] ?? 0);
   }
   return diff === 0;
 }
@@ -232,13 +232,14 @@ export function hasValidDb(env: Partial<ProApiEnv>): boolean {
 export function internalErrorResponse(err: unknown): Response {
   const detail = err instanceof Error ? err.message : String(err);
   const isMissingTable = /no such table/i.test(detail);
+  console.error("[wizzly-api]", detail);
   return jsonResponse(
     {
       ok: false,
       code: isMissingTable ? "db_schema_missing" : "internal_error",
       message: isMissingTable
-        ? "D1 database tables are missing. Please run d1/schema.sql in Cloudflare D1 Console."
-        : `Server error: ${detail}`,
+        ? "Database is temporarily unavailable. Please try again later."
+        : "An unexpected server error occurred. Please try again later.",
     },
     500
   );

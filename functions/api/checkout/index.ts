@@ -20,6 +20,10 @@ import {
   sha256Hex,
 } from "../../_lib/midtrans";
 
+const CHECKOUT_RATE_WINDOW_SECS = 15 * 60;
+const MAX_CHECKOUTS_PER_IP = 5;
+const MAX_CHECKOUTS_PER_EMAIL = 3;
+
 export const onRequestOptions = () => handleOptions();
 
 /**
@@ -106,6 +110,41 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
     const accessTokenHash = await sha256Hex(orderToken);
     const ipHash = await hashIpOptional(request);
     const now = nowUnixSecs();
+    const rateCutoff = now - CHECKOUT_RATE_WINDOW_SECS;
+
+    if (ipHash) {
+      const ipRow = await env.DB.prepare(
+        "SELECT COUNT(*) AS cnt FROM orders WHERE ip_hash = ? AND created_at >= ?"
+      )
+        .bind(ipHash, rateCutoff)
+        .first<{ cnt: number }>();
+      if (Number(ipRow?.cnt ?? 0) >= MAX_CHECKOUTS_PER_IP) {
+        return jsonResponse(
+          {
+            ok: false,
+            code: "rate_limited",
+            message: "Too many checkout attempts from this network. Please wait a few minutes and try again.",
+          },
+          429
+        );
+      }
+    }
+
+    const emailRow = await env.DB.prepare(
+      "SELECT COUNT(*) AS cnt FROM orders WHERE LOWER(email) = ? AND status = 'pending' AND created_at >= ?"
+    )
+      .bind(email, rateCutoff)
+      .first<{ cnt: number }>();
+    if (Number(emailRow?.cnt ?? 0) >= MAX_CHECKOUTS_PER_EMAIL) {
+      return jsonResponse(
+        {
+          ok: false,
+          code: "rate_limited",
+          message: "You already have a few pending orders. Please complete one or wait a few minutes.",
+        },
+        429
+      );
+    }
 
     let snap: { snapToken: string; redirectUrl: string };
     try {
@@ -118,11 +157,12 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
       });
     } catch (err) {
       const detail = err instanceof Error ? err.message : String(err);
+      console.error("[wizzly-checkout] Midtrans Snap error:", detail);
       return jsonResponse(
         {
           ok: false,
           code: "midtrans_error",
-          message: `Failed to create Midtrans transaction: ${detail}`,
+          message: "Failed to initialize payment session. Please try again shortly.",
         },
         502
       );

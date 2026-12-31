@@ -119,17 +119,48 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         );
       }
 
-      // If this device was previously bound to another key, clean up old binding first.
-      await env.DB.prepare("DELETE FROM activations WHERE device_id = ?")
-        .bind(deviceId)
+      // Atomically claim a device slot so concurrent requests cannot exceed max_devices.
+      // Old bindings for this deviceId on other keys are only removed after claiming succeeds.
+      const insertRes = await env.DB.prepare(
+        `INSERT INTO activations (license_key, device_id, device_name, activated_at, last_seen_at)
+         SELECT ?, ?, ?, ?, ?
+         WHERE (SELECT COUNT(*) FROM activations WHERE license_key = ?) < ?`
+      )
+        .bind(key, deviceId, deviceName, now, now, key, maxDevices)
         .run();
 
+      if ((insertRes.meta?.changes ?? 0) === 0) {
+        const countRow = await env.DB.prepare(
+          "SELECT COUNT(*) AS cnt FROM activations WHERE license_key = ?"
+        )
+          .bind(key)
+          .first<{ cnt: number }>();
+        const latestUsed = Number(countRow?.cnt ?? devicesUsed);
+        return jsonResponse(
+          {
+            ok: false,
+            code: "device_limit_reached",
+            message: `All ${maxDevices} device slots are in use. Deactivate an old PC first.`,
+            devicesUsed: latestUsed,
+            maxDevices,
+          },
+          409
+        );
+      }
+
+      // If this device was previously bound to another key, clean up the old binding now.
       await env.DB.prepare(
-        "INSERT INTO activations (license_key, device_id, device_name, activated_at, last_seen_at) VALUES (?, ?, ?, ?, ?)"
+        "DELETE FROM activations WHERE device_id = ? AND license_key != ?"
       )
-        .bind(key, deviceId, deviceName, now, now)
+        .bind(deviceId, key)
         .run();
-      devicesUsed += 1;
+
+      const updatedCountRow = await env.DB.prepare(
+        "SELECT COUNT(*) AS cnt FROM activations WHERE license_key = ?"
+      )
+        .bind(key)
+        .first<{ cnt: number }>();
+      devicesUsed = Number(updatedCountRow?.cnt ?? devicesUsed + 1);
     }
 
     const maskedKey = maskLicenseKey(key);

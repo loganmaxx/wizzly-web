@@ -2,16 +2,12 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   AlertCircle,
-  AlertTriangle,
-  ArrowDownToLine,
-  ArrowLeft,
   ArrowLeftRight,
   ArrowRight,
   BadgeCheck,
-  CalendarClock,
+  Calendar,
   Check,
   CheckCircle2,
   Clock,
@@ -37,6 +33,8 @@ import {
   Sparkles,
 } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { SubpageHero } from "@/components/SubpageHero";
+import { getProPageCopy, type ProPageUiCopy } from "@/components/proPageCopy";
 import { UI_COPY } from "@/data/translations/uiCopy";
 import { WIZZLY_META } from "@/data/wizzlyData";
 import { useSiteLang } from "@/lib/sitePreferences";
@@ -158,12 +156,12 @@ function downloadLicenseBackupFile(params: {
     `Quota       : Up to 2 Windows PCs (Lifetime)`,
     "",
     "How to Activate / Cara Aktivasi:",
-    "1. Open Wizzly v1.0.1 on Windows.",
+    "1. Open Wizzly on Windows.",
     "2. Go to Settings -> Wizzly Pro.",
     "3. Paste the License Key into 'Redeem License Key' and click Redeem Key.",
     "",
     "Having trouble redeeming directly in the app?",
-    "Update to v1.0.1 and activate via browser:",
+    "Update Wizzly and activate via browser:",
     "https://wizzly.web.id/pro/activate/",
     "",
     "Need to look up your key again later?",
@@ -181,9 +179,11 @@ function downloadLicenseBackupFile(params: {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-const DEFAULT_PRICE_IDR = 39_000;
+import { DEFAULT_PRO_PRICE } from "@/lib/proPrice";
+
+const DEFAULT_PRICE_IDR = DEFAULT_PRO_PRICE.idr;
 const DEFAULT_KOFI_URL = "https://ko-fi.com/s/06637f73c1";
-const DEFAULT_KOFI_USD = 3.99;
+const DEFAULT_KOFI_USD = DEFAULT_PRO_PRICE.usd;
 const LAST_ORDER_STORAGE_KEY = "wizzly_pro_last_order_v1";
 
 function isIndonesianBrowserTimezone(): boolean {
@@ -299,8 +299,8 @@ function loadSnapScript(snapJsUrl: string, clientKey: string): Promise<boolean> 
   return cachedSnapLoadPromise;
 }
 
-function formatPaymentType(raw: string | null, isId: boolean): string {
-  if (!raw) return isId ? "Menunggu pilihan metode" : "Awaiting method selection";
+function formatPaymentType(raw: string | null, p: ProPageUiCopy): string {
+  if (!raw) return p.awaitingMethod;
   const map: Record<string, string> = {
     qris: "QRIS",
     gopay: "GoPay",
@@ -308,7 +308,7 @@ function formatPaymentType(raw: string | null, isId: boolean): string {
     bank_transfer: "Virtual Account",
     echannel: "Mandiri Bill (VA)",
     permata: "Permata VA",
-    credit_card: isId ? "Kartu Kredit / Debit" : "Credit / Debit Card",
+    credit_card: p.creditCard,
     cstore: "Alfamart / Indomaret",
     kofi_shop: "Ko-fi Shop (PayPal / Card)",
   };
@@ -318,6 +318,8 @@ function formatPaymentType(raw: string | null, isId: boolean): string {
 export function ProCheckoutPage() {
   const { lang, setLang } = useSiteLang("en");
   const isId = lang === "id";
+  const p = getProPageCopy(lang);
+  const dateLocale = isId ? "id-ID" : lang === "zh-cn" ? "zh-CN" : lang === "zh-hant" ? "zh-TW" : lang === "pt-br" ? "pt-BR" : lang;
   const nav = UI_COPY[lang]?.nav ?? UI_COPY.en.nav;
 
   const [config, setConfig] = useState<CheckoutConfig>({
@@ -402,10 +404,7 @@ export function ProCheckoutPage() {
 
         if (!res.ok || !data?.ok) {
           if (!opts?.silent) {
-            setErrorMsg(
-              data?.message ||
-                (isId ? "Gagal memeriksa status pembayaran." : "Could not check payment status.")
-            );
+            setErrorMsg(data?.message || p.errStatusCheck);
           }
           return null;
         }
@@ -415,18 +414,14 @@ export function ProCheckoutPage() {
         return data;
       } catch {
         if (!opts?.silent) {
-          setErrorMsg(
-            isId
-              ? "Tidak dapat terhubung ke server Wizzly. Periksa koneksi internet kamu."
-              : "Could not reach the Wizzly server. Please check your connection."
-          );
+          setErrorMsg(p.errNetwork);
         }
         return null;
       } finally {
         if (!opts?.silent) setCheckingStatus(false);
       }
     },
-    [isId]
+    [p]
   );
 
   const startPollingOrder = useCallback(
@@ -456,7 +451,7 @@ export function ProCheckoutPage() {
     let cancelled = false;
     (async () => {
       try {
-        const res = await fetch("/api/checkout", { method: "GET" });
+        const res = await fetch("/api/checkout", { method: "GET", cache: "no-store" });
         const data = (await res.json().catch(() => null)) as
           | (CheckoutConfig & { ok?: boolean })
           | null;
@@ -546,11 +541,7 @@ export function ProCheckoutPage() {
         setActiveSession(matched);
         startPollingOrder(matched);
       } else {
-        setErrorMsg(
-          isId
-            ? `Pesanan ${urlOrderId} tidak ditemukan di sesi browser ini. Cek email kamu untuk License Key, atau hubungi dukungan dengan Order ID tersebut.`
-            : `Order ${urlOrderId} is not stored in this browser session. Please check your email for your license key or contact support with this Order ID.`
-        );
+        setErrorMsg(p.errOrderMissing(urlOrderId));
       }
     }
 
@@ -558,7 +549,7 @@ export function ProCheckoutPage() {
       cancelled = true;
       stopPolling();
     };
-  }, [isId, startPollingOrder, stopPolling]);
+  }, [isId, p, startPollingOrder, stopPolling]);
 
   const openSnapOrRedirect = useCallback(
     async (
@@ -585,11 +576,7 @@ export function ProCheckoutPage() {
               },
               onError: () => {
                 setOpeningSnap(false);
-                setErrorMsg(
-                  isId
-                    ? "Pembayaran gagal diproses di Midtrans. Kamu bisa mencoba lagi."
-                    : "Payment failed in Midtrans. You can try again."
-                );
+                setErrorMsg(p.errMidtransFail);
                 void fetchOrderStatus(session);
               },
               onClose: () => {
@@ -611,7 +598,7 @@ export function ProCheckoutPage() {
         window.setTimeout(() => setOpeningSnap(false), 2000);
       }
     },
-    [fetchOrderStatus, isId, startPollingOrder]
+    [fetchOrderStatus, p, startPollingOrder]
   );
 
   const handleCheckoutSubmit = async (e: React.FormEvent) => {
@@ -621,21 +608,13 @@ export function ProCheckoutPage() {
 
     if (!agreedTerms) {
       setTermsWarning(true);
-      setErrorMsg(
-        isId
-          ? "Centang persetujuan Syarat & Ketentuan terlebih dahulu sebelum melanjutkan pembayaran."
-          : "Please agree to the Terms & Conditions and Privacy Policy before proceeding."
-      );
+      setErrorMsg(p.errAgreeTerms);
       return;
     }
 
     const cleanEmail = email.trim().toLowerCase();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
-      setErrorMsg(
-        isId
-          ? "Masukkan alamat email yang valid untuk bukti pembayaran & License Key."
-          : "Please enter a valid email address for your receipt and license key."
-      );
+      setErrorMsg(p.errInvalidEmail);
       return;
     }
 
@@ -663,12 +642,7 @@ export function ProCheckoutPage() {
       } | null;
 
       if (!res.ok || !data?.ok || !data.orderId || !data.orderToken) {
-        setErrorMsg(
-          data?.message ||
-            (isId
-              ? "Gagal membuat transaksi Midtrans. Coba beberapa saat lagi."
-              : "Failed to initialize Midtrans checkout. Please try again.")
-        );
+        setErrorMsg(data?.message || p.errCheckoutInit);
         return;
       }
 
@@ -717,11 +691,7 @@ export function ProCheckoutPage() {
         data.snapJsUrl ?? config.snapJsUrl
       );
     } catch {
-      setErrorMsg(
-        isId
-          ? "Gagal menghubungi server checkout. Periksa koneksi internet kamu."
-          : "Could not connect to the checkout server. Please check your internet connection."
-      );
+      setErrorMsg(p.errCheckoutConn);
     } finally {
       setSubmitting(false);
     }
@@ -757,21 +727,13 @@ export function ProCheckoutPage() {
     const cleanEmail = recoverEmail.trim().toLowerCase();
     const cleanOrderId = recoverOrderId.trim().toUpperCase().replace(/\s+/g, "");
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(cleanEmail)) {
-      setRecoverError(
-        isId
-          ? "Masukkan alamat email yang kamu gunakan saat pembelian."
-          : "Please enter the email address you used during purchase."
-      );
+      setRecoverError(p.errRecoverEmail);
       return;
     }
     const looksValidMidtrans = /^WIZZ-[A-Z0-9-]{6,32}$/.test(cleanOrderId);
     const looksValidKofi = /^(KOFI-)?[A-Z0-9-]{8,64}$/.test(cleanOrderId);
     if (!looksValidMidtrans && !looksValidKofi) {
-      setRecoverError(
-        isId
-          ? "Masukkan Order ID Midtrans (WIZZ-20261213-XXXXXX) atau Ko-fi Transaction ID yang valid."
-          : "Please enter a valid Midtrans Order ID (WIZZ-20261213-XXXXXX) or Ko-fi Transaction ID."
-      );
+      setRecoverError(p.errRecoverOrder);
       return;
     }
 
@@ -787,22 +749,13 @@ export function ProCheckoutPage() {
         | null;
 
       if (!res.ok || !data?.ok) {
-        setRecoverError(
-          data?.message ||
-            (isId
-              ? "Order ID dan email tidak ditemukan atau tidak cocok."
-              : "Order ID and email do not match any purchase.")
-        );
+        setRecoverError(data?.message || p.errRecoverNotFound);
         return;
       }
 
       setRecoveredData(data);
     } catch {
-      setRecoverError(
-        isId
-          ? "Gagal menghubungi server Wizzly. Periksa koneksi internet kamu."
-          : "Could not reach Wizzly server. Please check your internet connection."
-      );
+      setRecoverError(p.errNetwork);
     } finally {
       setRecovering(false);
     }
@@ -827,19 +780,13 @@ export function ProCheckoutPage() {
         email?: string;
       } | null;
       if (res.ok && data?.ok) {
-        setResendNotice(
-          isId
-            ? `License Key berhasil dikirim ke ${data.email ?? activeSession.email}.`
-            : `License key sent to ${data.email ?? activeSession.email}.`
-        );
+        setResendNotice(p.errResendOk(data.email ?? activeSession.email));
         setOrderStatus((prev) => (prev ? { ...prev, emailSent: true, emailError: null } : prev));
       } else {
-        setResendNotice(
-          data?.message || (isId ? "Gagal mengirim ulang email." : "Failed to resend email.")
-        );
+        setResendNotice(data?.message || p.errResendFail);
       }
     } catch {
-      setResendNotice(isId ? "Gagal menghubungi server." : "Could not reach the server.");
+      setResendNotice(p.errServerConn);
     } finally {
       setResendingEmail(false);
     }
@@ -860,324 +807,411 @@ export function ProCheckoutPage() {
 
   const proFeatures = [
     {
-      icon: Monitor,
-      tint: "bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
-      title: isId
-        ? "Multi-Monitor Dock & Dynamic Island Bersamaan"
-        : "Simultaneous Multi-Monitor Dock & Dynamic Island",
-      desc: isId
-        ? "Tampilkan Dock & Dynamic Island bersamaan di 2+ layar dengan mode Mirror atau Per-Monitor Running Apps, ukuran ikon & DPI tiap layar, Auto-Hide & Reserve Space independen, serta Active-Screen Emphasis."
-        : "Run independent Dock and Dynamic Island instances on 2+ displays simultaneously with Mirror or Per-Monitor Running Apps, per-display icon sizing & DPI scaling, independent Auto-Hide & Reserve Space, and Active-Screen Emphasis.",
-    },
-    {
-      icon: PanelTop,
-      tint: "bg-[#0EA5E9]/12 text-[#0284C7] dark:bg-[#38BDF8]/15 dark:text-[#38BDF8]",
-      title: isId ? "Top Menu Bar ala macOS" : "macOS-Style Top Menu Bar",
-      desc: isId
-        ? "Gaya Tahoe adaptif wallpaper, Seamless, & Frosted menyatu di Dynamic Island — lengkap dengan Reserve Top Space, Active App Window Actions, popover status, tata letak Alt+Drag, & Multi-Monitor."
-        : "Wallpaper-adaptive Tahoe, Seamless, and Frosted styles fused into Dynamic Island — with Top Reserve Space, Active App Window Actions, reusable status popovers, Alt+Drag layout customization, and Multi-Monitor support.",
-    },
-    {
-      icon: LayoutGrid,
-      tint: "bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
-      title: isId
-        ? "Window Tiling Manager & Pindah Monitor"
-        : "Window Tiling Manager & Multi-Monitor Move",
-      desc: isId
-        ? "Tata jendela 50/50, 1/3, 2/3, Grid 2×2, Center 70%, gap kustom, & lempar antar monitor beda DPI lewat Visual Picker Top Bar atau shortcut global yang aman saat game fullscreen."
-        : "Snap windows into halves, ultrawide thirds, 2×2 quarters, Center 70%, custom gaps, or move across mixed-DPI monitors via Top Bar visual picker and fullscreen-safe global shortcuts.",
-    },
-    {
-      icon: Layers,
-      tint: "bg-[#8B5CF6]/12 text-[#7C3AED] dark:bg-[#A78BFA]/15 dark:text-[#C4B5FD]",
-      title: isId
-        ? "Workspaces (1-Klik Profil Kerja)"
-        : "Workspaces (1-Click Setup Profiles)",
-      desc: isId
-        ? "Ganti setup kerja dalam 1 klik (Coding, Design, Gaming, Meeting, atau kustom) — otomatis ubah tema, buka aplikasi kerja, dan tata jendelanya sesuai layout tersimpan."
-        : "Switch your entire setup in 1 click (Coding, Design, Gaming, Meeting, or custom) — automatically applies theme, launches workspace apps, and tiles windows into saved layouts.",
-    },
-    {
       icon: FolderKanban,
-      tint: "bg-amber-500/12 text-amber-600 dark:bg-amber-400/15 dark:text-amber-300",
-      title: isId ? "App Folders di Dock" : "App Folders on Dock",
+      tint: "bg-[#FFD24A] text-[#10204A]",
+      title: isId ? "Dock Pro Modular & App Folders" : "Modular Dock Pro & App Folders",
       desc: isId
-        ? "Kelompokkan aplikasi pin ke dalam folder kaca 2×2 langsung di Dock — cukup drag & drop ikon di atas ikon lain, beri nama, dan buka lewat popover cepat."
-        : "Group pinned apps into clean 2×2 glass folders right on the Dock — drag & drop icons together, rename, and open with a quick glass popover.",
-    },
-    {
-      icon: ArrowLeftRight,
-      tint: "bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]",
-      title: isId
-        ? "Quick Convert di Dynamic Island"
-        : "Quick Convert in Dynamic Island",
-      desc: isId
-        ? "Tarik file atau ambil dari Shelf langsung di Dynamic Island untuk konversi gambar (PNG/JPG/WebP/ICO/PDF), kompres/ekstrak ZIP, hingga konversi video/audio via FFmpeg."
-        : "Drop files or import from Shelf inside Dynamic Island to convert images (PNG/JPG/WebP/ICO/PDF), zip/unzip archives, and convert video/audio via FFmpeg.",
-    },
-    {
-      icon: Palette,
-      tint: "bg-rose-500/12 text-rose-600 dark:bg-rose-400/15 dark:text-rose-300",
-      title: isId
-        ? "Pro Theme Studio & Wallpaper Auto-Match"
-        : "Pro Theme Studio & Wallpaper Auto-Match",
-      desc: isId
-        ? "Cocokkan palet warna & kaca otomatis dari wallpaper Windows, buka tema Pro (Solar Yellow, Summer Meadow), tint/glow kaca kustom, indikator & bentuk sudut Dock, gaya ikon, serta font UI."
-        : "Auto-match glass & accent colors from your Windows wallpaper, unlock Pro themes (Solar Yellow, Summer Meadow), custom tint/glow, Dock indicators, corners, icon styles, and UI fonts.",
+        ? "Susun pulau Dock sendiri dengan modul musik, 4 jam, cincin agenda, Kamar Mini hewan, & lilin fokus — plus folder kaca 2×2."
+        : "Build modular Dock islands with music, 4 clocks, agenda ring, mini pet room, & focus candle — plus 2×2 glass folders.",
     },
     {
       icon: Sparkles,
-      tint: "bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]",
-      title: isId
-        ? `Lisensi Seumur Hidup (${config.maxDevices} PC) + Update Pro Gratis`
-        : `Lifetime License (${config.maxDevices} PCs) + Free Future Pro Updates`,
+      tint: "bg-[#1557E6] text-white",
+      title: isId ? "Wizzly AI Pro (Multi-Profil & Monitor)" : "Wizzly AI Pro (Multi-Profile & Monitor)",
       desc: isId
-        ? `Sekali bayar tanpa langganan untuk hingga ${config.maxDevices} PC Windows (berlaku di versi Microsoft Store maupun .exe, bisa pindah PC kapan saja) plus semua fitur Pro baru di masa depan.`
-        : `One-time payment with no subscription for up to ${config.maxDevices} Windows PCs (works on both Microsoft Store and .exe builds, transferable anytime) plus all upcoming Pro features free.`,
+        ? "Tetap BYOK tanpa langganan: multi-profil AI, Widget Monitor AI di desktop, konteks clipboard 1 klik, & preset prompt."
+        : "Still BYOK with no subscription: multi-profile switching, AI Monitor desktop widget, clipboard context, & prompt presets.",
+    },
+    {
+      icon: Calendar,
+      tint: "bg-emerald-500 text-white",
+      title: isId ? "Google Calendar 2 Arah & Agenda Kerja" : "Two-Way Google Calendar & Work Agenda",
+      desc: isId
+        ? "Login sekali untuk tambah/ubah/hapus acara langsung dari Wizzly (offline queue) plus widget Agenda Kerja & tombol Gabung."
+        : "Sign in once for two-way event sync with offline queueing, plus the Work Agenda widget with one-click meeting Join.",
+    },
+    {
+      icon: Monitor,
+      tint: "bg-[#0EA5E9] text-white",
+      title: isId ? "Multi-Monitor Dock & Dynamic Island" : "Multi-Monitor Dock & Dynamic Island",
+      desc: isId
+        ? "Tampilkan bersamaan di 2+ layar dengan ukuran ikon, Auto-Hide, Reserve Space per monitor, & Active-Screen Emphasis."
+        : "Run on 2+ screens simultaneously with per-display icon sizing, Auto-Hide, Reserve Space, & Active-Screen Emphasis.",
+    },
+    {
+      icon: PanelTop,
+      tint: "bg-indigo-500 text-white",
+      title: isId ? "Top Menu Bar & Hot Corners" : "Top Menu Bar & Hot Corners",
+      desc: isId
+        ? "Gaya Tahoe adaptif, Seamless, & Frosted dengan Alt+Drag, plus 15 aksi sudut layar otomatis berhenti saat game fullscreen."
+        : "Adaptive Tahoe, Seamless, & Frosted styles with Alt+Drag, plus 15 screen-corner actions that pause in fullscreen games.",
+    },
+    {
+      icon: LayoutGrid,
+      tint: "bg-violet-500 text-white",
+      title: isId ? "Window Tiling & Workspaces" : "Window Tiling & Workspaces",
+      desc: isId
+        ? "Tata jendela 50/50, 1/3, 2×2, pindah antar monitor beda DPI, & ganti mode kerja (Coding, Design, Gaming) dalam 1 klik."
+        : "Snap windows into halves, thirds, or 2×2 grids across displays, and switch full workspaces in a single click.",
+    },
+    {
+      icon: Layers,
+      tint: "bg-orange-500 text-white",
+      title: isId ? "Lirik Poster, Widget Foto & Animasi Notch" : "Poster Lyrics, Photo Widget & Notch Idle",
+      desc: isId
+        ? "Mode lirik Poster layar penuh, 12 kebiasaan + hewan pilihan, Kamera Instan & Kenangan, Pixel Pet, & Langit Hidup."
+        : "Fullscreen kinetic Poster lyrics, 12 habits + pet picker, Instant Camera & Memories, Pixel Pet, & Live Sky.",
+    },
+    {
+      icon: Palette,
+      tint: "bg-rose-500 text-white",
+      title: isId ? "Tema Ikut Wallpaper 2.0 & Quick Convert" : "Follow Wallpaper 2.0 & Quick Convert",
+      desc: isId
+        ? "Preset Kalem/Cahaya/Kabut, 6 gradasi kustom dari wallpaper, plus konversi gambar/file offline langsung di tab Convert Notch."
+        : "Calm/Light/Mist presets, 6 custom wallpaper gradients, plus offline image/file conversion inside the Notch.",
+    },
+    {
+      icon: BadgeCheck,
+      tint: "bg-slate-700 text-white",
+      title: isId
+        ? `Lisensi Seumur Hidup (${config.maxDevices} PC) + Update Gratis`
+        : `Lifetime License (${config.maxDevices} PCs) + Free Updates`,
+      desc: isId
+        ? `Sekali bayar tanpa langganan untuk hingga ${config.maxDevices} PC (Store & .exe), mudah dipindah ke laptop baru kapan saja.`
+        : `One payment with no subscription for up to ${config.maxDevices} PCs (Store & .exe), easily transferable anytime.`,
     },
   ];
 
+  const activePromo = payRegion === "kofi" ? config.kofiPromoActive : config.promoActive;
+  const heroPriceText =
+    payRegion === "kofi"
+      ? `$${config.kofiPriceUsd.toFixed(2)} USD`
+      : formatIdr(config.amountIdr);
+  const heroBasePriceText =
+    payRegion === "kofi"
+      ? config.kofiPromoActive && config.kofiBasePriceUsd > config.kofiPriceUsd
+        ? `$${config.kofiBasePriceUsd.toFixed(2)}`
+        : null
+      : config.promoActive && config.basePriceIdr > config.amountIdr
+        ? formatIdr(config.basePriceIdr)
+        : null;
+  const heroPromoBadge =
+    payRegion === "kofi"
+      ? config.kofiPromoActive
+        ? config.kofiPromoLabel || (config.kofiEffectiveDiscountPercent > 0 ? `-${config.kofiEffectiveDiscountPercent}%` : "PROMO")
+        : null
+      : config.promoActive
+        ? config.promoLabel || (config.effectiveDiscountPercent > 0 ? `-${config.effectiveDiscountPercent}%` : "PROMO")
+        : null;
+
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div
-        aria-hidden="true"
-        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[460px]"
-        style={{
-          maskImage: "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-        }}
-      />
-
       <SiteHeader lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-5xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {nav.backHome}
-          </Link>
-
-          {configLoaded && config.isSandbox && (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/12 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-amber-600 dark:text-amber-300">
-              <AlertCircle className="h-3 w-3" />
-              Midtrans Sandbox Mode
+      <SubpageHero
+        title={
+          <>
+            {p.heroTitleBefore}
+            <span className="mt-1 inline-block rounded-2xl bg-[#10204A] px-3.5 py-0.5 text-[#FFD24A] dark:bg-white dark:text-[#09090B] sm:mt-0">
+              Wizzly Pro
             </span>
+          </>
+        }
+        subtitle={p.heroSub}
+      >
+        <div className="flex flex-col items-center gap-3">
+          {configLoaded && config.isSandbox && (
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/10 px-3 py-1 text-[12px] font-bold dark:bg-white/10">
+              <AlertCircle className="h-3.5 w-3.5" />
+              <span>Midtrans Sandbox Mode</span>
+            </div>
           )}
-        </div>
-
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="max-w-2xl"
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-            <Sparkles className="h-3 w-3" />
-            {isId ? "Wizzly Pro · Lisensi Seumur Hidup" : "Wizzly Pro · Lifetime License"}
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-            {isId
-              ? "Upgrade Workspace Multi-Monitor Windows Kamu"
-              : "Upgrade Your Multi-Monitor Windows Workspace"}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            {isId
-              ? `Coba semua fitur Wizzly Pro gratis 7 hari dulu tanpa kartu kredit dan tanpa tagihan saat habis — atau miliki selamanya dengan sekali bayar ${formatIdr(config.amountIdr)} (Indonesia) / $${config.kofiPriceUsd.toFixed(2)} USD (Internasional) untuk ${config.maxDevices} PC Windows.`
-              : `Try every Wizzly Pro feature free for 7 days first with no credit card and zero charge when it expires — or unlock lifetime access with a one-time payment of $${config.kofiPriceUsd.toFixed(2)} USD (International via Ko-fi) or ${formatIdr(config.amountIdr)} (Indonesia via Midtrans) for up to ${config.maxDevices} Windows PCs.`}
-          </p>
-        </motion.div>
-
-        {/* HIGHLIGHTED ANNOUNCEMENT: Can't Redeem Pro Key? Update to v1.0.1 & Browser Activation */}
-        <motion.section
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, delay: 0.04 }}
-          aria-label={
-            isId
-              ? "Pengumuman penting aktivasi Wizzly Pro"
-              : "Important Wizzly Pro activation notice"
-          }
-          className="relative mt-6 overflow-hidden rounded-3xl border-2 border-amber-500/60 bg-gradient-to-br from-amber-500/[0.13] via-amber-400/[0.06] to-[#2878FF]/[0.08] p-5 shadow-[0_14px_38px_rgba(245,158,11,0.14)] dark:border-amber-400/55 dark:from-amber-500/[0.16] dark:via-amber-400/[0.07] dark:to-[#31C8FF]/[0.10] sm:p-6"
-        >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-amber-400/20 blur-3xl dark:bg-amber-400/15"
-          />
-          <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-            <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-500 px-2.5 py-0.5 font-mono text-[10px] font-extrabold uppercase tracking-wider text-[#0B1528] shadow-sm">
-                  <AlertTriangle className="h-3 w-3" />
-                  {isId ? "Pengumuman Penting" : "Important Notice"}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-bold text-amber-700 dark:border-amber-400/40 dark:text-amber-300">
-                  {isId ? "Wajib Update v1.0.1" : "Update to v1.0.1"}
-                </span>
-              </div>
-
-              <h2 className="mt-3 text-base font-extrabold tracking-tight text-[var(--text-primary)] sm:text-lg">
-                {isId
-                  ? "Tidak bisa redeem key Pro di aplikasi? Update ke v1.0.1 & aktifkan lewat browser!"
-                  : "Can't redeem your Pro key in the app? Update to v1.0.1 & activate via browser!"}
-              </h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)] sm:text-[13px]">
-                {isId
-                  ? "Jika aktivasi langsung di aplikasi gagal atau error (karena firewall, VPN, proxy, atau antivirus), silakan update Wizzly ke versi v1.0.1 lalu ikuti panduan aktivasi resmi di "
-                  : "If direct activation fails inside Wizzly (due to firewall, VPN, proxy, or antivirus), update Wizzly to v1.0.1 and follow the official browser activation instructions at "}
-                <Link
-                  href="/pro/activate/"
-                  className="font-mono font-bold text-amber-700 underline decoration-amber-500/60 underline-offset-2 hover:opacity-85 dark:text-amber-300"
-                >
-                  wizzly.web.id/pro/activate/
-                </Link>
-                .
-              </p>
-
-              <ol className="mt-3.5 grid gap-2 sm:grid-cols-3">
-                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
-                    1
-                  </span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">
-                      {isId ? "Update ke v1.0.1" : "Update to v1.0.1"}
-                    </strong>
-                    <br />
-                    {isId ? "Install versi terbaru Wizzly" : "Install the latest build"}
-                  </span>
-                </li>
-                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
-                    2
-                  </span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">
-                      {isId ? "Salin Device ID" : "Copy Device ID"}
-                    </strong>
-                    <br />
-                    {isId ? "Settings → Wizzly Pro" : "Settings → Wizzly Pro"}
-                  </span>
-                </li>
-                <li className="flex items-start gap-2 rounded-2xl border border-amber-500/25 bg-[var(--bg-surface)]/85 px-3 py-2.5 text-[11.5px] leading-snug text-[var(--text-secondary)]">
-                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 font-mono text-[10px] font-extrabold text-[#0B1528]">
-                    3
-                  </span>
-                  <span>
-                    <strong className="text-[var(--text-primary)]">
-                      {isId ? "Buat & Paste Token" : "Generate & Paste Token"}
-                    </strong>
-                    <br />
-                    {isId ? "Lewat /pro/activate/" : "Via /pro/activate/"}
-                  </span>
-                </li>
-              </ol>
-            </div>
-
-            <div className="flex shrink-0 flex-col gap-2 sm:flex-row lg:flex-col">
-              <Link
-                href="/pro/activate/"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-amber-500 px-5 py-3 text-xs font-extrabold text-[#0B1528] shadow-[0_10px_24px_rgba(245,158,11,0.32)] transition hover:bg-amber-400"
-              >
-                <KeyRound className="h-4 w-4" />
-                <span>{isId ? "Ikuti Instruksi Aktivasi" : "Open Activation Guide"}</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-              <a
-                href={WIZZLY_META.downloadUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-2xl border border-amber-500/45 bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-amber-500 hover:bg-amber-500/10"
-              >
-                <ArrowDownToLine className="h-3.5 w-3.5 text-amber-600 dark:text-amber-300" />
-                <span>{isId ? "Update Wizzly v1.0.1" : "Download v1.0.1"}</span>
-              </a>
-            </div>
-          </div>
-        </motion.section>
-
-        {/* Prominent 7-Day Free Trial Banner (No Credit Card · No Auto-Charge) */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.38, delay: 0.06 }}
-          className="mt-6 rounded-3xl border border-[#159B68]/30 bg-[#159B68]/[0.07] p-5 dark:border-[#38D996]/28 dark:bg-[#38D996]/[0.07] sm:p-6"
-        >
-          <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
-            <div className="min-w-0">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#159B68]/35 bg-[#159B68]/12 px-2.5 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-[#159B68] dark:border-[#38D996]/35 dark:bg-[#38D996]/15 dark:text-[#38D996]">
-                  <CalendarClock className="h-3 w-3" />
-                  {isId ? "Trial Gratis 7 Hari" : "7-Day Free Trial"}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
-                  <BadgeCheck className="h-3 w-3 text-[#159B68] dark:text-[#38D996]" />
-                  {isId ? "Tanpa Kartu Kredit" : "No Credit Card Required"}
-                </span>
-                <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[10px] font-semibold text-[var(--text-primary)]">
-                  <ShieldCheck className="h-3 w-3 text-[#159B68] dark:text-[#38D996]" />
-                  {isId ? "Nol Tagihan Saat Habis" : "No Charge When Expired"}
-                </span>
-              </div>
-              <h2 className="mt-2.5 text-sm font-bold text-[var(--text-primary)] sm:text-base">
-                {isId
-                  ? "Belum yakin? Coba Wizzly Pro gratis 7 hari penuh langsung di aplikasi!"
-                  : "Want to test before buying? Try Wizzly Pro free for 7 full days in the app!"}
-              </h2>
-              <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {isId
-                  ? "Buka Wizzly v1.0.1 → Settings → Wizzly Pro → klik Start 7-Day Free Trial. Tidak perlu kartu kredit, tidak perlu login, dan tidak ada penagihan otomatis — setelah 7 hari berakhir, Wizzly otomatis kembali ke mode Gratis."
-                  : "Open Wizzly v1.0.1 → Settings → Wizzly Pro → click Start 7-Day Free Trial. No credit card, no account, and zero auto-billing — after 7 days, Wizzly cleanly reverts to the Free Core with zero charges."}
-              </p>
-            </div>
+          <div className="flex flex-wrap items-center justify-center gap-3">
             <a
-              href={WIZZLY_META.downloadUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-[#159B68] px-4 py-2.5 text-xs font-semibold text-white shadow-[0_10px_24px_rgba(21,155,104,0.28)] transition hover:bg-[#118055] dark:bg-[#38D996] dark:text-[#080F24] dark:hover:bg-[#52E5A8]"
+              href="#checkout"
+              className="tap inline-flex h-12 items-center gap-2.5 rounded-full bg-[#10204A] px-7 text-[15px] font-bold text-white shadow-[0_12px_28px_rgba(16,32,74,0.22)] transition-transform hover:-translate-y-0.5 dark:bg-white dark:text-[#09090B] dark:shadow-none"
             >
-              <ArrowDownToLine className="h-3.5 w-3.5" />
-              {isId ? `Unduh v${WIZZLY_META.version} (.exe)` : `Download v${WIZZLY_META.version} (.exe)`}
+              <span>{p.heroCtaBuy}</span>
+              <span className="rounded-full bg-[#FFD24A] px-2.5 py-0.5 text-[12px] font-extrabold text-[#10204A]">
+                {heroPriceText}
+              </span>
+            </a>
+            <a
+              href="#pro-features"
+              className="tap inline-flex h-12 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 text-[14.5px] font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--tint-soft)]"
+            >
+              {p.heroCtaIncluded}
             </a>
           </div>
-        </motion.div>
+          <p className="text-[13.5px] font-semibold opacity-75">
+            {heroBasePriceText && (
+              <>
+                <span className="line-through">{heroBasePriceText}</span>
+                {" · "}
+              </>
+            )}
+            {activePromo && heroPromoBadge ? `${heroPromoBadge} · ` : ""}
+            {p.heroOneTime(config.maxDevices)}
+          </p>
+        </div>
+      </SubpageHero>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
-          {/* Right/Checkout column: Checkout Card + Directly Visible Contact Us Card */}
-          <div className="space-y-4 lg:sticky lg:top-24 lg:col-span-6 lg:order-2">
-            <section className="surface-card rounded-3xl p-6 sm:p-7">
+      <main className="mx-auto max-w-[1120px] px-4 pb-16 pt-4 sm:px-6">
+        {/* STANDOUT VISUAL BENTO GRID (3x2) */}
+        <section id="pro-features" className="scroll-mt-24">
+          <div className="mx-auto max-w-[580px] text-center">
+            <h2 className="font-display text-[28px] font-bold sm:text-[38px]">
+              {p.bentoTitle}
+            </h2>
+            <p className="mt-2 text-[15.5px] text-[var(--text-secondary)]">
+              {p.bentoSub}
+            </p>
+          </div>
+
+          <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {/* 1. Dock Pro Modular */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] items-center justify-center gap-2 rounded-[18px] bg-gradient-to-br from-[#1557E6] to-[#0E42B8] p-3">
+                <div className="flex gap-1.5 rounded-xl bg-white/15 p-2 backdrop-blur-md">
+                  <span className="h-6 w-6 rounded-md bg-[#38BDF8]" />
+                  <span className="h-6 w-6 rounded-md bg-[#22C55E]" />
+                </div>
+                <div className="rounded-xl bg-white/15 px-2.5 py-1.5 text-white backdrop-blur-md">
+                  <div className="text-[10px] font-bold">{p.mockBlueNight}</div>
+                  <div className="text-[9px] opacity-75">02:14</div>
+                </div>
+                <div className="rounded-xl border border-[#FFD24A]/60 bg-[#FFD24A]/20 px-2.5 py-1.5 text-[10px] font-bold text-[#FFD24A] backdrop-blur-md">
+                  3/3 ✓
+                </div>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">
+                  {p.cards[0].title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[0].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 2. Wizzly AI Pro */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] flex-col justify-center gap-2 rounded-[18px] bg-[#0B0D14] p-3.5 text-white">
+                <div className="flex items-center justify-between text-[11px] font-bold">
+                  <span className="text-[#FFD24A]">AI Monitor · BYOK</span>
+                  <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px]">
+                    {p.mockMultiProfile}
+                  </span>
+                </div>
+                <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                  <div className="h-full w-[42%] rounded-full bg-[#2563EB]" />
+                </div>
+                <div className="flex gap-1 text-[10px] font-semibold">
+                  <span className="rounded-full bg-white/10 px-2 py-0.5">Ask</span>
+                  <span className="rounded-full bg-[#2563EB] px-2 py-0.5">Fix</span>
+                  <span className="rounded-full bg-white/10 px-2 py-0.5">Summary</span>
+                </div>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">{p.cards[1].title}</h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[1].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 3. Google Calendar 2 Arah */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] flex-col justify-center rounded-[18px] bg-[var(--tint-soft)] p-3.5">
+                <div className="flex items-center justify-between rounded-xl border border-[var(--band-border)] bg-[var(--bg-surface)] p-3">
+                  <div>
+                    <div className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
+                      {p.mockSync}
+                    </div>
+                    <div className="text-[13px] font-bold">Design Review</div>
+                  </div>
+                  <span className="rounded-full bg-[#1557E6] px-2.5 py-1 text-[11px] font-bold text-white">
+                    {p.mockJoin}
+                  </span>
+                </div>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">
+                  {p.cards[2].title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[2].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 4. Top Bar & Hot Corners */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] flex-col overflow-hidden rounded-[18px] bg-gradient-to-br from-[#1B2242] to-[#0F172A] p-3 text-white">
+                <div className="flex items-center justify-between rounded-full bg-white/12 px-3 py-1 text-[10px] font-semibold backdrop-blur-md">
+                  <span>Wizzly · File · Edit</span>
+                  <span className="h-2.5 w-10 rounded-full bg-black" />
+                  <span>Wi-Fi · 23:10</span>
+                </div>
+                <span className="mt-auto flex h-5 w-5 items-center justify-center self-end rounded-full bg-[#FFD24A] text-[10px] font-black text-[#10204A]">
+                  ↗
+                </span>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">
+                  {p.cards[3].title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[3].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 5. Lirik Poster, Foto & Hewan */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] flex-col items-center justify-center rounded-[18px] bg-[#FFD24A] p-3 text-center text-[#10204A]">
+                <span className="rounded-full bg-[#10204A]/10 px-2 py-0.5 text-[10px] font-bold">
+                  POSTER MODE
+                </span>
+                <p className="font-display mt-1.5 text-[20px] font-bold leading-tight">
+                  {p.mockPosterBefore}
+                  <span className="rounded bg-[#10204A] px-1.5 text-[#FFD24A]">
+                    {p.mockPosterHighlight}
+                  </span>
+                  {p.mockPosterAfter}
+                </p>
+                <span className="mt-1 text-[10px] font-bold opacity-75">
+                  {p.mockPosterMeta}
+                </span>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">
+                  {p.cards[4].title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[4].desc}
+                </p>
+              </div>
+            </div>
+
+            {/* 6. Multi-Monitor & Workspaces */}
+            <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]">
+              <div className="flex h-[116px] items-center justify-center gap-3 rounded-[18px] bg-[var(--tint-soft)]">
+                <div className="h-14 w-20 rounded-xl border-2 border-[#1557E6] bg-[var(--bg-surface)] p-1.5">
+                  <div className="grid h-full grid-cols-2 gap-1">
+                    <span className="rounded bg-[#1557E6]/25" />
+                    <span className="rounded bg-[#FFD24A]/70" />
+                  </div>
+                </div>
+                <div className="h-12 w-16 rounded-xl border border-[#1557E6]/50 bg-[var(--bg-surface)] p-1.5">
+                  <div className="h-full rounded bg-emerald-500/25" />
+                </div>
+              </div>
+              <div className="mt-4">
+                <h3 className="font-display text-[18.5px] font-bold">
+                  {p.cards[5].title}
+                </h3>
+                <p className="mt-1 text-[13.5px] leading-[1.55] text-[var(--text-secondary)]">
+                  {p.cards[5].desc}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-[13px] font-semibold text-[var(--text-secondary)]">
+            <span className="rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3 py-1">
+              + App Folders 2×2
+            </span>
+            <span className="rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3 py-1">
+              + {p.chipWallpaper}
+            </span>
+            <span className="rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3 py-1">
+              + Quick Convert Offline
+            </span>
+            <span className="rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3 py-1">
+              + {p.chipUpdates}
+            </span>
+          </div>
+        </section>
+
+        {/* ELEVATED SPLIT CHECKOUT SECTION */}
+        <section id="checkout" className="mx-auto mt-16 max-w-[980px] scroll-mt-24">
+          <div className="grid gap-5 lg:grid-cols-[0.82fr_1.18fr] lg:items-stretch">
+            {/* Left High-Contrast Lifetime Summary Card */}
+            <div className="flex flex-col justify-between rounded-[28px] border border-[var(--band-border)] bg-[#10204A] p-7 text-white sm:p-8 dark:bg-[#15151B]">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[13px] font-bold uppercase tracking-wider text-[#FFD24A]">
+                    {p.lifetimeLabel}
+                  </span>
+                  {activePromo && heroPromoBadge && (
+                    <span className="rounded-full bg-[#FFD24A] px-2.5 py-0.5 text-[11px] font-extrabold uppercase text-[#10204A]">
+                      {heroPromoBadge}
+                    </span>
+                  )}
+                </div>
+
+                <div className="mt-5 flex flex-wrap items-baseline gap-2.5">
+                  <span className="font-display text-[40px] font-bold leading-none sm:text-[44px]">
+                    {heroPriceText}
+                  </span>
+                  {heroBasePriceText && (
+                    <span className="text-[16px] font-semibold line-through opacity-55">
+                      {heroBasePriceText}
+                    </span>
+                  )}
+                </div>
+                <p className="mt-2 text-[14px] text-white/75 dark:text-[#A1A1AA]">
+                  {p.payOnceBefore}
+                  <strong className="text-white">{p.payOncePcs(config.maxDevices)}</strong>
+                  {p.payOnceAfter}
+                </p>
+
+                <ul className="mt-7 space-y-3 text-[14.5px] text-white/80 dark:text-[#A1A1AA]">
+                  {p.bullets.map((point) => (
+                    <li key={point} className="flex items-start gap-2.5">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#FFD24A]" strokeWidth={3} />
+                      <span>{point}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div className="mt-8 border-t border-white/15 pt-5 text-[13px] leading-relaxed text-white/75 dark:text-[#A1A1AA]">
+                {p.trialBefore}
+                <strong className="text-white">{p.trialHighlight}</strong>
+                {p.trialAfter}
+              </div>
+            </div>
+
+            {/* Right Checkout / Recover Card */}
+            <div className="min-w-0">
+              <section className="rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-6 sm:p-7">
               {(!activeSession || !orderStatus) && (
-                <div className="mb-5 grid grid-cols-2 gap-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1">
+                <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-[var(--tint-soft)] p-1">
                   <button
                     type="button"
                     onClick={() => setCardMode("buy")}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-bold transition ${
                       cardMode === "buy"
-                        ? "bg-[#2878FF] text-white shadow-sm"
+                        ? "bg-[#10204A] text-white dark:bg-white dark:text-[#09090B]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <CreditCard className="h-3.5 w-3.5" />
-                    {isId ? "Beli Wizzly Pro" : "Buy Wizzly Pro"}
+                    {p.tabBuy}
                   </button>
                   <button
                     type="button"
                     onClick={() => setCardMode("recover")}
-                    className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold transition ${
+                    className={`inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13.5px] font-bold transition ${
                       cardMode === "recover"
-                        ? "bg-[#2878FF] text-white shadow-sm"
+                        ? "bg-[#10204A] text-white dark:bg-white dark:text-[#09090B]"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     <Search className="h-3.5 w-3.5" />
-                    {isId ? "Cek / Pulihkan Key" : "Find My License"}
+                    {p.tabRecover}
                   </button>
                 </div>
               )}
@@ -1186,12 +1220,10 @@ export function ProCheckoutPage() {
                 <div>
                   <div className="border-b border-[var(--border-hairline)] pb-4">
                     <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                      {isId ? "Cek / Pulihkan License Key" : "Find or Recover Your License Key"}
+                      {p.recoverTitle}
                     </h2>
-                    <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      {isId
-                        ? "Sudah pernah beli Wizzly Pro? Masukkan email dan Order ID Midtrans atau Transaction ID Ko-fi kamu untuk menampilkan kode lisensi dan sisa slot PC."
-                        : "Already purchased Wizzly Pro? Enter your purchase email and your Midtrans Order ID or Ko-fi Transaction ID to view your license key and active device slots."}
+                    <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                      {p.recoverSub}
                     </p>
                   </div>
 
@@ -1199,9 +1231,9 @@ export function ProCheckoutPage() {
                     <div>
                       <label
                         htmlFor="recover-email"
-                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                        className="block text-[13px] font-semibold text-[var(--text-primary)]"
                       >
-                        {isId ? "Email Pembelian" : "Purchase Email"}
+                        {p.recoverEmailLabel}
                       </label>
                       <input
                         id="recover-email"
@@ -1211,16 +1243,16 @@ export function ProCheckoutPage() {
                         value={recoverEmail}
                         onChange={(e) => setRecoverEmail(e.target.value)}
                         placeholder="nama@email.com"
-                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#1557E6] dark:focus:border-[#7CB8FF]"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="recover-order-id"
-                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                        className="block text-[13px] font-semibold text-[var(--text-primary)]"
                       >
-                        {isId ? "Order ID / Ko-fi Transaction ID" : "Order ID / Ko-fi Transaction ID"}
+                        {p.recoverOrderLabel}
                       </label>
                       <input
                         id="recover-order-id"
@@ -1229,17 +1261,15 @@ export function ProCheckoutPage() {
                         value={recoverOrderId}
                         onChange={(e) => setRecoverOrderId(e.target.value.toUpperCase())}
                         placeholder="WIZZ-20261213-XXXXXX or Ko-fi Transaction ID"
-                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-sm uppercase text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 font-mono text-[15px] uppercase text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#1557E6] dark:focus:border-[#7CB8FF]"
                       />
-                      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                        {isId
-                          ? "Bisa pakai Order ID Midtrans (WIZZ-YYYYMMDD-XXXXXX) atau Transaction ID dari email bukti bayar Ko-fi."
-                          : "Use your Midtrans Order ID (WIZZ-YYYYMMDD-XXXXXX) or the Transaction ID from your Ko-fi receipt email."}
+                      <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                        {p.recoverOrderHint}
                       </p>
                     </div>
 
                     {recoverError && (
-                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-[13px] text-rose-600 dark:text-rose-300">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{recoverError}</span>
                       </div>
@@ -1248,56 +1278,52 @@ export function ProCheckoutPage() {
                     <button
                       type="submit"
                       disabled={recovering}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.28)] transition hover:bg-[#1E68E6] disabled:opacity-55"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#1E68E6] disabled:opacity-55"
                     >
                       {recovering ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          {isId ? "Mencari Pesanan…" : "Looking Up Order…"}
+                          {p.recovering}
                         </>
                       ) : (
                         <>
                           <KeyRound className="h-4 w-4" />
-                          {isId ? "Tampilkan License Key" : "Find My License Key"}
+                          {p.recoverSubmit}
                         </>
                       )}
                     </button>
 
-                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[11.5px] text-[var(--text-secondary)]">
+                    <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[13px] text-[var(--text-secondary)]">
                       <p className="font-semibold text-[var(--text-primary)]">
-                        {isId
-                          ? "Kode belum ketemu atau kendala saat redeem key?"
-                          : "Missing your key or having trouble redeeming it?"}
+                        {p.recoverHelpTitle}
                       </p>
                       <p className="mt-0.5 leading-relaxed">
-                        {isId
-                          ? "Hubungi kami dengan menyertakan email checkout, bukti pembayaran, dan pesan error (jika ada):"
-                          : "Contact us with your checkout email, payment receipt, and any error message:"}
+                        {p.recoverHelpDesc}
                       </p>
                       <div className="mt-2.5 flex flex-wrap gap-1.5">
                         <a
                           href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#1557E6] dark:hover:border-[#7CB8FF]"
                         >
-                          <Mail className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          <Mail className="h-3 w-3 text-[#1557E6] dark:text-[#7CB8FF]" />
                           {WIZZLY_META.donation.contact.email}
                         </a>
                         <a
                           href={WIZZLY_META.donation.contact.threadsUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#1557E6] dark:hover:border-[#7CB8FF]"
                         >
-                          <MessageCircle className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          <MessageCircle className="h-3 w-3 text-[#1557E6] dark:text-[#7CB8FF]" />
                           Threads {WIZZLY_META.donation.contact.threadsHandle}
                         </a>
                         <a
                           href={WIZZLY_META.donation.contact.telegramUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-1 font-medium text-[var(--text-primary)] transition hover:border-[#1557E6] dark:hover:border-[#7CB8FF]"
                         >
-                          <Send className="h-3 w-3 text-[#2878FF] dark:text-[#31C8FF]" />
+                          <Send className="h-3 w-3 text-[#1557E6] dark:text-[#7CB8FF]" />
                           Telegram {WIZZLY_META.donation.contact.telegramHandle}
                         </a>
                       </div>
@@ -1308,28 +1334,26 @@ export function ProCheckoutPage() {
                     <div className="mt-5 border-t border-[var(--border-hairline)] pt-5">
                       {recoveredData.status === "paid" && recoveredData.licenseKey ? (
                         <>
-                          <div className="rounded-2xl border border-[#2878FF]/35 bg-[#2878FF]/8 p-4 dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/10">
+                          <div className="rounded-2xl border border-[#1557E6]/35 bg-[#1557E6]/8 p-4 dark:border-[#7CB8FF]/35 dark:bg-[#7CB8FF]/10">
                             <div className="flex items-center justify-between gap-2">
-                              <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:text-[#31C8FF]">
+                              <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1557E6] dark:text-[#7CB8FF]">
                                 <KeyRound className="h-3.5 w-3.5" />
                                 Wizzly Pro License Key
                               </span>
                               <span
-                                className={`rounded-full px-2 py-0.5 font-mono text-[10px] font-semibold ${
-                                  recoveredData.licenseStatus === "revoked"
-                                    ? "bg-rose-500/15 text-rose-500"
-                                    : "bg-[#159B68]/15 text-[#159B68] dark:text-[#38D996]"
-                                }`}
+                                className={`rounded-lg px-2 py-0.5 font-mono text-[13px] font-semibold ${
+ recoveredData.licenseStatus === "revoked"
+ ? "bg-rose-500/15 text-rose-500"
+ : "bg-[#159B68]/15 text-[#159B68] dark:text-[#38D996]"
+ }`}
                               >
                                 {recoveredData.licenseStatus === "revoked"
-                                  ? isId
-                                    ? "Dicabut"
-                                    : "Revoked"
+                                  ? p.statusRevoked
                                   : `${recoveredData.devicesUsed}/${recoveredData.maxDevices} PCs`}
                               </span>
                             </div>
 
-                            <code className="mt-2.5 block select-all break-all font-mono text-lg font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-xl">
+                            <code className="mt-2.5 block select-all break-all font-mono text-lg font-bold text-[var(--text-primary)] sm:text-xl">
                               {recoveredData.licenseKey}
                             </code>
 
@@ -1337,17 +1361,17 @@ export function ProCheckoutPage() {
                               <button
                                 type="button"
                                 onClick={handleCopyRecoveredKey}
-                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                                className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-[#1557E6] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1E68E6]"
                               >
                                 {copiedRecoveredKey ? (
                                   <>
                                     <Check className="h-3.5 w-3.5" />
-                                    {isId ? "Tersalin!" : "Copied!"}
+                                    {p.copied}
                                   </>
                                 ) : (
                                   <>
                                     <Copy className="h-3.5 w-3.5" />
-                                    {isId ? "Salin Kode" : "Copy Key"}
+                                    {p.copyKey}
                                   </>
                                 )}
                               </button>
@@ -1362,15 +1386,15 @@ export function ProCheckoutPage() {
                                     currency: recoveredData.currency,
                                   })
                                 }
-                                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[#1557E6]"
                               >
                                 <Download className="h-3.5 w-3.5" />
-                                {isId ? "Simpan .txt" : "Save .txt"}
+                                {p.saveTxt}
                               </button>
                             </div>
                           </div>
 
-                          <dl className="mt-3 space-y-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-xs">
+                          <dl className="mt-3 space-y-1.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 text-[13px]">
                             <div className="flex items-center justify-between gap-2">
                               <dt className="text-[var(--text-secondary)]">Order ID</dt>
                               <dd className="font-mono font-semibold text-[var(--text-primary)]">
@@ -1379,7 +1403,7 @@ export function ProCheckoutPage() {
                             </div>
                             <div className="flex items-center justify-between gap-2">
                               <dt className="text-[var(--text-secondary)]">
-                                {isId ? "Perangkat Aktif" : "Active Devices"}
+                                {p.activeDevices}
                               </dt>
                               <dd className="font-mono font-semibold text-[var(--text-primary)]">
                                 {recoveredData.devicesUsed} / {recoveredData.maxDevices} PCs
@@ -1387,21 +1411,19 @@ export function ProCheckoutPage() {
                             </div>
                             <div className="flex items-center justify-between gap-2">
                               <dt className="text-[var(--text-secondary)]">
-                                {isId ? "Metode" : "Method"}
+                                {p.method}
                               </dt>
                               <dd className="font-medium text-[var(--text-primary)]">
-                                {formatPaymentType(recoveredData.paymentType, isId)}
+                                {formatPaymentType(recoveredData.paymentType, p)}
                               </dd>
                             </div>
                           </dl>
 
-                          <div className="mt-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)] dark:border-amber-400/35">
+                          <div className="mt-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] leading-relaxed text-[var(--text-secondary)] dark:border-amber-400/35">
                             <span className="font-bold text-amber-700 dark:text-amber-300">
-                              {isId ? "Gagal redeem di aplikasi?" : "Trouble redeeming in the app?"}
+                              {p.redeemTroubleTitle}
                             </span>{" "}
-                            {isId
-                              ? "Update ke v1.0.1 lalu aktifkan via browser: "
-                              : "Update to v1.0.1 and activate via browser: "}
+                            {p.redeemTroubleDesc}
                             <Link
                               href="/pro/activate/"
                               className="inline-flex items-center gap-0.5 font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
@@ -1412,11 +1434,9 @@ export function ProCheckoutPage() {
                           </div>
                         </>
                       ) : recoveredData.status === "pending" ? (
-                        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-300">
+                        <div className="rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-[13px] text-amber-700 dark:text-amber-300">
                           <div className="font-semibold">
-                            {isId
-                              ? `Pesanan ${recoveredData.orderId} masih menunggu pembayaran.`
-                              : `Order ${recoveredData.orderId} is still pending payment.`}
+                            {p.pendingOrderMsg(recoveredData.orderId)}
                           </div>
                           {recoveredData.redirectUrl && (
                             <a
@@ -1425,16 +1445,14 @@ export function ProCheckoutPage() {
                               rel="noopener noreferrer"
                               className="mt-2 inline-flex items-center gap-1 font-semibold underline"
                             >
-                              {isId ? "Lanjutkan pembayaran di Midtrans" : "Continue payment in Midtrans"}
+                              {p.continueMidtrans}
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           )}
                         </div>
                       ) : (
-                        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-xs text-rose-600 dark:text-rose-300">
-                          {isId
-                            ? `Pesanan ${recoveredData.orderId} berstatus "${recoveredData.status}" dan tidak memiliki lisensi aktif.`
-                            : `Order ${recoveredData.orderId} has status "${recoveredData.status}" and no active license.`}
+                        <div className="rounded-2xl border border-rose-500/30 bg-rose-500/10 p-4 text-[13px] text-rose-600 dark:text-rose-300">
+                          {p.inactiveOrderMsg(recoveredData.orderId, recoveredData.status)}
                         </div>
                       )}
                     </div>
@@ -1452,16 +1470,16 @@ export function ProCheckoutPage() {
                         setErrorMsg(null);
                       }}
                       className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
-                        payRegion === "midtrans"
-                          ? "border-[#2878FF] bg-[#2878FF]/10 shadow-sm dark:border-[#31C8FF] dark:bg-[#31C8FF]/12"
-                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
-                      }`}
+ payRegion === "midtrans"
+ ? "border-[#1557E6] bg-[#1557E6]/10 shadow-sm dark:border-[#7CB8FF] dark:bg-[#7CB8FF]/12"
+ : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+ }`}
                     >
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
-                        <CreditCard className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
-                        {isId ? "Indonesia · Midtrans" : "Indonesia · Midtrans"}
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
+                        <CreditCard className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
+                        {p.regionId}
                       </span>
-                      <span className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                      <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
                         QRIS · GoPay · VA · {formatIdr(config.amountIdr)}
                       </span>
                     </button>
@@ -1473,16 +1491,16 @@ export function ProCheckoutPage() {
                         setErrorMsg(null);
                       }}
                       className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
-                        payRegion === "kofi"
-                          ? "border-[#2878FF] bg-[#2878FF]/10 shadow-sm dark:border-[#31C8FF] dark:bg-[#31C8FF]/12"
-                          : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
-                      }`}
+ payRegion === "kofi"
+ ? "border-[#1557E6] bg-[#1557E6]/10 shadow-sm dark:border-[#7CB8FF] dark:bg-[#7CB8FF]/12"
+ : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+ }`}
                     >
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-[var(--text-primary)]">
-                        <Globe className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
-                        {isId ? "Internasional · Ko-fi" : "International · Ko-fi"}
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
+                        <Globe className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
+                        {p.regionIntl}
                       </span>
-                      <span className="mt-0.5 text-[10px] text-[var(--text-secondary)]">
+                      <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
                         PayPal · Card · ${config.kofiPriceUsd.toFixed(2)} USD
                       </span>
                     </button>
@@ -1493,14 +1511,14 @@ export function ProCheckoutPage() {
                       <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                         <div>
                           <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                            <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
                               Wizzly Pro Lifetime
                             </span>
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2 py-0.5 font-mono text-[10px] font-bold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
+                            <span className="inline-flex items-center gap-1 rounded-lg border border-[#1557E6]/30 bg-[#1557E6]/10 px-2 py-0.5 font-mono text-[13px] font-bold text-[#1557E6] dark:border-[#7CB8FF]/30 dark:bg-[#7CB8FF]/12 dark:text-[#7CB8FF]">
                               International
                             </span>
                             {config.kofiPromoActive && (
-                              <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">
+                              <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[13px] font-bold text-rose-600 dark:text-rose-300">
                                 {config.kofiPromoLabel || "Promo"}
                                 {config.kofiEffectiveDiscountPercent > 0
                                   ? ` · -${config.kofiEffectiveDiscountPercent}%`
@@ -1514,31 +1532,27 @@ export function ProCheckoutPage() {
                             </span>
                             {config.kofiPromoActive &&
                               config.kofiBasePriceUsd > config.kofiPriceUsd && (
-                                <span className="text-sm font-semibold text-[var(--text-secondary)] line-through opacity-75">
+                                <span className="text-[15px] font-semibold text-[var(--text-secondary)] line-through opacity-75">
                                   ${config.kofiBasePriceUsd.toFixed(2)}
                                 </span>
                               )}
-                            <span className="text-xs font-semibold text-[var(--text-secondary)]">
+                            <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
                               USD
                             </span>
-                            <span className="text-xs font-medium text-[var(--text-secondary)]">
-                              {isId ? "/ sekali bayar" : "/ one-time"}
+                            <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                              {p.perOneTime}
                             </span>
                           </div>
                           {config.kofiPromoActive &&
                             (config.kofiSavingsUsd > 0 || config.kofiPromoEndsAt) && (
-                              <p className="mt-1 text-[11px] font-medium text-[#159B68] dark:text-[#38D996]">
+                              <p className="mt-1 text-[13px] font-medium text-[#159B68] dark:text-[#38D996]">
                                 {config.kofiSavingsUsd > 0
-                                  ? isId
-                                    ? `Hemat $${config.kofiSavingsUsd.toFixed(2)} USD`
-                                    : `Save $${config.kofiSavingsUsd.toFixed(2)} USD`
-                                  : isId
-                                    ? "Harga spesial promo aktif"
-                                    : "Limited promo pricing active"}
+                                  ? p.saveUsd(config.kofiSavingsUsd.toFixed(2))
+                                  : p.promoActive}
                                 {config.kofiPromoEndsAt
-                                  ? ` · ${isId ? "Berakhir" : "Ends"} ${new Date(
+                                  ? ` · ${p.ends} ${new Date(
                                       config.kofiPromoEndsAt * 1000
-                                    ).toLocaleDateString(isId ? "id-ID" : "en-US", {
+                                    ).toLocaleDateString(dateLocale, {
                                       day: "numeric",
                                       month: "short",
                                       year: "numeric",
@@ -1547,57 +1561,39 @@ export function ProCheckoutPage() {
                               </p>
                             )}
                         </div>
-                        <span className="shrink-0 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
+                        <span className="shrink-0 rounded-lg border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[13px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
                           {config.maxDevices} PCs
                         </span>
                       </div>
 
                       {configLoaded && !config.kofiConfigured && (
-                        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300">
+                        <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-[13px] text-amber-700 dark:text-amber-300">
                           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                          <div>
-                            {isId
-                              ? "Webhook Ko-fi sedang dalam konfigurasi di server. Pastikan kamu sudah memasang KOFI_VERIFICATION_TOKEN di Cloudflare Pages."
-                              : "Ko-fi webhook delivery is still being configured on the server. You can also try the 7-day free trial inside Wizzly."}
-                          </div>
+                          <div>{p.kofiNotConfigured}</div>
                         </div>
                       )}
 
-                      <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs leading-relaxed text-[var(--text-secondary)]">
+                      <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                         <div className="font-semibold text-[var(--text-primary)]">
-                          {isId
-                            ? "Cara Pembelian Internasional (via Ko-fi):"
-                            : "How International Checkout Works (via Ko-fi):"}
+                          {p.kofiHowTitle}
                         </div>
                         <ol className="mt-2 list-decimal space-y-1.5 pl-4">
-                          <li>
-                            {isId
-                              ? "Klik tombol di bawah untuk membuka halaman Ko-fi Shop resmi Wizzly Pro dan bayar dengan PayPal atau kartu internasional."
-                              : "Click below to open the official Wizzly Pro Ko-fi Shop page and pay with PayPal or international card."}
-                          </li>
-                          <li>
-                            {isId
-                              ? "License Key (WIZZ-PRO-XXXX-XXXX) otomatis dikirim ke email checkout kamu dalam ~1 menit."
-                              : "Your unique License Key (WIZZ-PRO-XXXX-XXXX) is emailed automatically to your checkout email within ~1 minute."}
-                          </li>
-                          <li>
-                            {isId
-                              ? "Email masuk spam atau belum muncul? Buka tab Cek / Pulihkan Key di atas pakai email + Ko-fi Transaction ID kamu."
-                              : "Email didn't arrive or landed in spam? Switch to Find My License above using your email + Ko-fi Transaction ID."}
-                          </li>
+                          {p.kofiHowSteps.map((step, i) => (
+                            <li key={i}>{step}</li>
+                          ))}
                         </ol>
                       </div>
 
                       <div className="mt-4">
                         <label
                           htmlFor="pro-agree-terms-kofi"
-                          className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[11px] leading-relaxed transition ${
-                            termsWarning && !agreedTerms
-                              ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
-                              : agreedTerms
-                                ? "border-[#2878FF]/40 bg-[#2878FF]/6 text-[var(--text-primary)] dark:border-[#31C8FF]/40 dark:bg-[#31C8FF]/8"
-                                : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-                          }`}
+                          className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[13px] leading-relaxed transition ${
+ termsWarning && !agreedTerms
+ ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
+ : agreedTerms
+ ? "border-[#1557E6]/40 bg-[#1557E6]/6 text-[var(--text-primary)] dark:border-[#7CB8FF]/40 dark:bg-[#7CB8FF]/8"
+ : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+ }`}
                         >
                           <input
                             id="pro-agree-terms-kofi"
@@ -1607,62 +1603,34 @@ export function ProCheckoutPage() {
                               setAgreedTerms(e.target.checked);
                               if (e.target.checked) setTermsWarning(false);
                             }}
-                            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#2878FF]"
+                            className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#1557E6]"
                           />
                           <span>
-                            {isId ? (
-                              <>
-                                Saya telah membaca dan menyetujui{" "}
-                                <Link
-                                  href="/terms"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                                >
-                                  Syarat &amp; Ketentuan
-                                </Link>{" "}
-                                (termasuk kebijakan tidak dapat di-refund setelah License Key diterbitkan) serta{" "}
-                                <Link
-                                  href="/privacy"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                                >
-                                  Kebijakan Privasi
-                                </Link>
-                                .
-                              </>
-                            ) : (
-                              <>
-                                I have read and agree to the{" "}
-                                <Link
-                                  href="/terms"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                                >
-                                  Terms &amp; Conditions
-                                </Link>{" "}
-                                (including the no-refund policy once a License Key is issued) and{" "}
-                                <Link
-                                  href="/privacy"
-                                  target="_blank"
-                                  rel="noopener noreferrer"
-                                  className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                                >
-                                  Privacy Policy
-                                </Link>
-                                .
-                              </>
-                            )}
+                            {p.agreeBefore}
+                            <Link
+                              href="/terms"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-[#1557E6] underline underline-offset-2 hover:opacity-80 dark:text-[#7CB8FF]"
+                            >
+                              {p.termsLink}
+                            </Link>
+                            {p.agreeMid}
+                            <Link
+                              href="/privacy"
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="font-semibold text-[#1557E6] underline underline-offset-2 hover:opacity-80 dark:text-[#7CB8FF]"
+                            >
+                              {p.privacyLink}
+                            </Link>
+                            {p.agreeAfter}
                           </span>
                         </label>
                         {termsWarning && !agreedTerms && (
-                          <p className="mt-1.5 flex items-center gap-1 text-[11px] font-medium text-rose-600 dark:text-rose-300">
+                          <p className="mt-1.5 flex items-center gap-1 text-[13px] font-medium text-rose-600 dark:text-rose-300">
                             <AlertCircle className="h-3.5 w-3.5 shrink-0" />
-                            {isId
-                              ? "Centang kotak persetujuan Syarat & Ketentuan di atas terlebih dahulu."
-                              : "Please check the Terms & Conditions box above before continuing."}
+                            {p.checkTermsWarn}
                           </p>
                         )}
                       </div>
@@ -1672,24 +1640,20 @@ export function ProCheckoutPage() {
                           href={config.kofiUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6]"
+                          className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#1E68E6]"
                         >
                           <Globe className="h-4 w-4" />
-                          {isId
-                            ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
-                            : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
+                          {p.buyKofi(config.kofiPriceUsd.toFixed(2))}
                           <ExternalLink className="h-4 w-4" />
                         </a>
                       ) : (
                         <button
                           type="button"
                           onClick={() => setTermsWarning(true)}
-                          className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white opacity-55 shadow-[0_10px_28px_rgba(40,120,255,0.2)] transition"
+                          className="mt-4 inline-flex w-full cursor-not-allowed items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-5 py-3.5 text-[15px] font-semibold text-white opacity-55 transition"
                         >
                           <Globe className="h-4 w-4" />
-                          {isId
-                            ? `Beli $${config.kofiPriceUsd.toFixed(2)} USD via Ko-fi`
-                            : `Buy for $${config.kofiPriceUsd.toFixed(2)} USD on Ko-fi`}
+                          {p.buyKofi(config.kofiPriceUsd.toFixed(2))}
                           <ExternalLink className="h-4 w-4" />
                         </button>
                       )}
@@ -1697,12 +1661,10 @@ export function ProCheckoutPage() {
                       <button
                         type="button"
                         onClick={() => setCardMode("recover")}
-                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
+                        className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[#1557E6] dark:hover:border-[#7CB8FF]"
                       >
-                        <KeyRound className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
-                        {isId
-                          ? "Sudah bayar di Ko-fi? Ambil / Cek License Key di sini"
-                          : "Already paid on Ko-fi? Look up your License Key here"}
+                        <KeyRound className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
+                        {p.alreadyPaidKofi}
                       </button>
 
                       <div className="mt-5 flex flex-wrap items-center gap-1.5 border-t border-[var(--border-hairline)] pt-4">
@@ -1710,18 +1672,16 @@ export function ProCheckoutPage() {
                           (method) => (
                             <span
                               key={method}
-                              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--text-secondary)]"
                             >
                               {method}
                             </span>
                           )
                         )}
                       </div>
-                      <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                      <p className="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
                         <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
-                        {isId
-                          ? "Diproses aman via Ko-fi & PayPal. Lisensi seumur hidup untuk hingga 2 PC Windows."
-                          : "Processed securely via Ko-fi & PayPal. Lifetime license valid for up to 2 Windows PCs."}
+                        {p.kofiSecurityNote}
                       </p>
                     </>
                   ) : (
@@ -1729,12 +1689,12 @@ export function ProCheckoutPage() {
                   <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
+                        <span className="text-[13px] font-semibold text-[var(--text-secondary)]">
                           Wizzly Pro Lifetime
                         </span>
                         {config.promoActive && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[10px] font-bold text-rose-600 dark:text-rose-300">
-                            {config.promoLabel || (isId ? "Promo" : "Sale")}
+                          <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500/35 bg-rose-500/12 px-2 py-0.5 font-mono text-[13px] font-bold text-rose-600 dark:text-rose-300">
+                            {config.promoLabel || p.saleBadge}
                             {config.effectiveDiscountPercent > 0
                               ? ` · -${config.effectiveDiscountPercent}%`
                               : ""}
@@ -1746,42 +1706,38 @@ export function ProCheckoutPage() {
                           {formatIdr(config.amountIdr)}
                         </span>
                         {config.promoActive && config.basePriceIdr > config.amountIdr && (
-                          <span className="text-sm font-medium text-[var(--text-tertiary)] line-through">
+                          <span className="text-[15px] font-medium text-[var(--text-tertiary)] line-through">
                             {formatIdr(config.basePriceIdr)}
                           </span>
                         )}
-                        <span className="text-xs font-medium text-[var(--text-secondary)]">
-                          {isId ? "/ sekali bayar" : "/ one-time"}
+                        <span className="text-[13px] font-medium text-[var(--text-secondary)]">
+                          {p.perOneTime}
                         </span>
                       </div>
                       {config.promoActive && config.savingsIdr > 0 && (
-                        <p className="mt-1 text-[11px] font-medium text-[#159B68] dark:text-[#38D996]">
-                          {isId
-                            ? `Hemat ${formatIdr(config.savingsIdr)}`
-                            : `Save ${formatIdr(config.savingsIdr)}`}
+                        <p className="mt-1 text-[13px] font-medium text-[#159B68] dark:text-[#38D996]">
+                          {p.saveIdr(formatIdr(config.savingsIdr))}
                           {config.promoEndsAt
-                            ? ` · ${
-                                isId ? "Berakhir" : "Ends"
-                              } ${new Date(config.promoEndsAt * 1000).toLocaleDateString(
-                                isId ? "id-ID" : "en-US",
+                            ? ` · ${p.ends} ${new Date(config.promoEndsAt * 1000).toLocaleDateString(
+                                dateLocale,
                                 { day: "numeric", month: "short", year: "numeric" }
                               )}`
                             : ""}
                         </p>
                       )}
                     </div>
-                    <span className="shrink-0 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
+                    <span className="shrink-0 rounded-lg border border-[#159B68]/30 bg-[#159B68]/10 px-2.5 py-1 font-mono text-[13px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
                       {config.maxDevices} PCs
                     </span>
                   </div>
 
                   {savedLastOrder && (
-                    <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#2878FF]/25 bg-[#2878FF]/8 px-3.5 py-2.5 text-xs">
+                    <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-[#1557E6]/25 bg-[#1557E6]/8 px-3.5 py-2.5 text-[13px]">
                       <div className="min-w-0">
                         <div className="font-semibold text-[var(--text-primary)]">
-                          {isId ? "Pesanan terakhir ditemukan" : "Previous order found"}
+                          {p.prevOrderFound}
                         </div>
-                        <div className="truncate font-mono text-[11px] text-[var(--text-secondary)]">
+                        <div className="truncate font-mono text-[13px] text-[var(--text-secondary)]">
                           {savedLastOrder.orderId}
                         </div>
                       </div>
@@ -1791,21 +1747,17 @@ export function ProCheckoutPage() {
                           setActiveSession(savedLastOrder);
                           startPollingOrder(savedLastOrder);
                         }}
-                        className="shrink-0 rounded-full bg-[#2878FF] px-3 py-1.5 text-[11px] font-semibold text-white transition hover:bg-[#1E68E6]"
+                        className="shrink-0 rounded-lg bg-[#1557E6] px-3 py-1.5 text-[13px] font-semibold text-white transition hover:bg-[#1E68E6]"
                       >
-                        {isId ? "Lihat Status" : "View Order"}
+                        {p.viewOrder}
                       </button>
                     </div>
                   )}
 
                   {configLoaded && !config.configured && (
-                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-xs text-amber-700 dark:text-amber-300">
+                    <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-[13px] text-amber-700 dark:text-amber-300">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                      <div>
-                        {isId
-                          ? "Checkout Midtrans sedang dalam persiapan di server. Kamu tetap bisa mencoba Wizzly Pro gratis 7 hari langsung dari aplikasi Wizzly."
-                          : "Midtrans checkout is being configured on the server. You can still start a 7-day free trial directly inside the Wizzly desktop app."}
-                      </div>
+                      <div>{p.midtransNotConfigured}</div>
                     </div>
                   )}
 
@@ -1813,9 +1765,9 @@ export function ProCheckoutPage() {
                     <div>
                       <label
                         htmlFor="pro-email"
-                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                        className="block text-[13px] font-semibold text-[var(--text-primary)]"
                       >
-                        {isId ? "Alamat Email (Wajib)" : "Email Address (Required)"}
+                        {p.emailLabel}
                       </label>
                       <input
                         id="pro-email"
@@ -1825,21 +1777,19 @@ export function ProCheckoutPage() {
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         placeholder="nama@email.com"
-                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#1557E6] dark:focus:border-[#7CB8FF]"
                       />
-                      <p className="mt-1 text-[11px] text-[var(--text-secondary)]">
-                        {isId
-                          ? "Digunakan untuk bukti pembayaran dan cadangan pengiriman License Key."
-                          : "Used for your receipt and backup license key delivery."}
+                      <p className="mt-1 text-[13px] text-[var(--text-secondary)]">
+                        {p.emailHint}
                       </p>
                     </div>
 
                     <div>
                       <label
                         htmlFor="pro-name"
-                        className="block text-xs font-semibold text-[var(--text-primary)]"
+                        className="block text-[13px] font-semibold text-[var(--text-primary)]"
                       >
-                        {isId ? "Nama (Opsional)" : "Name (Optional)"}
+                        {p.nameLabel}
                       </label>
                       <input
                         id="pro-name"
@@ -1848,21 +1798,21 @@ export function ProCheckoutPage() {
                         maxLength={80}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
-                        placeholder={isId ? "Nama panggilan kamu" : "Your name"}
-                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#2878FF] dark:focus:border-[#31C8FF]"
+                        placeholder={p.namePlaceholder}
+                        className="mt-1.5 w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[15px] text-[var(--text-primary)] outline-none transition placeholder:text-[var(--text-tertiary)] focus:border-[#1557E6] dark:focus:border-[#7CB8FF]"
                       />
                     </div>
 
                     <div>
                       <label
                         htmlFor="pro-agree-terms-midtrans"
-                        className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[11px] leading-relaxed transition ${
-                          termsWarning && !agreedTerms
-                            ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
-                            : agreedTerms
-                              ? "border-[#2878FF]/40 bg-[#2878FF]/6 text-[var(--text-primary)] dark:border-[#31C8FF]/40 dark:bg-[#31C8FF]/8"
-                              : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-                        }`}
+                        className={`flex cursor-pointer items-start gap-2.5 rounded-2xl border p-3 text-[13px] leading-relaxed transition ${
+ termsWarning && !agreedTerms
+ ? "border-rose-500/50 bg-rose-500/8 text-[var(--text-primary)]"
+ : agreedTerms
+ ? "border-[#1557E6]/40 bg-[#1557E6]/6 text-[var(--text-primary)] dark:border-[#7CB8FF]/40 dark:bg-[#7CB8FF]/8"
+ : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+ }`}
                       >
                         <input
                           id="pro-agree-terms-midtrans"
@@ -1875,60 +1825,34 @@ export function ProCheckoutPage() {
                               setErrorMsg(null);
                             }
                           }}
-                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#2878FF]"
+                          className="mt-0.5 h-4 w-4 shrink-0 cursor-pointer rounded accent-[#1557E6]"
                         />
                         <span>
-                          {isId ? (
-                            <>
-                              Saya telah membaca dan menyetujui{" "}
-                              <Link
-                                href="/terms"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                              >
-                                Syarat &amp; Ketentuan
-                              </Link>{" "}
-                              (termasuk kebijakan tidak dapat di-refund setelah License Key diterbitkan) serta{" "}
-                              <Link
-                                href="/privacy"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                              >
-                                Kebijakan Privasi
-                              </Link>
-                              .
-                            </>
-                          ) : (
-                            <>
-                              I have read and agree to the{" "}
-                              <Link
-                                href="/terms"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                              >
-                                Terms &amp; Conditions
-                              </Link>{" "}
-                              (including the no-refund policy once a License Key is issued) and{" "}
-                              <Link
-                                href="/privacy"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="font-semibold text-[#2878FF] underline underline-offset-2 hover:opacity-80 dark:text-[#31C8FF]"
-                              >
-                                Privacy Policy
-                              </Link>
-                              .
-                            </>
-                          )}
+                          {p.agreeBefore}
+                          <Link
+                            href="/terms"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#1557E6] underline underline-offset-2 hover:opacity-80 dark:text-[#7CB8FF]"
+                          >
+                            {p.termsLink}
+                          </Link>
+                          {p.agreeMid}
+                          <Link
+                            href="/privacy"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="font-semibold text-[#1557E6] underline underline-offset-2 hover:opacity-80 dark:text-[#7CB8FF]"
+                          >
+                            {p.privacyLink}
+                          </Link>
+                          {p.agreeAfter}
                         </span>
                       </label>
                     </div>
 
                     {errorMsg && (
-                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                      <div className="flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-[13px] text-rose-600 dark:text-rose-300">
                         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                         <span>{errorMsg}</span>
                       </div>
@@ -1937,19 +1861,17 @@ export function ProCheckoutPage() {
                     <button
                       type="submit"
                       disabled={submitting || !agreedTerms || (configLoaded && !config.configured)}
-                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3.5 text-sm font-semibold text-white shadow-[0_10px_28px_rgba(40,120,255,0.32)] transition hover:bg-[#1E68E6] disabled:cursor-not-allowed disabled:opacity-55"
+                      className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-5 py-3.5 text-[15px] font-semibold text-white transition hover:bg-[#1E68E6] disabled:cursor-not-allowed disabled:opacity-55"
                     >
                       {submitting ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          {isId ? "Menyiapkan Midtrans…" : "Preparing Midtrans…"}
+                          {p.preparingMidtrans}
                         </>
                       ) : (
                         <>
                           <CreditCard className="h-4 w-4" />
-                          {isId
-                            ? `Bayar ${formatIdr(config.amountIdr)} via Midtrans`
-                            : `Pay ${formatIdr(config.amountIdr)} via Midtrans`}
+                          {p.payMidtrans(formatIdr(config.amountIdr))}
                         </>
                       )}
                     </button>
@@ -1960,18 +1882,16 @@ export function ProCheckoutPage() {
                       (method) => (
                         <span
                           key={method}
-                          className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[10px] font-medium text-[var(--text-secondary)]"
+                          className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 text-[13px] font-medium text-[var(--text-secondary)]"
                         >
                           {method}
                         </span>
                       )
                     )}
                   </div>
-                  <p className="mt-3 flex items-center gap-1.5 text-[11px] text-[var(--text-secondary)]">
+                  <p className="mt-3 flex items-center gap-1.5 text-[13px] text-[var(--text-secondary)]">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#159B68] dark:text-[#38D996]" />
-                    {isId
-                      ? "Diproses aman oleh Midtrans. License Key langsung tampil di layar setelah pembayaran terverifikasi."
-                      : "Processed securely by Midtrans. Your license key appears immediately on screen once verified."}
+                    {p.midtransSecurityNote}
                   </p>
                     </>
                   )}
@@ -1985,47 +1905,45 @@ export function ProCheckoutPage() {
                     </span>
                     <div>
                       <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                        {isId ? "Pembayaran Berhasil!" : "Payment Confirmed!"}
+                        {p.paidTitle}
                       </h2>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        {isId
-                          ? "License Key Wizzly Pro kamu sudah aktif dan siap digunakan."
-                          : "Your Wizzly Pro lifetime license key is ready to activate."}
+                      <p className="text-[13px] text-[var(--text-secondary)]">
+                        {p.paidSub}
                       </p>
                     </div>
                   </div>
 
                   {/* License Key Box */}
-                  <div className="mt-5 rounded-2xl border border-[#2878FF]/35 bg-[#2878FF]/8 p-4 dark:border-[#31C8FF]/35 dark:bg-[#31C8FF]/10">
+                  <div className="mt-5 rounded-2xl border border-[#1557E6]/35 bg-[#1557E6]/8 p-4 dark:border-[#7CB8FF]/35 dark:bg-[#7CB8FF]/10">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:text-[#31C8FF]">
+                      <span className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1557E6] dark:text-[#7CB8FF]">
                         <KeyRound className="h-3.5 w-3.5" />
                         Wizzly Pro License Key
                       </span>
-                      <span className="font-mono text-[10px] text-[var(--text-secondary)]">
+                      <span className="font-mono text-[13px] text-[var(--text-secondary)]">
                         2 PCs · Lifetime
                       </span>
                     </div>
 
                     <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-                      <code className="select-all break-all font-mono text-lg font-bold tracking-[0.08em] text-[var(--text-primary)] sm:text-xl">
+                      <code className="select-all break-all font-mono text-lg font-bold text-[var(--text-primary)] sm:text-xl">
                         {orderStatus.licenseKey}
                       </code>
                       <div className="flex shrink-0 items-center gap-2">
                         <button
                           type="button"
                           onClick={handleCopyLicense}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2878FF] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#1E68E6]"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1557E6] px-3.5 py-2 text-[13px] font-semibold text-white transition hover:bg-[#1E68E6]"
                         >
                           {copiedKey ? (
                             <>
                               <Check className="h-3.5 w-3.5" />
-                              {isId ? "Tersalin!" : "Copied!"}
+                              {p.copied}
                             </>
                           ) : (
                             <>
                               <Copy className="h-3.5 w-3.5" />
-                              {isId ? "Salin Kode" : "Copy Key"}
+                              {p.copyKey}
                             </>
                           )}
                         </button>
@@ -2040,8 +1958,8 @@ export function ProCheckoutPage() {
                                 currency: orderStatus.currency,
                               })
                           }
-                          title={isId ? "Unduh cadangan .txt" : "Download .txt backup"}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]"
+                          title={p.backupTitle}
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[#1557E6]"
                         >
                           <Download className="h-3.5 w-3.5" />
                           <span>.txt</span>
@@ -2051,7 +1969,7 @@ export function ProCheckoutPage() {
                   </div>
 
                   {/* Order Summary */}
-                  <dl className="mt-4 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs">
+                  <dl className="mt-4 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[13px]">
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">Order ID</dt>
                       <dd className="font-mono font-semibold text-[var(--text-primary)]">
@@ -2066,7 +1984,7 @@ export function ProCheckoutPage() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">
-                        {isId ? "Total Dibayar" : "Amount Paid"}
+                        {p.amountPaid}
                       </dt>
                       <dd className="font-semibold text-[var(--text-primary)]">
                         {formatOrderAmount(orderStatus.amountIdr, orderStatus.currency)}
@@ -2074,36 +1992,24 @@ export function ProCheckoutPage() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">
-                        {isId ? "Metode" : "Method"}
+                        {p.method}
                       </dt>
                       <dd className="font-medium text-[var(--text-primary)]">
-                        {formatPaymentType(orderStatus.paymentType, isId)}
+                        {formatPaymentType(orderStatus.paymentType, p)}
                       </dd>
                     </div>
                   </dl>
 
                   {/* Email delivery notice */}
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-xs">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 text-[13px]">
                     <div className="flex items-center gap-2 text-[var(--text-secondary)]">
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#1557E6] dark:text-[#7CB8FF]" />
                       {orderStatus.emailSent ? (
-                        <span>
-                          {isId
-                            ? `Salinan kode dikirim ke ${orderStatus.email}`
-                            : `Copy emailed to ${orderStatus.email}`}
-                        </span>
+                        <span>{p.emailedTo(orderStatus.email)}</span>
                       ) : orderStatus.emailConfigured ? (
-                        <span>
-                          {isId
-                            ? "Simpan kode di atas atau kirim salinan ke email."
-                            : "Save the key above or send a copy to your email."}
-                        </span>
+                        <span>{p.saveOrEmail}</span>
                       ) : (
-                        <span>
-                          {isId
-                            ? "Simpan atau screenshot kode lisensi di atas sebagai cadangan."
-                            : "Please copy or bookmark your license key above for safekeeping."}
-                        </span>
+                        <span>{p.copyOrBookmark}</span>
                       )}
                     </div>
                     {orderStatus.emailConfigured && (
@@ -2111,52 +2017,36 @@ export function ProCheckoutPage() {
                         type="button"
                         disabled={resendingEmail}
                         onClick={handleResendEmail}
-                        className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] px-2.5 py-1 text-[11px] font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF] disabled:opacity-50"
+                        className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[#1557E6] disabled:opacity-50"
                       >
                         {resendingEmail ? (
                           <Loader2 className="h-3 w-3 animate-spin" />
                         ) : (
                           <Mail className="h-3 w-3" />
                         )}
-                        {isId ? "Kirim Ulang" : "Resend"}
+                        {p.resend}
                       </button>
                     )}
                   </div>
                   {resendNotice && (
-                    <p className="mt-2 text-[11px] text-[var(--text-secondary)]">{resendNotice}</p>
+                    <p className="mt-2 text-[13px] text-[var(--text-secondary)]">{resendNotice}</p>
                   )}
 
                   {/* Activation steps */}
                   <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] p-4">
-                    <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-primary)]">
-                      {isId ? "Cara Aktivasi di Aplikasi Wizzly" : "How to Activate in Wizzly"}
+                    <h3 className="text-[13px] font-bold text-[var(--text-primary)]">
+                      {p.activateTitle}
                     </h3>
-                    <ol className="mt-2.5 list-decimal space-y-1.5 pl-4 text-xs leading-relaxed text-[var(--text-secondary)]">
-                      <li>
-                        {isId
-                          ? "Buka Wizzly di Windows (pastikan sudah update ke v1.0.1)."
-                          : "Open Wizzly on Windows (make sure you updated to v1.0.1)."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Masuk ke Settings → Wizzly Pro."
-                          : "Go to Settings → Wizzly Pro."}
-                      </li>
-                      <li>
-                        {isId
-                          ? "Tempel kode di kolom Redeem License Key lalu klik Redeem Key."
-                          : "Paste the key into Redeem License Key and click Redeem Key."}
-                      </li>
+                    <ol className="mt-2.5 list-decimal space-y-1.5 pl-4 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                      {p.activateSteps.map((step, i) => (
+                        <li key={i}>{step}</li>
+                      ))}
                     </ol>
-                    <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
+                    <div className="mt-3 rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-[13px] leading-relaxed text-[var(--text-secondary)]">
                       <span className="font-bold text-amber-700 dark:text-amber-300">
-                        {isId
-                          ? "Tidak bisa redeem langsung?"
-                          : "Direct redeem failed?"}
+                        {p.directRedeemFailed}
                       </span>{" "}
-                      {isId
-                        ? "Update ke v1.0.1 lalu ikuti panduan aktivasi via browser di "
-                        : "Update to v1.0.1 and follow the browser activation guide at "}
+                      {p.followBrowserGuide}
                       <Link
                         href="/pro/activate/"
                         className="font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
@@ -2170,17 +2060,17 @@ export function ProCheckoutPage() {
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
                     <Link
                       href="/#download"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2878FF] hover:underline dark:text-[#31C8FF]"
+                      className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-[#1557E6] hover:underline dark:text-[#7CB8FF]"
                     >
-                      {isId ? "Unduh Wizzly Terbaru" : "Download Latest Wizzly"}
+                      {p.downloadLatest}
                       <ExternalLink className="h-3.5 w-3.5" />
                     </Link>
                     <button
                       type="button"
                       onClick={handleResetToForm}
-                      className="text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      className="text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                     >
-                      {isId ? "Beli Lisensi Lain" : "Buy Another License"}
+                      {p.buyAnother}
                     </button>
                   </div>
                 </div>
@@ -2188,22 +2078,20 @@ export function ProCheckoutPage() {
                 /* PENDING PAYMENT STATE */
                 <div>
                   <div className="flex items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#1557E6]/12 text-[#1557E6] dark:bg-[#7CB8FF]/15 dark:text-[#7CB8FF]">
                       <Clock className="h-5 w-5" />
                     </span>
                     <div>
                       <h2 className="text-lg font-bold text-[var(--text-primary)]">
-                        {isId ? "Menunggu Konfirmasi Pembayaran" : "Waiting for Payment Confirmation"}
+                        {p.pendingTitle}
                       </h2>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        {isId
-                          ? "Selesaikan pembayaran di Midtrans. Halaman ini otomatis menampilkan License Key begitu lunas."
-                          : "Complete your Midtrans payment. This page automatically reveals your license key once settled."}
+                      <p className="text-[13px] text-[var(--text-secondary)]">
+                        {p.pendingSub}
                       </p>
                     </div>
                   </div>
 
-                  <dl className="mt-5 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-xs">
+                  <dl className="mt-5 space-y-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-[13px]">
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">Order ID</dt>
                       <dd className="font-mono font-semibold text-[var(--text-primary)]">
@@ -2218,7 +2106,7 @@ export function ProCheckoutPage() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">
-                        {isId ? "Nominal" : "Amount"}
+                        {p.amount}
                       </dt>
                       <dd className="font-semibold text-[var(--text-primary)]">
                         {formatOrderAmount(orderStatus.amountIdr, orderStatus.currency)}
@@ -2226,16 +2114,16 @@ export function ProCheckoutPage() {
                     </div>
                     <div className="flex items-center justify-between gap-2">
                       <dt className="text-[var(--text-secondary)]">
-                        {isId ? "Metode" : "Method"}
+                        {p.method}
                       </dt>
                       <dd className="font-medium text-[var(--text-primary)]">
-                        {formatPaymentType(orderStatus.paymentType, isId)}
+                        {formatPaymentType(orderStatus.paymentType, p)}
                       </dd>
                     </div>
                   </dl>
 
                   {errorMsg && (
-                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-xs text-rose-600 dark:text-rose-300">
+                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-rose-500/30 bg-rose-500/10 p-3 text-[13px] text-rose-600 dark:text-rose-300">
                       <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                       <span>{errorMsg}</span>
                     </div>
@@ -2255,17 +2143,17 @@ export function ProCheckoutPage() {
                             config.snapJsUrl
                           )
                         }
-                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-4 py-3 text-xs font-semibold text-white transition hover:bg-[#1E68E6] disabled:cursor-wait disabled:opacity-65"
+                        className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-4 py-3 text-[13px] font-semibold text-white transition hover:bg-[#1E68E6] disabled:cursor-wait disabled:opacity-65"
                       >
                         {openingSnap ? (
                           <>
                             <Loader2 className="h-4 w-4 animate-spin" />
-                            {isId ? "Membuka Midtrans…" : "Opening Midtrans…"}
+                            {p.openingMidtrans}
                           </>
                         ) : (
                           <>
                             <CreditCard className="h-4 w-4" />
-                            {isId ? "Lanjutkan Pembayaran" : "Continue Payment"}
+                            {p.continuePayment}
                           </>
                         )}
                       </button>
@@ -2274,12 +2162,12 @@ export function ProCheckoutPage() {
                       type="button"
                       disabled={checkingStatus}
                       onClick={() => void fetchOrderStatus(activeSession)}
-                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:opacity-55"
+                      className="inline-flex flex-1 items-center justify-center gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-[13px] font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] disabled:opacity-55"
                     >
                       <RefreshCw
                         className={`h-3.5 w-3.5 ${checkingStatus ? "animate-spin" : ""}`}
                       />
-                      {isId ? "Cek Status Sekarang" : "Check Status Now"}
+                      {p.checkStatus}
                     </button>
                   </div>
 
@@ -2289,11 +2177,9 @@ export function ProCheckoutPage() {
                         href={orderStatus.redirectUrl ?? activeSession.redirectUrl ?? "#"}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-medium text-[#2878FF] hover:underline dark:text-[#31C8FF]"
+                        className="inline-flex items-center gap-1 text-[13px] font-medium text-[#1557E6] hover:underline dark:text-[#7CB8FF]"
                       >
-                        {isId
-                          ? "Popup tidak muncul? Buka halaman pembayaran Midtrans"
-                          : "Popup didn't open? Open Midtrans payment page directly"}
+                        {p.popupFallback}
                         <ExternalLink className="h-3 w-3" />
                       </a>
                     </div>
@@ -2302,9 +2188,9 @@ export function ProCheckoutPage() {
                   <button
                     type="button"
                     onClick={handleResetToForm}
-                    className="mt-4 w-full text-center text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                    className="mt-4 w-full text-center text-[13px] font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                   >
-                    {isId ? "Batalkan & Buat Pesanan Baru" : "Start a New Order"}
+                    {p.startNewOrder}
                   </button>
                 </div>
               ) : (
@@ -2317,21 +2203,13 @@ export function ProCheckoutPage() {
                     <div>
                       <h2 className="text-lg font-bold text-[var(--text-primary)]">
                         {orderStatus.status === "expired"
-                          ? isId
-                            ? "Transaksi Kedaluwarsa"
-                            : "Payment Expired"
+                          ? p.expiredTitle
                           : orderStatus.status === "refunded"
-                            ? isId
-                              ? "Pesanan Direfund"
-                              : "Order Refunded"
-                            : isId
-                              ? "Pembayaran Tidak Berhasil"
-                              : "Payment Unsuccessful"}
+                            ? p.refundedTitle
+                            : p.failedTitle}
                       </h2>
-                      <p className="text-xs text-[var(--text-secondary)]">
-                        {isId
-                          ? `Order ${orderStatus.orderId} berstatus "${orderStatus.status}". Kamu bisa membuat transaksi baru kapan saja.`
-                          : `Order ${orderStatus.orderId} is currently "${orderStatus.status}". You can start a fresh checkout anytime.`}
+                      <p className="text-[13px] text-[var(--text-secondary)]">
+                        {p.failedSub(orderStatus.orderId, orderStatus.status)}
                       </p>
                     </div>
                   </div>
@@ -2339,141 +2217,67 @@ export function ProCheckoutPage() {
                   <button
                     type="button"
                     onClick={handleResetToForm}
-                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#2878FF] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1E68E6]"
+                    className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1557E6] px-5 py-3 text-[15px] font-semibold text-white transition hover:bg-[#1E68E6]"
                   >
-                    {isId ? "Coba Checkout Lagi" : "Try Checkout Again"}
+                    {p.tryAgain}
                   </button>
                 </div>
               )}
             </section>
 
-            {/* Contact Us / Payment & License Support Card — directly below Checkout so it is immediately visible */}
-            <div id="contact-support" className="surface-card rounded-2xl p-4 sm:p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                  <Mail className="h-4 w-4" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-xs font-bold text-[var(--text-primary)] sm:text-sm">
-                    {isId
-                      ? "Belum Dapat Kode atau Kendala Redeem Key? Hubungi Kami"
-                      : "Missing Your Key or Redeem Issue? Contact Us"}
-                  </h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-[var(--text-secondary)]">
-                    {isId
-                      ? "Jika sudah bayar tapi key belum masuk atau gagal saat redeem, hubungi kami dengan email checkout, bukti transaksi / Order ID, dan screenshot error (bila ada):"
-                      : "Paid & missing your key, or running into a problem redeeming it? Reach out with your checkout email, receipt / Order ID, and error screenshot (if any):"}
-                  </p>
-                  <div className="mt-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-[11.5px] leading-relaxed text-[var(--text-secondary)]">
-                    <span className="font-bold text-amber-700 dark:text-amber-300">
-                      {isId ? "Coba dulu:" : "Try first:"}
-                    </span>{" "}
-                    {isId
-                      ? "Update ke v1.0.1 & aktifkan lewat browser di "
-                      : "Update to v1.0.1 & activate via browser at "}
-                    <Link
-                      href="/pro/activate/"
-                      className="font-semibold text-amber-700 underline underline-offset-2 hover:opacity-85 dark:text-amber-300"
-                    >
-                      wizzly.web.id/pro/activate/
-                    </Link>
-                    .
-                  </div>
-                  <div className="mt-3 flex flex-wrap gap-2">
-                    <a
-                      href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <Mail className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Email
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                        {WIZZLY_META.donation.contact.email}
-                      </span>
-                    </a>
-                    <a
-                      href={WIZZLY_META.donation.contact.threadsUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <MessageCircle className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Threads
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                        {WIZZLY_META.donation.contact.threadsHandle}
-                      </span>
-                    </a>
-                    <a
-                      href={WIZZLY_META.donation.contact.telegramUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-xs transition hover:border-[#2878FF] dark:hover:border-[#31C8FF]"
-                    >
-                      <Send className="h-3.5 w-3.5 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--text-secondary)]">
-                        Telegram
-                      </span>
-                      <span className="font-mono text-[11px] font-semibold text-[var(--text-primary)]">
-                        {WIZZLY_META.donation.contact.telegramHandle}
-                      </span>
-                    </a>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
 
-          {/* Right/Info Column: Included Pro Features & Free Forever Promise */}
-          <div className="space-y-4 lg:col-span-6 lg:order-1">
-            <div className="space-y-3">
-              {proFeatures.map((feat) => {
-                const Icon = feat.icon;
-                return (
-                  <div key={feat.title} className="surface-card rounded-2xl p-5">
-                    <div className="flex items-start gap-3.5">
-                      <span
-                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${feat.tint}`}
-                      >
-                        <Icon className="h-4.5 w-4.5" />
-                      </span>
-                      <div>
-                        <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                          {feat.title}
-                        </h3>
-                        <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                          {feat.desc}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            <div className="surface-card rounded-2xl p-5">
-              <div className="flex items-start gap-3">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#159B68]/12 text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]">
-                  <ShieldCheck className="h-4 w-4" />
-                </span>
-                <div>
-                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                    {isId
-                      ? "Fitur Wizzly Gratis Tetap 100% Gratis Selamanya"
-                      : "All Current Wizzly Features Stay 100% Free Forever"}
-                  </h3>
-                  <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
-                    {isId
-                      ? "Single-monitor Dock & Dynamic Island, Corner Toast, Lirik Per-Kata, Follow Cursor, 9 Desktop Widgets multi-monitor, Wizzly Drop, Spotlight, Launchpad, Jadwal Sholat & Adzan, serta Quiet Mode tetap gratis tanpa batas. Mau coba Pro dulu? Aktifkan 7-Day Free Trial 1-klik langsung di Settings → Wizzly Pro tanpa kartu kredit dan tanpa tagihan saat habis."
-                      : "Single-monitor Dock & Dynamic Island, Corner Toast, Word-by-Word Lyrics, Follow Cursor, 9 multi-monitor Desktop Widgets, Wizzly Drop, Spotlight, Launchpad, Prayer Times & Adhan, and Quiet Mode remain completely free. Want to test Pro first? Start a 1-click 7-Day Free Trial in Settings → Wizzly Pro with no credit card and zero charge when it expires."}
-                  </p>
-                </div>
+          {/* Clean 3-Column Support Strip */}
+          <div id="contact-support" className="mt-6 grid gap-3.5 sm:grid-cols-3">
+            <Link
+              href="/pro/activate/"
+              className="group rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div className="text-[15px] font-bold text-[var(--text-primary)]">
+                {p.sup1Title}
               </div>
-            </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                {p.sup1Desc}
+              </p>
+              <span className="mt-3 inline-block text-[12.5px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
+                {p.sup1Action}
+              </span>
+            </Link>
+
+            <a
+              href="https://t.me/wizzlyapp"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div className="text-[15px] font-bold text-[var(--text-primary)]">
+                {p.sup2Title}
+              </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                {p.sup2Desc}
+              </p>
+              <span className="mt-3 inline-block text-[12.5px] font-bold text-[var(--text-secondary)]">
+                {p.sup2Action}
+              </span>
+            </a>
+
+            <a
+              href={`mailto:${WIZZLY_META.donation.contact.email}?subject=Wizzly%20Pro%20License%20Support`}
+              className="group rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div className="text-[15px] font-bold text-[var(--text-primary)]">
+                {p.sup3Title}
+              </div>
+              <p className="mt-1 text-[13px] leading-relaxed text-[var(--text-secondary)]">
+                {p.sup3Desc}
+              </p>
+              <span className="mt-3 inline-block font-mono text-[12.5px] font-bold text-[var(--text-secondary)]">
+                {WIZZLY_META.donation.contact.email} ↗
+              </span>
+            </a>
           </div>
-        </div>
+        </section>
       </main>
 
       <SiteFooter lang={lang} />

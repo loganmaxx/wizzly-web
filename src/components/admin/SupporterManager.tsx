@@ -274,15 +274,15 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
 
   return (
     <div className="space-y-6">
-      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-3xl p-6">
+      <div className="surface-card flex flex-wrap items-center justify-between gap-4 rounded-[28px] p-6">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-wider text-amber-300">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-amber-700 dark:text-amber-300">
             Supporter Wall & Balasan Dev
           </p>
-          <h2 className="mt-1 text-lg font-semibold text-white">
+          <h2 className="mt-1 text-lg font-semibold text-[#10204A] dark:text-white">
             Kelola Ucapan Donatur, Request Fitur & Balasan
           </h2>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#5A6785] dark:text-zinc-400">
             Item yang statusnya Published langsung tampil di Supporter Wall halaman utama.
           </p>
         </div>
@@ -301,8 +301,8 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
         <div
           className={`flex items-start gap-2 rounded-2xl border px-4 py-3 text-xs ${
             feedback.type === "ok"
-              ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-200"
-              : "border-rose-400/35 bg-rose-500/10 text-rose-200"
+              ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+              : "border-rose-400/35 bg-rose-500/10 text-rose-800 dark:text-rose-200"
           }`}
         >
           <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" />
@@ -313,16 +313,16 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
       {formOpen && (
         <form
           onSubmit={handleSave}
-          className="donate-spotlight rounded-3xl p-6 sm:p-7"
+          className="donate-spotlight rounded-[28px] p-6 sm:p-7"
         >
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-base font-semibold text-white">
+            <h3 className="text-base font-semibold text-[#10204A] dark:text-white">
               {form.id !== null ? `Edit Supporter: ${form.name}` : "Tambah Supporter Baru"}
             </h3>
             <button
               type="button"
               onClick={() => setFormOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-full bg-white/[0.06] text-zinc-400 hover:bg-white/15 hover:text-white"
+              className="flex h-8 w-8 items-center justify-center rounded-full bg-[#EFF2F8] dark:bg-white/[0.06] text-[#5A6785] dark:text-zinc-400 hover:bg-white/15 hover:text-[#10204A] dark:hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
@@ -330,13 +330,13 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
 
           {/* Preset Tier Pills */}
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            <span className="text-[11px] text-zinc-400">Preset cepat:</span>
+            <span className="text-[11px] text-[#5A6785] dark:text-zinc-400">Preset cepat:</span>
             {COFFEE_TIERS.map((tier) => (
               <button
                 key={tier.id}
                 type="button"
                 onClick={() => applyTierPreset(tier.id)}
-                className="rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-200 hover:bg-amber-400/20"
+                className="rounded-lg border border-amber-400/25 bg-amber-400/10 px-2.5 py-1 text-[11px] font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-400/20"
               >
                 {tier.label.id} ({tier.idrText} / {tier.usdText})
               </button>
@@ -344,7 +344,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
             <button
               type="button"
               onClick={() => applyTierPreset("feedback")}
-              className="rounded-lg border border-white/12 bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-zinc-300 hover:bg-white/[0.08]"
+              className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.04] px-2.5 py-1 text-[11px] font-medium text-[#334155] dark:text-zinc-300 hover:bg-[#EFF2F8] dark:bg-white/[0.08]"
             >
               Feedback Saja
             </button>
@@ -352,7 +352,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Nama Supporter *
               </label>
               <input
@@ -361,12 +361,12 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Misal: Rizky / Anonim"
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Channel
               </label>
               <select
@@ -374,7 +374,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                 onChange={(e) =>
                   setForm({ ...form, channel: e.target.value as DonationChannel })
                 }
-                className="w-full rounded-xl border border-white/12 bg-[#0c0b0a] px-3.5 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
               >
                 {CHANNEL_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -385,45 +385,45 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Tanggal
               </label>
               <input
                 type="date"
                 value={form.supporter_date}
                 onChange={(e) => setForm({ ...form, supporter_date: e.target.value })}
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 font-mono text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 font-mono text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Label Tier (ID)
               </label>
               <input
                 type="text"
                 value={form.tier_label_id}
                 onChange={(e) => setForm({ ...form, tier_label_id: e.target.value })}
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Tier Label (EN)
               </label>
               <input
                 type="text"
                 value={form.tier_label_en}
                 onChange={(e) => setForm({ ...form, tier_label_en: e.target.value })}
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+              <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
                 Nominal Tampil (opsional)
               </label>
               <input
@@ -431,13 +431,13 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                 value={form.amount_text}
                 onChange={(e) => setForm({ ...form, amount_text: e.target.value })}
                 placeholder="Rp 30rb / $5"
-                className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 font-mono text-xs text-amber-200 focus:border-amber-400/60 focus:outline-none"
+                className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 font-mono text-xs text-amber-800 dark:text-amber-200 focus:border-amber-400/60 focus:outline-none"
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <label className="mb-1.5 block text-[11px] font-medium text-zinc-300">
+            <label className="mb-1.5 block text-[11px] font-medium text-[#334155] dark:text-zinc-300">
               Ucapan / Pesan Supporter *
             </label>
             <textarea
@@ -446,12 +446,12 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
               value={form.message}
               onChange={(e) => setForm({ ...form, message: e.target.value })}
               placeholder="Semangat terus kembangin Wizzly!"
-              className="w-full rounded-xl border border-white/12 bg-black/50 px-3.5 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+              className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3.5 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
             />
           </div>
 
-          <div className="mt-4 rounded-2xl border border-white/[0.08] bg-black/35 p-4">
-            <p className="text-xs font-semibold text-zinc-200">
+          <div className="mt-4 rounded-2xl border border-[var(--band-border)] dark:border-white/[0.08] bg-black/35 p-4">
+            <p className="text-xs font-semibold text-[#10204A] dark:text-zinc-200">
               Request Fitur (opsional)
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-12">
@@ -461,14 +461,14 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   value={form.feature_request}
                   onChange={(e) => setForm({ ...form, feature_request: e.target.value })}
                   placeholder="Isi request fitur (kosongkan jika tidak ada)"
-                  className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-3">
                 <select
                   value={form.feature_area}
                   onChange={(e) => setForm({ ...form, feature_area: e.target.value })}
-                  className="w-full rounded-xl border border-white/12 bg-[#0c0b0a] px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 >
                   {FEATURE_AREAS.map((area) => (
                     <option key={area} value={area}>
@@ -486,7 +486,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                       feature_status: e.target.value as SupporterFeatureStatus | "",
                     })
                   }
-                  className="w-full rounded-xl border border-white/12 bg-[#0c0b0a] px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 >
                   {FEATURE_STATUS_OPTIONS.map((st) => (
                     <option key={st.value} value={st.value}>
@@ -499,7 +499,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
           </div>
 
           <div className="mt-4 rounded-2xl border border-amber-400/20 bg-amber-400/[0.04] p-4">
-            <p className="text-xs font-semibold text-amber-200">
+            <p className="text-xs font-semibold text-amber-800 dark:text-amber-200">
               Balasan Developer (opsional)
             </p>
             <div className="mt-3 grid gap-3 sm:grid-cols-12">
@@ -509,7 +509,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   value={form.dev_reply_author}
                   onChange={(e) => setForm({ ...form, dev_reply_author: e.target.value })}
                   placeholder="Adrian"
-                  className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-3">
@@ -517,7 +517,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   type="date"
                   value={form.dev_reply_date}
                   onChange={(e) => setForm({ ...form, dev_reply_date: e.target.value })}
-                  className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2 font-mono text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 font-mono text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 />
               </div>
               <div className="sm:col-span-6">
@@ -526,7 +526,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   value={form.dev_reply_message}
                   onChange={(e) => setForm({ ...form, dev_reply_message: e.target.value })}
                   placeholder="Terima kasih! Fitur ini masuk antrean v1.0.1..."
-                  className="w-full rounded-xl border border-white/12 bg-black/50 px-3 py-2 text-xs text-white focus:border-amber-400/60 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2 text-xs text-[#10204A] dark:text-white focus:border-amber-400/60 focus:outline-none"
                 />
               </div>
             </div>
@@ -534,7 +534,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4">
-              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-zinc-200">
+              <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-[#10204A] dark:text-zinc-200">
                 <input
                   type="checkbox"
                   checked={form.is_published}
@@ -544,7 +544,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                 Tampilkan di Supporter Wall (Publish)
               </label>
 
-              <label className="inline-flex items-center gap-2 text-xs text-zinc-400">
+              <label className="inline-flex items-center gap-2 text-xs text-[#5A6785] dark:text-zinc-400">
                 Prioritas pin:
                 <input
                   type="number"
@@ -552,7 +552,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                   onChange={(e) =>
                     setForm({ ...form, sort_order: Number(e.target.value) || 0 })
                   }
-                  className="w-20 rounded-lg border border-white/12 bg-black/50 px-2.5 py-1 font-mono text-xs text-white"
+                  className="w-20 rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-2.5 py-1 font-mono text-xs text-[#10204A] dark:text-white"
                 />
               </label>
             </div>
@@ -561,7 +561,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
               <button
                 type="button"
                 onClick={() => setFormOpen(false)}
-                className="rounded-xl border border-white/12 px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white"
+                className="rounded-xl border border-[var(--band-border)] dark:border-white/10 px-4 py-2 text-xs font-medium text-[#334155] dark:text-zinc-300 hover:text-[#10204A] dark:hover:text-white"
               >
                 Batal
               </button>
@@ -577,19 +577,19 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
           </div>
 
           {feedback && (
-            <p className="mt-3 text-xs text-rose-300">{feedback.text}</p>
+            <p className="mt-3 text-xs text-rose-700 dark:text-rose-300">{feedback.text}</p>
           )}
         </form>
       )}
 
       {/* Supporter list */}
       {supporters.length === 0 ? (
-        <div className="surface-card rounded-3xl p-10 text-center">
-          <MessageSquareHeart className="mx-auto h-7 w-7 text-amber-400/80" />
-          <p className="mt-3 text-sm font-semibold text-white">
+        <div className="surface-card rounded-[28px] p-10 text-center">
+          <MessageSquareHeart className="mx-auto h-7 w-7 text-amber-600 dark:text-amber-400/80" />
+          <p className="mt-3 text-sm font-semibold text-[#10204A] dark:text-white">
             Belum ada catatan supporter di database
           </p>
-          <p className="mt-1 text-xs text-zinc-400">
+          <p className="mt-1 text-xs text-[#5A6785] dark:text-zinc-400">
             Klik &ldquo;Tambah Supporter / Balasan&rdquo; untuk menampilkan ucapan donatur pertama.
           </p>
         </div>
@@ -607,32 +607,32 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-white">{item.name}</span>
-                      <span className="rounded-full border border-amber-400/30 bg-amber-400/12 px-2 py-0.5 font-mono text-[10px] text-amber-300">
+                      <span className="text-sm font-semibold text-[#10204A] dark:text-white">{item.name}</span>
+                      <span className="rounded-full border border-amber-400/30 bg-amber-400/12 px-2 py-0.5 font-mono text-[10px] text-amber-700 dark:text-amber-300">
                         {item.tier_label_id}
                         {item.amount_text ? ` • ${item.amount_text}` : ""}
                       </span>
-                      <span className="rounded-full border border-white/10 bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase text-zinc-400">
+                      <span className="rounded-full border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.04] px-2 py-0.5 font-mono text-[10px] uppercase text-[#5A6785] dark:text-zinc-400">
                         {item.channel}
                       </span>
-                      <span className="font-mono text-[10px] text-zinc-500">
+                      <span className="font-mono text-[10px] text-[#8894B0] dark:text-zinc-500">
                         {item.supporter_date}
                       </span>
                       {!item.is_published && (
-                        <span className="rounded-full border border-zinc-500/40 bg-zinc-500/15 px-2 py-0.5 font-mono text-[10px] text-zinc-300">
+                        <span className="rounded-full border border-zinc-500/40 bg-zinc-500/15 px-2 py-0.5 font-mono text-[10px] text-[#334155] dark:text-zinc-300">
                           Draft (Tersembunyi)
                         </span>
                       )}
                     </div>
 
-                    <p className="mt-2 text-xs leading-relaxed text-zinc-300">
+                    <p className="mt-2 text-xs leading-relaxed text-[#334155] dark:text-zinc-300">
                       {item.message}
                     </p>
 
                     {item.feature_request && (
-                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-white/[0.08] bg-black/40 px-3 py-2">
-                        <p className="text-xs text-zinc-300">
-                          <span className="font-mono text-[10px] uppercase text-amber-300">
+                      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--band-border)] dark:border-white/[0.08] bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-2">
+                        <p className="text-xs text-[#334155] dark:text-zinc-300">
+                          <span className="font-mono text-[10px] uppercase text-amber-700 dark:text-amber-300">
                             {item.feature_area ? `${item.feature_area} • ` : ""}Request:{" "}
                           </span>
                           {item.feature_request}
@@ -647,7 +647,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                               e.target.value as SupporterFeatureStatus
                             )
                           }
-                          className="rounded-lg border border-white/12 bg-[#0c0b0a] px-2 py-1 font-mono text-[10px] text-zinc-200 focus:border-amber-400/60 focus:outline-none"
+                          className="rounded-lg border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-2 py-1 font-mono text-[10px] text-[#10204A] dark:text-zinc-200 focus:border-amber-400/60 focus:outline-none"
                         >
                           {FEATURE_STATUS_OPTIONS.map((st) => (
                             <option key={st.value} value={st.value}>
@@ -659,8 +659,8 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                     )}
 
                     {item.dev_reply_message && (
-                      <div className="mt-2.5 rounded-lg border-l-2 border-amber-400 bg-amber-400/[0.07] px-3 py-2 text-xs text-zinc-200">
-                        <span className="font-semibold text-amber-300">
+                      <div className="mt-2.5 rounded-lg border-l-2 border-amber-400 bg-amber-400/[0.07] px-3 py-2 text-xs text-[#10204A] dark:text-zinc-200">
+                        <span className="font-semibold text-amber-700 dark:text-amber-300">
                           {item.dev_reply_author || "Adrian"} (Dev):{" "}
                         </span>
                         {item.dev_reply_message}
@@ -674,12 +674,12 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                       disabled={busy}
                       onClick={() => handleTogglePublished(item)}
                       title={item.is_published ? "Sembunyikan" : "Tampilkan"}
-                      className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-zinc-300 transition hover:border-white/25 hover:text-white disabled:opacity-40"
+                      className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.04] p-2 text-[#334155] dark:text-zinc-300 transition hover:border-[var(--border-strong)] dark:border-white/20 hover:text-[#10204A] dark:hover:text-white disabled:opacity-40"
                     >
                       {item.is_published ? (
-                        <Eye className="h-3.5 w-3.5 text-emerald-400" />
+                        <Eye className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                       ) : (
-                        <EyeOff className="h-3.5 w-3.5 text-zinc-400" />
+                        <EyeOff className="h-3.5 w-3.5 text-[#5A6785] dark:text-zinc-400" />
                       )}
                     </button>
                     <button
@@ -687,7 +687,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                       disabled={busy}
                       onClick={() => openEdit(item)}
                       title="Edit / Balas"
-                      className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-zinc-300 transition hover:border-amber-400/40 hover:text-amber-300 disabled:opacity-40"
+                      className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.04] p-2 text-[#334155] dark:text-zinc-300 transition hover:border-amber-400/40 hover:text-amber-700 dark:hover:text-amber-300 disabled:opacity-40"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -696,7 +696,7 @@ export function SupporterManager({ supporters, onRefresh }: SupporterManagerProp
                       disabled={busy}
                       onClick={() => handleDelete(item)}
                       title="Hapus"
-                      className="rounded-xl border border-white/10 bg-white/[0.04] p-2 text-zinc-400 transition hover:border-rose-400/40 hover:text-rose-300 disabled:opacity-40"
+                      className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-white/[0.04] p-2 text-[#5A6785] dark:text-zinc-400 transition hover:border-rose-400/40 hover:text-rose-700 dark:hover:text-rose-300 disabled:opacity-40"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>

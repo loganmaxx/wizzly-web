@@ -1,89 +1,77 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   AlertCircle,
-  ArrowLeft,
   BookOpen,
-  Bug,
+  Check,
   CheckCircle2,
+  ChevronDown,
   ExternalLink,
+  Film,
+  ImagePlus,
   Info,
+  Link2,
   Loader2,
   Send,
   ShieldCheck,
+  X,
 } from "lucide-react";
 import { WIZZLY_META } from "@/data/wizzlyData";
 import { UI_COPY } from "@/data/translations/uiCopy";
+import { getBugReportCopy } from "@/components/bugReportCopy";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { tr, type LocalizedString } from "@/lib/i18n";
+import { SubpageHero } from "@/components/SubpageHero";
 import { useSiteLang } from "@/lib/sitePreferences";
-import { getSupabaseClient, type BugSeverity } from "@/lib/supabase";
+import {
+  BUG_ATTACHMENTS_BUCKET,
+  BUG_MAX_ATTACHMENTS,
+  BUG_MAX_IMAGE_BYTES,
+  BUG_MAX_VIDEO_BYTES,
+  getSupabaseClient,
+  type BugAttachmentItem,
+  type BugSeverity,
+} from "@/lib/supabase";
 
-const BUG_CATEGORIES: Array<{ id: string; label: LocalizedString }> = [
-  { id: "Notch", label: { en: "Dynamic Island Notch", id: "Dynamic Island Notch" } },
-  { id: "Dock", label: { en: "Liquid Dock & Genie", id: "Liquid Dock & Genie" } },
-  { id: "Widgets", label: { en: "Desktop Widgets", id: "Widget Desktop" } },
-  { id: "Spotlight", label: { en: "Alt+Space Spotlight", id: "Alt+Space Spotlight" } },
-  {
-    id: "Installer / Auto-Start",
-    label: { en: "Installer / Auto-Start", id: "Installer / Auto-Start" },
-  },
-  { id: "Performance / RAM", label: { en: "Performance / RAM", id: "Performa / RAM" } },
-  {
-    id: "Multi-Monitor / HiDPI",
-    label: { en: "Multi-Monitor / HiDPI", id: "Multi-Monitor / HiDPI" },
-  },
-  { id: "Other", label: { en: "Other", id: "Lainnya" } },
-];
+const TELEGRAM_GROUP_URL = "https://t.me/wizzlyapp";
 
-const SEVERITY_OPTIONS: Array<{
-  id: BugSeverity;
-  label: LocalizedString;
-  dotClass: string;
-  activeClass: string;
-}> = [
-  {
-    id: "low",
-    label: { en: "Low (Minor UI)", id: "Rendah (UI Kecil)" },
-    dotClass: "bg-[#159B68] dark:bg-[#38D996]",
-    activeClass:
-      "border-[#159B68]/50 bg-[#159B68]/12 text-[#159B68] dark:border-[#38D996]/50 dark:bg-[#38D996]/15 dark:text-[#38D996]",
-  },
-  {
-    id: "medium",
-    label: { en: "Medium (Annoying)", id: "Sedang (Mengganggu)" },
-    dotClass: "bg-[#2878FF] dark:bg-[#31C8FF]",
-    activeClass:
-      "border-[#2878FF]/50 bg-[#2878FF]/12 text-[#2878FF] dark:border-[#31C8FF]/50 dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]",
-  },
-  {
-    id: "high",
-    label: { en: "High (Broken feature)", id: "Tinggi (Fitur Rusak)" },
-    dotClass: "bg-[#C78318] dark:bg-[#FFBD59]",
-    activeClass:
-      "border-[#C78318]/50 bg-[#C78318]/12 text-[#9B620E] dark:border-[#FFBD59]/50 dark:bg-[#FFBD59]/15 dark:text-[#FFBD59]",
-  },
-  {
-    id: "critical",
-    label: { en: "Critical (Crash / Freeze)", id: "Kritis (Crash / Hang)" },
-    dotClass: "bg-[#DC405B] dark:bg-[#FF647C]",
-    activeClass:
-      "border-[#DC405B]/50 bg-[#DC405B]/12 text-[#DC405B] dark:border-[#FF647C]/50 dark:bg-[#FF647C]/15 dark:text-[#FF647C]",
-  },
+const ACCEPTED_MIME_TYPES = new Set([
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "video/mp4",
+  "video/webm",
+]);
+
+const BUG_CATEGORY_IDS = [
+  "Dock Pro / Liquid Glass",
+  "Notch",
+  "Wizzly AI (BYOK)",
+  "Widgets",
+  "Control Center",
+  "Spotlight & Alt+Tab",
+  "Wizzly Drop",
+  "Installer / Auto-Start",
+  "Performance / RAM",
+  "Multi-Monitor / HiDPI",
+  "Other",
+] as const;
+
+const SEVERITY_ORDER: Array<{ id: BugSeverity; dot: string }> = [
+  { id: "low", dot: "#10B981" },
+  { id: "medium", dot: "#2563EB" },
+  { id: "high", dot: "#F59E0B" },
+  { id: "critical", dot: "#EF4444" },
 ];
 
 const APP_VERSION_OPTIONS = [
-  `v${WIZZLY_META.version} (Direct .exe)`,
+  `v${WIZZLY_META.version} (.exe)`,
   `v${WIZZLY_META.version} (Microsoft Store)`,
+  "v1.0.2",
+  "v1.0.1",
+  "v1.0.0",
   "v0.1.8",
-  "v0.1.7",
-  "v0.1.6",
-  "v0.1.5",
-  "v0.1.4",
-  "v0.1.3",
   "Older / Other",
 ];
 
@@ -96,28 +84,202 @@ const WINDOWS_VERSION_OPTIONS = [
 const LAST_SUBMIT_STORAGE_KEY = "wizzly_last_bug_submit_at";
 const SUBMIT_COOLDOWN_MS = 15_000;
 
+interface LocalAttachment {
+  id: string;
+  file: File;
+  previewUrl: string | null;
+  isVideo: boolean;
+}
+
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function safeFileName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9._-]+/g, "-").slice(0, 60) || "file";
+}
+
+function RoundedSelect({
+  label,
+  value,
+  options,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: Array<{ value: string; label: string }>;
+  onChange: (next: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const onOutside = (e: MouseEvent) => {
+      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("mousedown", onOutside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onOutside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const currentLabel = options.find((o) => o.value === value)?.label ?? value;
+
+  return (
+    <div ref={wrapRef} className="relative">
+      <span className="mb-2 block text-[13.5px] font-bold text-[var(--text-primary)]">{label}</span>
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        aria-expanded={open}
+        className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-2xl border bg-[var(--bg-canvas)] px-3.5 py-2.5 text-left text-[14px] font-semibold text-[var(--text-primary)] transition-all ${
+          open
+            ? "border-[#1557E6] ring-2 ring-[#1557E6]/15 dark:border-[#FFD24A] dark:ring-[#FFD24A]/15"
+            : "border-[var(--band-border)] hover:border-[var(--border-strong)]"
+        }`}
+      >
+        <span className="truncate">{currentLabel}</span>
+        <ChevronDown
+          className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${open ? "rotate-180" : ""}`}
+        />
+      </button>
+
+      {open && (
+        <div className="absolute left-0 right-0 z-30 mt-2 overflow-hidden rounded-2xl border border-[var(--band-border)] bg-[var(--bg-surface)] shadow-[0_18px_44px_-12px_rgba(16,32,74,0.2)] dark:shadow-[0_22px_48px_-10px_rgba(0,0,0,0.65)]">
+          <div className="menu-scroll max-h-[224px] overflow-y-auto p-1.5">
+            {options.map((opt) => {
+              const selected = opt.value === value;
+              return (
+                <button
+                  key={opt.value}
+                  type="button"
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13.5px] transition-colors ${
+                    selected
+                      ? "bg-[var(--tint-soft)] font-bold text-[var(--text-primary)]"
+                      : "font-medium text-[var(--text-secondary)] hover:bg-[var(--tint-soft)]/60 hover:text-[var(--text-primary)]"
+                  }`}
+                >
+                  <span className="truncate">{opt.label}</span>
+                  {selected && (
+                    <Check
+                      className="h-3.5 w-3.5 shrink-0 text-[#1557E6] dark:text-[#FFD24A]"
+                      strokeWidth={2.6}
+                    />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function BugReportPage() {
   const { lang, setLang } = useSiteLang("en");
   const nav = UI_COPY[lang]?.nav ?? UI_COPY.en.nav;
-  const copy = UI_COPY[lang]?.bugReport ?? UI_COPY.en.bugReport;
+  const copy = getBugReportCopy(lang);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState<string>("Notch");
+  const [category, setCategory] = useState<string>(BUG_CATEGORY_IDS[0]);
   const [severity, setSeverity] = useState<BugSeverity>("medium");
   const [appVersion, setAppVersion] = useState<string>(APP_VERSION_OPTIONS[0]);
   const [windowsVersion, setWindowsVersion] = useState<string>(WINDOWS_VERSION_OPTIONS[0]);
   const [description, setDescription] = useState("");
+  const [mediaLink, setMediaLink] = useState("");
   const [reporterName, setReporterName] = useState("");
   const [reporterContact, setReporterContact] = useState("");
+  const [files, setFiles] = useState<LocalAttachment[]>([]);
+  const [dragOver, setDragOver] = useState(false);
 
   const [submitting, setSubmitting] = useState(false);
+  const [uploadingFiles, setUploadingFiles] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submittedSummary, setSubmittedSummary] = useState<{
     title: string;
     category: string;
     severity: BugSeverity;
     appVersion: string;
+    attachmentCount: number;
   } | null>(null);
+
+  useEffect(() => {
+    return () => {
+      files.forEach((f) => {
+        if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+      });
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const addFiles = (incoming: FileList | File[]) => {
+    setErrorMsg(null);
+    const list = Array.from(incoming);
+    if (list.length === 0) return;
+
+    const next: LocalAttachment[] = [];
+    let rejectedMsg: string | null = null;
+
+    for (const file of list) {
+      if (files.length + next.length >= BUG_MAX_ATTACHMENTS) {
+        rejectedMsg = copy.errMaxFiles;
+        break;
+      }
+
+      if (!ACCEPTED_MIME_TYPES.has(file.type)) {
+        rejectedMsg = `${copy.errBadFormat} (${file.name})`;
+        continue;
+      }
+
+      const isVideo = file.type.startsWith("video/");
+      const maxBytes = isVideo ? BUG_MAX_VIDEO_BYTES : BUG_MAX_IMAGE_BYTES;
+      if (file.size > maxBytes) {
+        rejectedMsg = isVideo ? copy.errTooLargeVideo : copy.errTooLargeImage;
+        continue;
+      }
+
+      next.push({
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        file,
+        previewUrl: isVideo ? null : URL.createObjectURL(file),
+        isVideo,
+      });
+    }
+
+    if (next.length > 0) setFiles((prev) => [...prev, ...next]);
+    if (rejectedMsg) setErrorMsg(rejectedMsg);
+  };
+
+  const removeFile = (id: string) => {
+    setFiles((prev) => {
+      const target = prev.find((f) => f.id === id);
+      if (target?.previewUrl) URL.revokeObjectURL(target.previewUrl);
+      return prev.filter((f) => f.id !== id);
+    });
+  };
+
+  const clearAllFiles = () => {
+    setFiles((prev) => {
+      prev.forEach((f) => {
+        if (f.previewUrl) URL.revokeObjectURL(f.previewUrl);
+      });
+      return [];
+    });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -125,33 +287,27 @@ export function BugReportPage() {
 
     const cleanTitle = title.trim();
     const cleanDesc = description.trim();
+    const cleanLink = mediaLink.trim();
 
     if (cleanTitle.length < 4) {
-      setErrorMsg(
-        lang === "id"
-          ? "Judul bug minimal 4 karakter agar mudah diidentifikasi."
-          : "Please enter a bug title of at least 4 characters."
-      );
+      setErrorMsg(copy.errTitleShort);
       return;
     }
 
     if (cleanDesc.length < 10) {
-      setErrorMsg(
-        lang === "id"
-          ? "Jelaskan detail bug atau langkah reproduksinya minimal 10 karakter."
-          : "Please describe the bug or steps to reproduce (at least 10 characters)."
-      );
+      setErrorMsg(copy.errDescShort);
+      return;
+    }
+
+    if (cleanLink && !/^https?:\/\//i.test(cleanLink)) {
+      setErrorMsg(copy.errBadLink);
       return;
     }
 
     try {
       const lastSubmit = Number(localStorage.getItem(LAST_SUBMIT_STORAGE_KEY) || "0");
       if (Date.now() - lastSubmit < SUBMIT_COOLDOWN_MS) {
-        setErrorMsg(
-          lang === "id"
-            ? "Tunggu beberapa detik sebelum mengirim laporan bug berikutnya."
-            : "Please wait a few seconds before submitting another bug report."
-        );
+        setErrorMsg(copy.errCooldown);
         return;
       }
     } catch {
@@ -161,6 +317,41 @@ export function BugReportPage() {
     setSubmitting(true);
     try {
       const supabase = getSupabaseClient();
+      const uploaded: BugAttachmentItem[] = [];
+
+      if (files.length > 0) {
+        setUploadingFiles(true);
+        const now = new Date();
+        const folder = `reports/${now.getUTCFullYear()}-${String(now.getUTCMonth() + 1).padStart(2, "0")}`;
+
+        for (const item of files) {
+          const unique =
+            typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+              ? crypto.randomUUID()
+              : `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+          const path = `${folder}/${unique}-${safeFileName(item.file.name)}`;
+
+          const { error: uploadError } = await supabase.storage
+            .from(BUG_ATTACHMENTS_BUCKET)
+            .upload(path, item.file, {
+              contentType: item.file.type,
+              upsert: false,
+            });
+
+          if (uploadError) {
+            throw new Error(`${copy.errUploadFailed} (${uploadError.message})`);
+          }
+
+          uploaded.push({
+            path,
+            name: item.file.name,
+            type: item.file.type,
+            size: item.file.size,
+          });
+        }
+        setUploadingFiles(false);
+      }
+
       const { error } = await supabase.from("wizzly_bug_reports").insert({
         title: cleanTitle,
         description: cleanDesc,
@@ -170,6 +361,8 @@ export function BugReportPage() {
         windows_version: windowsVersion,
         reporter_name: reporterName.trim() || null,
         reporter_contact: reporterContact.trim() || null,
+        attachments: uploaded,
+        media_link: cleanLink || null,
         status: "open",
       });
 
@@ -186,400 +379,479 @@ export function BugReportPage() {
         category,
         severity,
         appVersion,
+        attachmentCount: uploaded.length + (cleanLink ? 1 : 0),
       });
       setTitle("");
       setDescription("");
+      setMediaLink("");
+      clearAllFiles();
+      if (typeof window !== "undefined") {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
     } catch (err) {
       const msg = err instanceof Error ? err.message : "";
       const missingTable =
         msg.toLowerCase().includes("does not exist") ||
-        msg.toLowerCase().includes("could not find the table") ||
-        msg.toLowerCase().includes("wizzly_bug_reports");
-      setErrorMsg(
-        missingTable
-          ? lang === "id"
-            ? "Tabel laporan bug sedang disiapkan oleh admin. Sementara ini kamu bisa kirim laporan langsung lewat Telegram atau GitHub Issues di sebelah kanan."
-            : "The bug report database table is currently being initialized by the admin. In the meantime, feel free to report via Telegram or GitHub Issues on the right."
-          : msg ||
-              (lang === "id"
-                ? "Gagal mengirim laporan bug. Coba lagi sebentar."
-                : "Failed to submit bug report. Please try again.")
-      );
+        msg.toLowerCase().includes("could not find the table");
+      setErrorMsg(missingTable ? copy.errMissingTable : msg || copy.errGeneric);
     } finally {
+      setUploadingFiles(false);
       setSubmitting(false);
     }
   };
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div
-        aria-hidden="true"
-        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[560px]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[460px]"
-        style={{
-          maskImage: "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-        }}
-      />
-
       <SiteHeader lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-10 sm:px-6 sm:pt-14">
-        <div className="mb-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            {nav.backHome}
-          </Link>
-        </div>
+      <SubpageHero title={copy.heroTitle} subtitle={copy.heroSub} />
 
-        {/* Page Heading */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.35 }}
-          className="max-w-2xl"
-        >
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#DC405B]/30 bg-[#DC405B]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#DC405B] dark:border-[#FF647C]/30 dark:bg-[#FF647C]/12 dark:text-[#FF647C]">
-            <Bug className="h-3 w-3" />
-            {copy.badge}
-          </span>
-          <h1 className="mt-4 text-3xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">
-            {copy.heading}
-          </h1>
-          <p className="mt-3 text-sm leading-relaxed text-[var(--text-secondary)] sm:text-base">
-            {copy.subtitle}
-          </p>
-        </motion.div>
+      <main className="mx-auto max-w-[1160px] px-4 pb-16 pt-4 sm:px-6 sm:pt-6">
+        {/* Centered Spacious Form Card */}
+        <section className="mx-auto mt-2 max-w-[760px]">
+          {submittedSummary ? (
+            <div className="rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-8 text-center sm:p-11">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="h-7 w-7" strokeWidth={2.4} />
+              </div>
+              <h2 className="font-display mt-5 text-[28px] font-bold">
+                {copy.successTitle}
+              </h2>
+              <p className="mx-auto mt-2 max-w-[440px] text-[15.5px] leading-[1.6] text-[var(--text-secondary)]">
+                {copy.successBody}
+              </p>
 
-        <div className="mt-8 grid gap-6 lg:grid-cols-12 lg:items-start">
-          <div className="lg:col-span-8">
-            {submittedSummary ? (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.98 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="surface-card rounded-3xl p-6 sm:p-8"
-              >
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl border border-[#159B68]/30 bg-[#159B68]/12 text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/15 dark:text-[#38D996]">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <h2 className="mt-4 text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                  {copy.successTitle}
-                </h2>
-                <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                  {copy.successBody}
+              <div className="mx-auto mt-6 max-w-[460px] rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] p-4 text-left">
+                <p className="text-[12px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                  {copy.summaryLabel}
                 </p>
-
-                <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 p-4 dark:bg-[#1B2B49]/40">
-                  <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                    {copy.summaryLabel}
-                  </p>
-                  <p className="mt-1.5 text-sm font-semibold text-[var(--text-primary)]">
-                    {submittedSummary.title}
-                  </p>
-                  <div className="mt-2.5 flex flex-wrap gap-2 text-[11px]">
-                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-medium text-[var(--text-secondary)]">
-                      {submittedSummary.category}
+                <p className="mt-1 text-[15.5px] font-bold text-[var(--text-primary)]">
+                  {submittedSummary.title}
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2 text-[12.5px] font-semibold">
+                  <span className="rounded-full bg-[var(--tint-soft)] px-2.5 py-0.5">
+                    {copy.categories[submittedSummary.category] ?? submittedSummary.category}
+                  </span>
+                  <span className="rounded-full bg-[var(--tint-soft)] px-2.5 py-0.5 font-mono">
+                    {submittedSummary.appVersion}
+                  </span>
+                  <span className="rounded-full bg-[var(--tint-soft)] px-2.5 py-0.5">
+                    {copy.severities[submittedSummary.severity].label}
+                  </span>
+                  {submittedSummary.attachmentCount > 0 && (
+                    <span className="rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-emerald-700 dark:text-emerald-300">
+                      {submittedSummary.attachmentCount} {copy.attachmentsCount}
                     </span>
-                    <span className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-0.5 font-mono text-[var(--text-secondary)]">
-                      {submittedSummary.appVersion}
-                    </span>
-                    <span className="rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2.5 py-0.5 font-mono font-semibold uppercase text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-                      {submittedSummary.severity}
-                    </span>
-                  </div>
+                  )}
                 </div>
+              </div>
 
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setSubmittedSummary(null)}
-                    className="wizzly-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-semibold transition"
-                  >
-                    <Bug className="h-3.5 w-3.5" />
-                    {copy.submitAnother}
-                  </button>
-                  <Link
-                    href="/"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)]"
-                  >
-                    {nav.backHome}
-                  </Link>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setSubmittedSummary(null)}
+                  className="tap inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-[#10204A] px-6 text-[14px] font-bold text-white dark:bg-white dark:text-[#09090B]"
+                >
+                  {copy.submitAnother}
+                </button>
+                <Link
+                  href="/"
+                  className="tap inline-flex h-11 items-center rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 text-[14px] font-bold text-[var(--text-primary)]"
+                >
+                  {nav.backHome}
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <form
+              onSubmit={handleSubmit}
+              className="space-y-6 rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-6 sm:p-9"
+            >
+              {/* Title */}
+              <div>
+                <label
+                  htmlFor="bug-title"
+                  className="mb-2 block text-[13.5px] font-bold text-[var(--text-primary)]"
+                >
+                  {copy.titleLabel} <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  id="bug-title"
+                  type="text"
+                  required
+                  maxLength={140}
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  placeholder={copy.titlePlaceholder}
+                  className="w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 py-3 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                />
+              </div>
+
+              {/* Severity Segmented Row */}
+              <div>
+                <span className="mb-2 block text-[13.5px] font-bold text-[var(--text-primary)]">
+                  {copy.severityLabel}
+                </span>
+                <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  {SEVERITY_ORDER.map((opt) => {
+                    const active = severity === opt.id;
+                    const sevMeta = copy.severities[opt.id];
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSeverity(opt.id)}
+                        style={{ borderColor: active ? opt.dot : undefined }}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-2xl border px-3 py-2.5 text-left transition-all ${
+                          active
+                            ? "bg-[var(--tint-soft)]"
+                            : "border-[var(--band-border)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
+                        }`}
+                      >
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{ backgroundColor: opt.dot }}
+                        />
+                        <span className="min-w-0 leading-tight">
+                          <span className="block text-[13.5px] font-bold text-[var(--text-primary)]">
+                            {sevMeta.label}
+                          </span>
+                          <span className="block truncate text-[11px] text-[var(--text-muted)]">
+                            {sevMeta.sub}
+                          </span>
+                        </span>
+                      </button>
+                    );
+                  })}
                 </div>
-              </motion.div>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="surface-card space-y-5 rounded-3xl p-6 sm:p-8"
-              >
-                <div>
-                  <label
-                    htmlFor="bug-title"
-                    className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                  >
-                    {copy.titleLabel}{" "}
-                    <span className="text-[#DC405B] dark:text-[#FF647C]">*</span>
-                  </label>
-                  <input
-                    id="bug-title"
-                    type="text"
-                    required
-                    maxLength={140}
-                    value={title}
-                    onChange={(e) => setTitle(e.target.value)}
-                    placeholder={copy.titlePlaceholder}
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                  />
-                </div>
+              </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="bug-category"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      {copy.areaLabel}
-                    </label>
-                    <select
-                      id="bug-category"
-                      value={category}
-                      onChange={(e) => setCategory(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                    >
-                      {BUG_CATEGORIES.map((cat) => (
-                        <option key={cat.id} value={cat.id}>
-                          {tr(cat.label, lang)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+              {/* 3 Custom Rounded Dropdowns */}
+              <div className="grid gap-4 sm:grid-cols-3">
+                <RoundedSelect
+                  label={copy.areaLabel}
+                  value={category}
+                  onChange={setCategory}
+                  options={BUG_CATEGORY_IDS.map((id) => ({
+                    value: id,
+                    label: copy.categories[id] ?? id,
+                  }))}
+                />
+                <RoundedSelect
+                  label={copy.appVerLabel}
+                  value={appVersion}
+                  onChange={setAppVersion}
+                  options={APP_VERSION_OPTIONS.map((v) => ({
+                    value: v,
+                    label: v === "Older / Other" ? copy.appVerOlder : v,
+                  }))}
+                />
+                <RoundedSelect
+                  label={copy.osLabel}
+                  value={windowsVersion}
+                  onChange={setWindowsVersion}
+                  options={WINDOWS_VERSION_OPTIONS.map((v) => ({
+                    value: v,
+                    label: v === "Other" ? copy.osOther : v,
+                  }))}
+                />
+              </div>
 
-                  <div>
-                    <label
-                      htmlFor="bug-app-version"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      {copy.appVerLabel}
-                    </label>
-                    <select
-                      id="bug-app-version"
-                      value={appVersion}
-                      onChange={(e) => setAppVersion(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                    >
-                      {APP_VERSION_OPTIONS.map((ver) => (
-                        <option key={ver} value={ver}>
-                          {ver}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="bug-win-version"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      {copy.winVerLabel}
-                    </label>
-                    <select
-                      id="bug-win-version"
-                      value={windowsVersion}
-                      onChange={(e) => setWindowsVersion(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                    >
-                      {WINDOWS_VERSION_OPTIONS.map((os) => (
-                        <option key={os} value={os}>
-                          {os}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <span className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]">
-                      {copy.severityLabel}
-                    </span>
-                    <div className="grid grid-cols-2 gap-1.5">
-                      {SEVERITY_OPTIONS.map((opt) => {
-                        const active = severity === opt.id;
-                        return (
-                          <button
-                            key={opt.id}
-                            type="button"
-                            onClick={() => setSeverity(opt.id)}
-                            className={`flex items-center gap-1.5 rounded-xl border px-2.5 py-2 text-left text-[11px] font-semibold transition ${
-                              active
-                                ? opt.activeClass
-                                : "border-[var(--border-hairline)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-                            }`}
-                          >
-                            <span className={`h-2 w-2 shrink-0 rounded-full ${opt.dotClass}`} />
-                            <span className="truncate">{tr(opt.label, lang)}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                </div>
-
-                <div>
+              {/* Description + memory.log tip */}
+              <div>
+                <div className="mb-2 flex flex-wrap items-baseline justify-between gap-2">
                   <label
                     htmlFor="bug-description"
-                    className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
+                    className="text-[13.5px] font-bold text-[var(--text-primary)]"
                   >
-                    {copy.detailsLabel}{" "}
-                    <span className="text-[#DC405B] dark:text-[#FF647C]">*</span>
+                    {copy.descLabel} <span className="text-rose-500">*</span>
                   </label>
-                  <textarea
-                    id="bug-description"
-                    required
-                    rows={5}
-                    maxLength={2500}
-                    value={description}
-                    onChange={(e) => setDescription(e.target.value)}
-                    placeholder={copy.detailsPlaceholder}
-                    className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm leading-relaxed text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
+                  <span className="text-[12px] text-[var(--text-muted)]">{copy.descHint}</span>
+                </div>
+                <textarea
+                  id="bug-description"
+                  required
+                  rows={5}
+                  maxLength={2500}
+                  value={description}
+                  onChange={(e) => setDescription(e.target.value)}
+                  placeholder={copy.descPlaceholder}
+                  className="w-full resize-y rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 py-3 text-[15px] leading-[1.6] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                />
+                <div className="mt-2.5 flex items-start gap-2.5 rounded-2xl bg-[var(--tint-soft)] px-4 py-3 text-[13px] leading-[1.55] text-[var(--text-secondary)]">
+                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-[#1557E6] dark:text-[#FFD24A]" strokeWidth={2.2} />
+                  <span>
+                    {copy.memTipStart}{" "}
+                    <code className="rounded bg-black/5 px-1.5 py-0.5 font-mono text-[12px] font-semibold text-[var(--text-primary)] dark:bg-white/10">
+                      %APPDATA%\com.wizzly.app\memory.log
+                    </code>{" "}
+                    {copy.memTipEnd}
+                  </span>
+                </div>
+              </div>
+
+              {/* Image / Video Attachments Dropzone */}
+              <div className="space-y-3 border-t border-[var(--band-border)] pt-5">
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-[13.5px] font-bold text-[var(--text-primary)]">
+                    {copy.attachLabel}{" "}
+                    <span className="font-medium text-[var(--text-muted)]">({copy.optional})</span>
+                  </span>
+                  <span className="text-[12px] text-[var(--text-muted)]">{copy.attachHint}</span>
+                </div>
+
+                <div
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragOver(true);
+                  }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    addFiles(e.dataTransfer.files);
+                  }}
+                  onClick={() => fileInputRef.current?.click()}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
+                  className={`flex cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors ${
+                    dragOver
+                      ? "border-[#1557E6] bg-[var(--tint-soft)] dark:border-[#FFD24A]"
+                      : "border-[var(--band-border)] bg-[var(--bg-canvas)] hover:border-[var(--border-strong)]"
+                  }`}
+                >
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+                    onChange={(e) => {
+                      if (e.target.files) addFiles(e.target.files);
+                      e.target.value = "";
+                    }}
+                    className="hidden"
                   />
+                  <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-[var(--tint-soft)] text-[#1557E6] dark:text-[#FFD24A]">
+                    <ImagePlus className="h-5 w-5" strokeWidth={2.2} />
+                  </span>
+                  <p className="mt-2.5 text-[14px] font-bold text-[var(--text-primary)]">
+                    {copy.attachCta}
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-[var(--text-muted)]">{copy.attachPrivacy}</p>
                 </div>
 
-                <div className="grid gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="bug-name"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      {copy.nameLabel}
-                    </label>
-                    <input
-                      id="bug-name"
-                      type="text"
-                      maxLength={80}
-                      value={reporterName}
-                      onChange={(e) => setReporterName(e.target.value)}
-                      placeholder={copy.namePlaceholder}
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="bug-contact"
-                      className="mb-1.5 block text-xs font-semibold text-[var(--text-primary)]"
-                    >
-                      {copy.contactLabel}
-                    </label>
-                    <input
-                      id="bug-contact"
-                      type="text"
-                      maxLength={120}
-                      value={reporterContact}
-                      onChange={(e) => setReporterContact(e.target.value)}
-                      placeholder="Email / Telegram @username / Discord"
-                      className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2.5 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
-                    />
-                  </div>
-                </div>
-
-                {errorMsg && (
-                  <div className="flex items-start gap-2.5 rounded-2xl border border-[#DC405B]/35 bg-[#DC405B]/10 px-4 py-3 text-xs text-[#DC405B] dark:border-[#FF647C]/35 dark:bg-[#FF647C]/12 dark:text-[#FF647C]">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{errorMsg}</span>
+                {files.length > 0 && (
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    {files.map((item) => (
+                      <div
+                        key={item.id}
+                        className="relative flex items-center gap-2.5 overflow-hidden rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] p-2"
+                      >
+                        {item.previewUrl ? (
+                          <img
+                            src={item.previewUrl}
+                            alt={item.file.name}
+                            className="h-12 w-12 shrink-0 rounded-xl object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-[var(--tint-soft)] text-[#1557E6] dark:text-[#FFD24A]">
+                            <Film className="h-5 w-5" />
+                          </span>
+                        )}
+                        <div className="min-w-0 flex-1 pr-6">
+                          <p className="truncate text-[12.5px] font-bold text-[var(--text-primary)]">
+                            {item.file.name}
+                          </p>
+                          <p className="text-[11px] tabular-nums text-[var(--text-muted)]">
+                            {formatBytes(item.file.size)}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            removeFile(item.id);
+                          }}
+                          aria-label={`Remove ${item.file.name}`}
+                          className="absolute right-2 top-2 flex h-6 w-6 cursor-pointer items-center justify-center rounded-full bg-[var(--tint-soft)] text-[var(--text-secondary)] hover:bg-rose-500/15 hover:text-rose-500"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    ))}
                   </div>
                 )}
 
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-4">
-                  <p className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
-                    <ShieldCheck className="h-3.5 w-3.5 text-[#159B68] dark:text-[#38D996]" />
-                    {copy.privateHint}
-                  </p>
-
-                  <button
-                    type="submit"
-                    disabled={submitting}
-                    className="wizzly-btn-primary inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-xs font-semibold transition disabled:opacity-60 sm:text-sm"
+                <div>
+                  <label
+                    htmlFor="bug-media-link"
+                    className="mb-1.5 flex items-center gap-1.5 text-[13px] font-semibold text-[var(--text-secondary)]"
                   >
-                    {submitting ? (
-                      <>
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                        {copy.submitting}
-                      </>
-                    ) : (
-                      <>
-                        <Send className="h-3.5 w-3.5" />
-                        {copy.submitBtn}
-                      </>
-                    )}
-                  </button>
+                    <Link2 className="h-3.5 w-3.5" />
+                    <span>
+                      {copy.mediaLinkLabel} ({copy.optional})
+                    </span>
+                  </label>
+                  <input
+                    id="bug-media-link"
+                    type="url"
+                    maxLength={500}
+                    value={mediaLink}
+                    onChange={(e) => setMediaLink(e.target.value)}
+                    placeholder={copy.mediaLinkPlaceholder}
+                    className="w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 py-2.5 text-[14px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                  />
                 </div>
-              </form>
-            )}
+              </div>
+
+              {/* Optional Reporter Info */}
+              <div className="grid gap-4 border-t border-[var(--band-border)] pt-5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="bug-name"
+                    className="mb-2 block text-[13.5px] font-bold text-[var(--text-primary)]"
+                  >
+                    {copy.nameLabel}{" "}
+                    <span className="font-medium text-[var(--text-muted)]">({copy.optional})</span>
+                  </label>
+                  <input
+                    id="bug-name"
+                    type="text"
+                    maxLength={80}
+                    value={reporterName}
+                    onChange={(e) => setReporterName(e.target.value)}
+                    placeholder={copy.namePlaceholder}
+                    className="w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 py-2.5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="bug-contact"
+                    className="mb-2 block text-[13.5px] font-bold text-[var(--text-primary)]"
+                  >
+                    {copy.contactLabel}{" "}
+                    <span className="font-medium text-[var(--text-muted)]">({copy.optional})</span>
+                  </label>
+                  <input
+                    id="bug-contact"
+                    type="text"
+                    maxLength={120}
+                    value={reporterContact}
+                    onChange={(e) => setReporterContact(e.target.value)}
+                    placeholder={copy.contactPlaceholder}
+                    className="w-full rounded-2xl border border-[var(--band-border)] bg-[var(--bg-canvas)] px-4 py-2.5 text-[15px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:border-[#1557E6] focus:outline-none focus:ring-2 focus:ring-[#1557E6]/15 dark:focus:border-[#FFD24A] dark:focus:ring-[#FFD24A]/15"
+                  />
+                </div>
+              </div>
+
+              {errorMsg && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-[13.5px] text-rose-700 dark:text-rose-300">
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              {/* Submit Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--band-border)] pt-5">
+                <p className="inline-flex items-center gap-2 text-[13px] text-[var(--text-muted)]">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <span>{copy.privateHint}</span>
+                </p>
+
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="tap inline-flex h-12 cursor-pointer items-center gap-2 rounded-full bg-[#10204A] px-7 text-[14.5px] font-bold text-white transition-transform hover:-translate-y-0.5 disabled:opacity-60 dark:bg-white dark:text-[#09090B]"
+                >
+                  {submitting ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      <span>{uploadingFiles ? copy.uploading : copy.submitting}</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>{copy.submitBtn}</span>
+                      <Send className="h-4 w-4" strokeWidth={2.3} />
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Clean 3-Column Quick Help Strip */}
+          <div className="mt-6 grid gap-3.5 sm:grid-cols-3">
+            <Link
+              href="/tutorial/"
+              className="group flex flex-col justify-between rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FFD24A] text-[#10204A]">
+                  <BookOpen className="h-4 w-4" strokeWidth={2.2} />
+                </div>
+                <h3 className="font-display mt-3.5 text-[16.5px] font-bold text-[var(--text-primary)]">
+                  {copy.guideTitle}
+                </h3>
+                <p className="mt-1 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
+                  {copy.guideDesc}
+                </p>
+              </div>
+              <span className="mt-3.5 text-[12.5px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
+                {copy.guideAction}
+              </span>
+            </Link>
+
+            <a
+              href={`${WIZZLY_META.githubUrl}/issues`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--tint-soft)] text-[var(--text-primary)]">
+                  <ExternalLink className="h-4 w-4" strokeWidth={2.2} />
+                </div>
+                <h3 className="font-display mt-3.5 text-[16.5px] font-bold text-[var(--text-primary)]">
+                  {copy.ghTitle}
+                </h3>
+                <p className="mt-1 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
+                  {copy.ghDesc}
+                </p>
+              </div>
+              <span className="mt-3.5 text-[12.5px] font-bold text-[var(--text-secondary)]">
+                {copy.ghAction}
+              </span>
+            </a>
+
+            <a
+              href={TELEGRAM_GROUP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group flex flex-col justify-between rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-5 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+            >
+              <div>
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#1557E6] text-white">
+                  <Send className="h-4 w-4" strokeWidth={2.2} />
+                </div>
+                <h3 className="font-display mt-3.5 text-[16.5px] font-bold text-[var(--text-primary)]">
+                  {copy.tgTitle}
+                </h3>
+                <p className="mt-1 text-[13px] leading-[1.5] text-[var(--text-secondary)]">
+                  {copy.tgDesc}
+                </p>
+              </div>
+              <span className="mt-3.5 text-[12.5px] font-bold text-[var(--text-secondary)]">
+                {copy.tgAction}
+              </span>
+            </a>
           </div>
-
-          <aside className="space-y-4 lg:col-span-4">
-            <div className="surface-card rounded-3xl p-5 sm:p-6">
-              <div className="flex items-center gap-2">
-                <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#2878FF]/12 text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                  <Info className="h-3.5 w-3.5" />
-                </span>
-                <h2 className="text-sm font-bold text-[var(--text-primary)]">{copy.tipsTitle}</h2>
-              </div>
-              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {[copy.tip1, copy.tip2, copy.tip3].map((tip, i) => (
-                  <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2878FF] dark:bg-[#31C8FF]" />
-                    <span>{tip}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="surface-card rounded-3xl p-5 sm:p-6">
-              <h2 className="text-sm font-bold text-[var(--text-primary)]">{copy.helpTitle}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-                {copy.helpBody}
-              </p>
-
-              <div className="mt-4 space-y-2">
-                <Link
-                  href="/tutorial"
-                  className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]/40 dark:bg-[#1B2B49]/40"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <BookOpen className="h-3.5 w-3.5 text-[#2878FF] dark:text-[#31C8FF]" />
-                    {copy.browseTutorials}
-                  </span>
-                </Link>
-                <a
-                  href={`${WIZZLY_META.githubUrl}/issues`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] dark:bg-[#1B2B49]/40"
-                >
-                  <span>GitHub Issues</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                </a>
-                <a
-                  href={WIZZLY_META.donation.contact.telegramUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 px-3.5 py-2.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[var(--border-strong)] dark:bg-[#1B2B49]/40"
-                >
-                  <span>Telegram ({WIZZLY_META.donation.contact.telegramHandle})</span>
-                  <ExternalLink className="h-3.5 w-3.5 text-[var(--text-muted)]" />
-                </a>
-              </div>
-            </div>
-          </aside>
-        </div>
+        </section>
       </main>
 
       <SiteFooter lang={lang} />

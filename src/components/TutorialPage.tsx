@@ -1,30 +1,31 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Bug,
+  Check,
   CheckCircle2,
   ChevronDown,
-  ChevronRight,
+  Copy,
   Crown,
-  HelpCircle,
   Info,
+  KeyRound,
   Layers,
   LayoutGrid,
   Lightbulb,
   Rocket,
   Search,
   Sparkles,
-  Terminal,
   Wrench,
+  X,
 } from "lucide-react";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
+import { SubpageHero } from "@/components/SubpageHero";
+import { getTutorialHubCopy, type HubTopicId, type TutorialHubUiCopy } from "@/components/tutorialHubCopy";
 import {
   getAllWikiQaItems,
   TUTORIAL_ITEMS,
@@ -38,19 +39,31 @@ import {
 import { tr, type Lang } from "@/lib/i18n";
 import { useSiteLang } from "@/lib/sitePreferences";
 
-const CATEGORY_ICONS: Record<Exclude<TutorialCategory, "all">, React.ElementType> = {
-  "getting-started": Rocket,
-  dock: Layers,
-  notch: Sparkles,
-  spotlight: Terminal,
-  widgets: LayoutGrid,
-  pro: Crown,
-  troubleshooting: Wrench,
-};
+interface HubTopic {
+  id: HubTopicId;
+  categories: Exclude<TutorialCategory, "all">[];
+  icon: React.ElementType;
+  accentBg: string;
+  accentInk: string;
+}
 
-/**
- * Safely renders inline markdown spans (`code`, **bold**, *italic*) as React nodes.
- */
+const HUB_TOPICS: HubTopic[] = [
+  { id: "start", categories: ["getting-started"], icon: Rocket, accentBg: "bg-[#FFD24A]", accentInk: "text-[#10204A]" },
+  { id: "dock", categories: ["dock"], icon: Sparkles, accentBg: "bg-[#1557E6]", accentInk: "text-white" },
+  { id: "notch", categories: ["notch"], icon: Layers, accentBg: "bg-[#10B981]", accentInk: "text-white" },
+  { id: "widgets", categories: ["widgets"], icon: LayoutGrid, accentBg: "bg-[#F97316]", accentInk: "text-white" },
+  { id: "shortcuts", categories: ["spotlight"], icon: KeyRound, accentBg: "bg-[#6366F1]", accentInk: "text-white" },
+  { id: "pro", categories: ["pro", "troubleshooting"], icon: Wrench, accentBg: "bg-[#334155]", accentInk: "text-white" },
+];
+
+const FEATURED_IDS = [
+  "smartscreen-and-direct-install",
+  "liquid-glass-guide",
+  "wizzly-ai-byok-guide",
+  "google-calendar-and-pro-license",
+  "troubleshooting-games-uipi-languages",
+] as const;
+
 function RichInline({ text }: { text: string }) {
   const tokens = text.split(/(`[^`]+`|\*\*[^*]+\*\*|\*[^*]+\*)/g);
   return (
@@ -61,7 +74,7 @@ function RichInline({ text }: { text: string }) {
           return (
             <code
               key={idx}
-              className="mx-0.5 rounded-md border border-[var(--border-hairline)] bg-[var(--bg-elevated)]/90 px-1.5 py-0.5 font-mono text-[0.88em] font-semibold text-[#101D36] dark:border-[#2C4266] dark:bg-[#172644] dark:text-[#7CE0FF]"
+              className="mx-0.5 rounded-md border border-[var(--band-border)] bg-[var(--tint-soft)] px-1.5 py-0.5 font-mono text-[0.86em] font-semibold text-[var(--text-primary)]"
             >
               {part.slice(1, -1)}
             </code>
@@ -69,14 +82,14 @@ function RichInline({ text }: { text: string }) {
         }
         if (part.startsWith("**") && part.endsWith("**") && part.length >= 4) {
           return (
-            <strong key={idx} className="font-semibold text-[var(--text-primary)]">
+            <strong key={idx} className="font-bold text-[var(--text-primary)]">
               <RichInline text={part.slice(2, -2)} />
             </strong>
           );
         }
         if (part.startsWith("*") && part.endsWith("*") && part.length >= 2) {
           return (
-            <em key={idx} className="italic text-[var(--text-secondary)]">
+            <em key={idx} className="italic">
               {part.slice(1, -1)}
             </em>
           );
@@ -87,39 +100,72 @@ function RichInline({ text }: { text: string }) {
   );
 }
 
-function TierBadge({
-  tier,
-  labels,
-}: {
-  tier: DocTier;
-  labels: { free: string; pro: string; mixed: string };
-}) {
+function TierPill({ tier, hub }: { tier: DocTier; hub: TutorialHubUiCopy }) {
   if (tier === "pro") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[#C78318]/35 bg-[#C78318]/12 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#9B620E] dark:border-[#FFBD59]/35 dark:bg-[#FFBD59]/12 dark:text-[#FFBD59]">
-        <Crown className="h-2.5 w-2.5" />
-        {labels.pro}
+      <span className="inline-flex items-center gap-1 rounded-full bg-[#FFD24A]/25 px-2.5 py-0.5 text-[11.5px] font-bold text-[#7C5200] dark:bg-[#FFD24A]/18 dark:text-[#FFD24A]">
+        <Crown className="h-3 w-3" strokeWidth={2.4} />
+        {hub.tierPro}
       </span>
     );
   }
   if (tier === "mixed") {
     return (
-      <span className="inline-flex items-center gap-1 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2878FF] dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-        {labels.mixed}
+      <span className="inline-flex items-center rounded-full bg-[var(--tint-soft)] px-2.5 py-0.5 text-[11.5px] font-bold text-[#1557E6] dark:text-[#93C5FD]">
+        {hub.tierMixed}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1 rounded-full border border-[#159B68]/30 bg-[#159B68]/10 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#159B68] dark:border-[#38D996]/30 dark:bg-[#38D996]/12 dark:text-[#38D996]">
-      {labels.free}
+    <span className="inline-flex items-center rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11.5px] font-bold text-emerald-700 dark:bg-emerald-400/15 dark:text-emerald-300">
+      {hub.tierFree}
     </span>
   );
 }
 
-function WikiBlockView({ block }: { block: WikiBlock }) {
+function CodeBlock({
+  caption,
+  content,
+  hub,
+}: {
+  caption?: string;
+  content: string;
+  hub: TutorialHubUiCopy;
+}) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = () => {
+    navigator.clipboard?.writeText(content).catch(() => {});
+    setCopied(true);
+    window.setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="overflow-hidden rounded-2xl border border-white/10 bg-[#0F172A] text-[#E2E8F0] dark:bg-[#111115]">
+      <div className="flex items-center justify-between border-b border-white/10 px-4 py-2">
+        <span className="font-mono text-[12px] font-semibold text-white/65">
+          {caption ?? "Command"}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="tap inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[12px] font-bold text-white transition-colors hover:bg-white/20"
+        >
+          {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+          <span>{copied ? hub.copied : hub.copy}</span>
+        </button>
+      </div>
+      <pre className="menu-scroll overflow-x-auto p-4 font-mono text-[13px] leading-[1.6]">
+        {content}
+      </pre>
+    </div>
+  );
+}
+
+function WikiBlockView({ block, hub }: { block: WikiBlock; hub: TutorialHubUiCopy }) {
   if (block.type === "paragraph") {
     return (
-      <p className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
+      <p className="text-[16px] leading-[1.72] text-[var(--text-secondary)]">
         <RichInline text={block.text} />
       </p>
     );
@@ -127,16 +173,13 @@ function WikiBlockView({ block }: { block: WikiBlock }) {
 
   if (block.type === "steps") {
     return (
-      <ol className="space-y-2.5">
+      <ol className="divide-y divide-[var(--band-border)]">
         {block.items.map((step, i) => (
-          <li
-            key={i}
-            className="flex items-start gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/75 p-3.5 transition hover:border-[var(--border-strong)]"
-          >
-            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#2878FF]/12 font-mono text-[11px] font-bold text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-              {String(i + 1).padStart(2, "0")}
+          <li key={i} className="flex items-start gap-3.5 py-3.5 first:pt-1 last:pb-1">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tint-soft)] text-[13px] font-extrabold tabular-nums text-[#1557E6] dark:text-[#FFD24A]">
+              {i + 1}
             </span>
-            <p className="pt-0.5 text-[13px] leading-relaxed text-[var(--text-primary)]">
+            <p className="pt-0.5 text-[15.5px] leading-[1.68] text-[var(--text-primary)]">
               <RichInline text={step} />
             </p>
           </li>
@@ -147,13 +190,16 @@ function WikiBlockView({ block }: { block: WikiBlock }) {
 
   if (block.type === "bullets") {
     return (
-      <ul className="space-y-2">
+      <ul className="space-y-2.5">
         {block.items.map((item, i) => (
           <li
             key={i}
-            className="flex items-start gap-2.5 rounded-xl border border-[var(--border-hairline)]/80 bg-[var(--bg-canvas)]/60 px-3.5 py-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]"
+            className="flex items-start gap-3 text-[15.5px] leading-[1.68] text-[var(--text-secondary)]"
           >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2878FF] dark:text-[#31C8FF]" />
+            <CheckCircle2
+              className="mt-1 h-4 w-4 shrink-0 text-[#1557E6] dark:text-[#FFD24A]"
+              strokeWidth={2.4}
+            />
             <span>
               <RichInline text={item} />
             </span>
@@ -168,32 +214,29 @@ function WikiBlockView({ block }: { block: WikiBlock }) {
     const styles =
       tone === "warning"
         ? {
-            wrap: "border-[#C78318]/35 bg-[#C78318]/10 dark:border-[#FFBD59]/30 dark:bg-[#FFBD59]/[0.08]",
-            icon: "text-[#C78318] dark:text-[#FFBD59]",
-            title: "text-[#9B620E] dark:text-[#FFBD59]",
+            wrap: "border-amber-500/25 bg-[#FFF7E0] dark:border-amber-400/25 dark:bg-amber-400/10",
+            title: "text-amber-900 dark:text-amber-300",
             Icon: AlertTriangle,
           }
         : tone === "tip"
           ? {
-              wrap: "border-[#159B68]/30 bg-[#159B68]/10 dark:border-[#38D996]/30 dark:bg-[#38D996]/[0.08]",
-              icon: "text-[#159B68] dark:text-[#38D996]",
-              title: "text-[#0F7B52] dark:text-[#38D996]",
+              wrap: "border-emerald-500/20 bg-[#ECFDF5] dark:border-emerald-400/22 dark:bg-emerald-400/10",
+              title: "text-emerald-900 dark:text-emerald-300",
               Icon: Lightbulb,
             }
           : {
-              wrap: "border-[#2878FF]/25 bg-[#2878FF]/8 dark:border-[#31C8FF]/25 dark:bg-[#31C8FF]/[0.08]",
-              icon: "text-[#2878FF] dark:text-[#31C8FF]",
-              title: "text-[#1765E8] dark:text-[#31C8FF]",
+              wrap: "border-[#1557E6]/18 bg-[#EBF3FF] dark:border-blue-400/22 dark:bg-blue-400/10",
+              title: "text-[#10204A] dark:text-blue-300",
               Icon: Info,
             };
 
     const IconComp = styles.Icon;
     return (
-      <div className={`flex items-start gap-3 rounded-2xl border p-3.5 ${styles.wrap}`}>
-        <IconComp className={`mt-0.5 h-4 w-4 shrink-0 ${styles.icon}`} />
-        <div className="min-w-0 text-[12.5px] leading-relaxed text-[var(--text-secondary)]">
+      <div className={`flex items-start gap-3.5 rounded-2xl border p-4 sm:p-5 ${styles.wrap}`}>
+        <IconComp className={`mt-0.5 h-5 w-5 shrink-0 ${styles.title}`} strokeWidth={2.2} />
+        <div className="min-w-0 text-[15px] leading-[1.65] text-[var(--text-secondary)]">
           {block.title && (
-            <p className={`mb-0.5 font-semibold ${styles.title}`}>{block.title}</p>
+            <p className={`mb-1 text-[14.5px] font-bold ${styles.title}`}>{block.title}</p>
           )}
           <p>
             <RichInline text={block.text} />
@@ -205,30 +248,28 @@ function WikiBlockView({ block }: { block: WikiBlock }) {
 
   if (block.type === "table") {
     return (
-      <div className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/65">
-        <table className="w-full border-collapse text-left text-[12.5px]">
+      <div className="overflow-x-auto rounded-2xl border border-[var(--band-border)] bg-[var(--bg-surface)]">
+        <table className="w-full min-w-[460px] border-collapse text-left text-[14.5px]">
           <thead>
-            <tr className="border-b border-[var(--border-hairline)] bg-[var(--bg-elevated)]/65">
+            <tr className="bg-[var(--tint-soft)]">
               {block.headers.map((h, i) => (
-                <th
-                  key={i}
-                  className="px-3.5 py-2.5 font-mono text-[10.5px] font-semibold uppercase tracking-wider text-[var(--text-primary)]"
-                >
+                <th key={i} className="px-4 py-3 font-bold text-[var(--text-primary)]">
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-[var(--border-hairline)]/70">
+          <tbody className="divide-y divide-[var(--band-border)]">
             {block.rows.map((row, rIdx) => (
-              <tr
-                key={rIdx}
-                className="transition hover:bg-[var(--bg-elevated)]/35"
-              >
+              <tr key={rIdx}>
                 {row.map((cell, cIdx) => (
                   <td
                     key={cIdx}
-                    className="px-3.5 py-2.5 align-top leading-relaxed text-[var(--text-secondary)]"
+                    className={`px-4 py-3 align-top leading-relaxed ${
+                      cIdx === 0
+                        ? "font-semibold text-[var(--text-primary)]"
+                        : "text-[var(--text-secondary)]"
+                    }`}
                   >
                     <RichInline text={cell} />
                   </td>
@@ -242,48 +283,21 @@ function WikiBlockView({ block }: { block: WikiBlock }) {
   }
 
   if (block.type === "code") {
-    return (
-      <div className="overflow-hidden rounded-2xl border border-[var(--border-hairline)] bg-[#0C152B] text-[#E6EEFF] dark:border-[#263957] dark:bg-[#070E20]">
-        {block.caption && (
-          <div className="border-b border-white/10 bg-white/[0.03] px-3.5 py-2 font-mono text-[10.5px] font-semibold text-[#8CB4FF]">
-            {block.caption}
-          </div>
-        )}
-        <pre className="overflow-x-auto p-3.5 font-mono text-[11.5px] leading-[1.45] text-[#D7E4FF]">
-          {block.content}
-        </pre>
-      </div>
-    );
+    return <CodeBlock caption={block.caption} content={block.content} hub={hub} />;
   }
 
   if (block.type === "qa") {
     return (
-      <div className="space-y-2.5">
+      <div className="divide-y divide-[var(--band-border)] overflow-hidden rounded-2xl border border-[var(--band-border)] bg-[var(--bg-surface)]">
         {block.items.map((qa, idx) => (
-          <details
-            key={idx}
-            open
-            className="group rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/75 transition open:border-[#2878FF]/30 dark:open:border-[#31C8FF]/30"
-          >
-            <summary className="flex cursor-pointer list-none items-start justify-between gap-3 p-3.5 text-[13px] font-semibold text-[var(--text-primary)] marker:hidden">
-              <span className="flex items-start gap-2.5">
-                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#2878FF]/12 font-mono text-[10px] font-bold text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                  Q
-                </span>
-                <span className="leading-snug">{qa.q}</span>
-              </span>
-              <ChevronDown className="mt-0.5 h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+          <details key={idx} className="group" open={idx === 0}>
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-bold text-[var(--text-primary)] marker:hidden">
+              <span>{qa.q}</span>
+              <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
             </summary>
-            <div className="border-t border-[var(--border-hairline)]/70 px-3.5 pb-3.5 pt-2.5 text-[13px] leading-relaxed text-[var(--text-secondary)]">
-              <div className="flex items-start gap-2.5">
-                <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-md bg-[#159B68]/12 font-mono text-[10px] font-bold text-[#159B68] dark:bg-[#38D996]/15 dark:text-[#38D996]">
-                  A
-                </span>
-                <p className="min-w-0 flex-1">
-                  <RichInline text={qa.a} />
-                </p>
-              </div>
-            </div>
+            <p className="px-5 pb-4 text-[15px] leading-[1.68] text-[var(--text-secondary)]">
+              <RichInline text={qa.a} />
+            </p>
           </details>
         ))}
       </div>
@@ -302,667 +316,593 @@ function getSectionsSearchText(sections: WikiSection[] | undefined): string {
       if (block.type === "paragraph") chunks.push(block.text);
       else if (block.type === "steps" || block.type === "bullets") chunks.push(block.items.join(" "));
       else if (block.type === "callout") chunks.push(block.title ?? "", block.text);
-      else if (block.type === "table") {
-        chunks.push(block.headers.join(" "), block.rows.flat().join(" "));
-      } else if (block.type === "qa") {
-        chunks.push(block.items.map((i) => `${i.q} ${i.a}`).join(" "));
-      }
+      else if (block.type === "table") chunks.push(block.headers.join(" "), block.rows.flat().join(" "));
+      else if (block.type === "qa") chunks.push(block.items.map((i) => `${i.q} ${i.a}`).join(" "));
     }
   }
   return chunks.join(" ").toLowerCase();
 }
 
-function getGuideBadgeMeta(item: TutorialItem, lang: Lang, copy: (typeof TUTORIAL_UI_COPY)["en"]) {
-  const sections = item.sections?.[lang] ?? item.sections?.en;
-  if (sections && sections.length > 0) {
-    const qaCount = sections.reduce(
-      (acc, sec) =>
-        acc +
-        sec.blocks.reduce((bAcc, b) => (b.type === "qa" ? bAcc + b.items.length : bAcc), 0),
-      0
-    );
-    if (qaCount > 0) {
-      return `${sections.length} ${copy.sectionsUnit} · ${qaCount} ${copy.qaUnit}`;
-    }
-    return `${sections.length} ${copy.sectionsUnit}`;
-  }
-  const steps = item.steps?.[lang] ?? item.steps?.en ?? [];
-  return `${steps.length} ${copy.stepsUnit}`;
+function findTopicForItem(item: TutorialItem): HubTopic {
+  return (
+    HUB_TOPICS.find((t) => t.categories.includes(item.category)) ?? HUB_TOPICS[0]
+  );
 }
 
 export function TutorialPage() {
   const { lang, setLang } = useSiteLang("en");
-  const copy = TUTORIAL_UI_COPY[lang] ?? TUTORIAL_UI_COPY.en;
+  const ui = TUTORIAL_UI_COPY[lang] ?? TUTORIAL_UI_COPY.en;
+  const hub = getTutorialHubCopy(lang);
+  const searchRef = useRef<HTMLInputElement>(null);
 
-  const [activeTab, setActiveTab] = useState<"guides" | "qa">("guides");
-  const [selectedCategory, setSelectedCategory] = useState<TutorialCategory>("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedId, setSelectedId] = useState<string>(TUTORIAL_ITEMS[0]?.id ?? "");
-  const [openQaId, setOpenQaId] = useState<string | null>(null);
+  const [selectedTopicId, setSelectedTopicId] = useState<HubTopicId | null>(null);
+  const [selectedGuideId, setSelectedGuideId] = useState<string | null>(null);
 
-  // Support URL query params (?guide=..., ?tab=qa, ?category=...) & hash anchors
+  // Support URL deep links (?guide=..., ?topic=..., ?category=...)
   useEffect(() => {
     if (typeof window === "undefined") return;
     const params = new URLSearchParams(window.location.search);
     const guideParam = params.get("guide");
-    const tabParam = params.get("tab");
+    const topicParam = params.get("topic") as HubTopicId | null;
     const catParam = params.get("category") as TutorialCategory | null;
 
-    if (tabParam === "qa") {
-      setActiveTab("qa");
-    }
-    if (catParam && Object.keys(copy.categories).includes(catParam)) {
-      setSelectedCategory(catParam);
-    }
     if (guideParam) {
-      const found = TUTORIAL_ITEMS.find(
-        (i) => i.id === guideParam || i.slug === guideParam
-      );
+      const found = TUTORIAL_ITEMS.find((i) => i.id === guideParam || i.slug === guideParam);
       if (found) {
-        setSelectedId(found.id);
-        setActiveTab("guides");
+        setSelectedGuideId(found.id);
+        setSelectedTopicId(findTopicForItem(found).id);
+        return;
       }
     }
-  }, [copy.categories]);
+    if (topicParam && HUB_TOPICS.some((t) => t.id === topicParam)) {
+      setSelectedTopicId(topicParam);
+      return;
+    }
+    if (catParam && catParam !== "all") {
+      const topic = HUB_TOPICS.find((t) => t.categories.includes(catParam));
+      if (topic) setSelectedTopicId(topic.id);
+    }
+  }, []);
 
-  const tierLabels = useMemo(
-    () => ({
-      free: copy.tierFree,
-      pro: copy.tierPro,
-      mixed: copy.tierMixed,
-    }),
-    [copy.tierFree, copy.tierPro, copy.tierMixed]
-  );
+  // Ctrl+K / Cmd+K shortcut to focus search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setSelectedGuideId(null);
+        window.setTimeout(() => searchRef.current?.focus(), 20);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
-  const filteredItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+  const allQaItems = useMemo(() => getAllWikiQaItems(lang), [lang]);
+
+  const query = searchQuery.trim().toLowerCase();
+
+  const matchingGuides = useMemo(() => {
+    if (!query) return [];
     return TUTORIAL_ITEMS.filter((item) => {
-      if (selectedCategory !== "all" && item.category !== selectedCategory) return false;
-      if (!q) return true;
       const title = tr(item.title, lang).toLowerCase();
       const summary = tr(item.summary, lang).toLowerCase();
       const stepsText = (item.steps?.[lang] ?? item.steps?.en ?? []).join(" ").toLowerCase();
       const sectionsText = getSectionsSearchText(item.sections?.[lang] ?? item.sections?.en);
       return (
-        title.includes(q) ||
-        summary.includes(q) ||
-        stepsText.includes(q) ||
-        sectionsText.includes(q)
+        title.includes(query) ||
+        summary.includes(query) ||
+        stepsText.includes(query) ||
+        sectionsText.includes(query)
       );
     });
-  }, [searchQuery, selectedCategory, lang]);
+  }, [query, lang]);
 
-  const allQaItems = useMemo(() => getAllWikiQaItems(lang), [lang]);
+  const matchingQa = useMemo(() => {
+    if (!query) return [];
+    return allQaItems
+      .filter(
+        (qa) =>
+          qa.q.toLowerCase().includes(query) ||
+          qa.a.toLowerCase().includes(query) ||
+          qa.guideTitle.toLowerCase().includes(query)
+      )
+      .slice(0, 8);
+  }, [allQaItems, query]);
 
-  const filteredQaItems = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return allQaItems.filter((qa) => {
-      if (selectedCategory !== "all" && qa.category !== selectedCategory) return false;
-      if (!q) return true;
-      return (
-        qa.q.toLowerCase().includes(q) ||
-        qa.a.toLowerCase().includes(q) ||
-        qa.guideTitle.toLowerCase().includes(q) ||
-        qa.sectionTitle.toLowerCase().includes(q)
-      );
-    });
-  }, [allQaItems, searchQuery, selectedCategory]);
+  const activeTopic = useMemo(
+    () => (selectedTopicId ? HUB_TOPICS.find((t) => t.id === selectedTopicId) ?? null : null),
+    [selectedTopicId]
+  );
 
-  const activeItem: TutorialItem | null = useMemo(() => {
-    if (filteredItems.length === 0) return null;
-    return filteredItems.find((item) => item.id === selectedId) ?? filteredItems[0];
-  }, [filteredItems, selectedId]);
+  const topicItems = useMemo(() => {
+    if (!activeTopic) return [];
+    return TUTORIAL_ITEMS.filter((i) => activeTopic.categories.includes(i.category));
+  }, [activeTopic]);
 
-  const activeIndex = activeItem
-    ? filteredItems.findIndex((item) => item.id === activeItem.id)
+  const activeGuide = useMemo(
+    () => (selectedGuideId ? TUTORIAL_ITEMS.find((i) => i.id === selectedGuideId) ?? null : null),
+    [selectedGuideId]
+  );
+
+  const featuredGuides = useMemo(
+    () =>
+      FEATURED_IDS.map((id) => TUTORIAL_ITEMS.find((i) => i.id === id)).filter(
+        (item): item is TutorialItem => Boolean(item)
+      ),
+    []
+  );
+
+  const activeIndex = activeGuide
+    ? TUTORIAL_ITEMS.findIndex((item) => item.id === activeGuide.id)
     : -1;
-  const prevItem = activeIndex > 0 ? filteredItems[activeIndex - 1] : null;
-  const nextItem =
-    activeIndex >= 0 && activeIndex < filteredItems.length - 1
-      ? filteredItems[activeIndex + 1]
+  const prevGuide = activeIndex > 0 ? TUTORIAL_ITEMS[activeIndex - 1] : null;
+  const nextGuide =
+    activeIndex >= 0 && activeIndex < TUTORIAL_ITEMS.length - 1
+      ? TUTORIAL_ITEMS[activeIndex + 1]
       : null;
 
-  const activeSections = activeItem
-    ? (activeItem.sections?.[lang] ?? activeItem.sections?.en ?? null)
+  const activeSections = activeGuide
+    ? (activeGuide.sections?.[lang] ?? activeGuide.sections?.en ?? null)
     : null;
-  const activeSteps = activeItem
-    ? (activeItem.steps?.[lang] ?? activeItem.steps?.en ?? [])
+  const activeSteps = activeGuide
+    ? (activeGuide.steps?.[lang] ?? activeGuide.steps?.en ?? [])
     : [];
 
-  const jumpToGuideSection = (guideId: string, sectionId?: string) => {
-    setActiveTab("guides");
-    setSelectedCategory("all");
+  const openGuide = (id: string, sectionId?: string) => {
+    const found = TUTORIAL_ITEMS.find((i) => i.id === id);
+    if (!found) return;
+    setSelectedGuideId(found.id);
+    setSelectedTopicId(findTopicForItem(found).id);
     setSearchQuery("");
-    setSelectedId(guideId);
-    if (sectionId && typeof window !== "undefined") {
-      window.setTimeout(() => {
-        const el = document.getElementById(`wiki-sec-${sectionId}`);
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
-      }, 120);
+    if (typeof window !== "undefined") {
+      if (sectionId) {
+        window.setTimeout(() => {
+          document.getElementById(`wiki-sec-${sectionId}`)?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+          });
+        }, 80);
+      } else {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    }
+  };
+
+  const openTopic = (topicId: HubTopicId) => {
+    setSelectedTopicId(topicId);
+    setSelectedGuideId(null);
+    setSearchQuery("");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const goHomeHub = () => {
+    setSelectedGuideId(null);
+    setSelectedTopicId(null);
+    setSearchQuery("");
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
   };
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
-      <div
-        aria-hidden="true"
-        className="hero-atmosphere pointer-events-none fixed inset-x-0 top-0 -z-10 h-[500px]"
-      />
-      <div
-        aria-hidden="true"
-        className="bg-architectural-grid pointer-events-none fixed inset-x-0 top-0 -z-10 h-[420px]"
-        style={{
-          maskImage: "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-          WebkitMaskImage:
-            "radial-gradient(ellipse 70% 62% at 50% 0%, black 15%, transparent 78%)",
-        }}
-      />
-
       <SiteHeader lang={lang} onSelectLang={setLang} />
 
-      <main className="mx-auto max-w-6xl px-4 pb-24 pt-7 sm:px-6 sm:pt-10">
-        {/* Clean Single Breadcrumb Row */}
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-secondary)] transition hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          {copy.backHome}
-        </Link>
-
-        {/* Compact Page Header */}
-        <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.3 }}
-          className="mt-4 flex flex-col justify-between gap-4 border-b border-[var(--border-hairline)] pb-6 md:flex-row md:items-end"
-        >
-          <div className="max-w-2xl">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/25 bg-[#2878FF]/10 px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:border-[#31C8FF]/25 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-              <BookOpen className="h-3 w-3" />
-              {copy.badge}
-            </span>
-            <h1 className="mt-3 text-3xl font-bold tracking-[-0.035em] text-[var(--text-primary)] sm:text-4xl">
-              {copy.heading}
-            </h1>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--text-secondary)]">
-              {copy.subheading}
-            </p>
-          </div>
-
-          {/* Search Field aligned beside Title */}
-          <div className="relative w-full shrink-0 md:w-72">
-            <Search className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[var(--text-muted)]" />
+      {!activeGuide && (
+        <SubpageHero title={hub.heroTitle} subtitle={hub.heroSub}>
+          <div className="mx-auto flex max-w-[540px] items-center gap-2.5 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-[var(--text-primary)] shadow-[0_12px_30px_rgba(16,32,74,0.1)] focus-within:ring-2 focus-within:ring-[#1557E6]/35 dark:shadow-none dark:focus-within:ring-[#FFD24A]/35">
+            <Search className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)]" strokeWidth={2.3} />
             <input
-              type="text"
+              ref={searchRef}
+              type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                activeTab === "qa" ? copy.searchQaPlaceholder : copy.searchPlaceholder
-              }
-              className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] py-2.5 pl-9 pr-3 text-xs text-[var(--text-primary)] shadow-xs placeholder:text-[var(--text-muted)] focus:border-[#2878FF] focus:outline-none dark:focus:border-[#31C8FF]"
+              placeholder={hub.searchPlaceholder}
+              className="min-w-0 flex-1 bg-transparent text-[15px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
             />
-          </div>
-        </motion.div>
-
-        {/* Mode Switcher: Wiki & Tutorials vs Q&A Explorer */}
-        <section className="mt-6 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className="inline-flex rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-1 shadow-xs">
+            {searchQuery ? (
               <button
                 type="button"
-                onClick={() => setActiveTab("guides")}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                  activeTab === "guides"
-                    ? "bg-[#2878FF] text-white shadow-[0_6px_16px_-6px_rgba(40,120,255,0.65)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
+                onClick={() => setSearchQuery("")}
+                className="tap inline-flex cursor-pointer items-center gap-1 rounded-full bg-[var(--tint-soft)] px-2.5 py-1 text-[12px] font-bold text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
               >
-                <BookOpen className="h-3.5 w-3.5" />
-                <span>{copy.tabGuides}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
-                    activeTab === "guides"
-                      ? "bg-white/20 text-white"
-                      : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                  }`}
-                >
-                  {TUTORIAL_ITEMS.length}
-                </span>
+                <X className="h-3.5 w-3.5" />
+                <span>{hub.clear}</span>
               </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("qa")}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-semibold transition ${
-                  activeTab === "qa"
-                    ? "bg-[#2878FF] text-white shadow-[0_6px_16px_-6px_rgba(40,120,255,0.65)]"
-                    : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                }`}
-              >
-                <HelpCircle className="h-3.5 w-3.5" />
-                <span>{copy.tabQa}</span>
-                <span
-                  className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
-                    activeTab === "qa"
-                      ? "bg-white/20 text-white"
-                      : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                  }`}
-                >
-                  {allQaItems.length}
-                </span>
-              </button>
-            </div>
-
-            <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
-              <Link
-                href="/#faq"
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[#2878FF]/40 hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
-              >
-                <HelpCircle className="h-3 w-3" />
-                {copy.quickFaq}
-              </Link>
-              <Link
-                href="/bug-report"
-                className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 text-[11px] font-medium text-[var(--text-secondary)] transition hover:border-[#DC405B]/40 hover:text-[#DC405B] dark:hover:text-[#FF647C]"
-              >
-                <Bug className="h-3 w-3" />
-                {copy.reportBug}
-              </Link>
-            </div>
-          </div>
-
-          {/* Clean Category Filter Pills */}
-          <div className="flex flex-wrap items-center gap-1.5">
-            {(Object.keys(copy.categories) as TutorialCategory[]).map((cat) => {
-              const count =
-                activeTab === "qa"
-                  ? cat === "all"
-                    ? allQaItems.length
-                    : allQaItems.filter((q) => q.category === cat).length
-                  : cat === "all"
-                    ? TUTORIAL_ITEMS.length
-                    : TUTORIAL_ITEMS.filter((i) => i.category === cat).length;
-              if (count === 0 && cat !== "all") return null;
-              const active = selectedCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  onClick={() => setSelectedCategory(cat)}
-                  className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                    active
-                      ? "border-[#2878FF] bg-[#2878FF] text-white shadow-[0_6px_16px_-6px_rgba(40,120,255,0.65)]"
-                      : "border-[var(--border-hairline)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                  }`}
-                >
-                  <span>{copy.categories[cat]}</span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 font-mono text-[10px] ${
-                      active
-                        ? "bg-white/20 text-white"
-                        : "bg-[var(--bg-elevated)] text-[var(--text-muted)]"
-                    }`}
-                  >
-                    {count}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          {activeTab === "qa" ? (
-            /* Q&A Explorer View */
-            filteredQaItems.length === 0 ? (
-              <div className="surface-card flex flex-col items-center justify-center gap-3 rounded-3xl p-10 text-center">
-                <p className="font-mono text-xs text-[var(--text-muted)]">
-                  “{searchQuery || copy.categories[selectedCategory]}” — 0
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setSelectedCategory("all");
-                    setSearchQuery("");
-                  }}
-                  className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]/45"
-                >
-                  {copy.categories.all}
-                </button>
-              </div>
             ) : (
-              <div className="grid gap-3">
-                {filteredQaItems.map((qa, idx) => {
-                  const isOpen =
-                    openQaId === qa.id ||
-                    Boolean(searchQuery.trim()) ||
-                    (openQaId === null && idx === 0);
-                  const CatIcon = CATEGORY_ICONS[qa.category];
-                  return (
-                    <div
-                      key={qa.id}
-                      className="surface-card overflow-hidden rounded-2xl transition hover:border-[var(--border-strong)]"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setOpenQaId(isOpen && !searchQuery.trim() ? "" : qa.id)}
-                        aria-expanded={isOpen}
-                        className="flex w-full items-start justify-between gap-4 p-4 text-left sm:p-5"
-                      >
-                        <div className="min-w-0 flex-1">
-                          <div className="mb-2 flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex items-center gap-1 rounded-full border border-[#2878FF]/20 bg-[#2878FF]/8 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#2878FF] dark:border-[#31C8FF]/20 dark:bg-[#31C8FF]/10 dark:text-[#31C8FF]">
-                              <CatIcon className="h-2.5 w-2.5" />
-                              {copy.categories[qa.category]}
-                            </span>
-                            <TierBadge tier={qa.tier} labels={tierLabels} />
-                            <span className="truncate font-mono text-[10px] text-[var(--text-muted)]">
-                              {qa.guideTitle}
-                            </span>
-                          </div>
-                          <p className="text-sm font-semibold leading-snug text-[var(--text-primary)] sm:text-[15px]">
-                            {qa.q}
-                          </p>
-                        </div>
-                        <ChevronDown
-                          className={`mt-1 h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${
-                            isOpen ? "rotate-180 text-[#2878FF] dark:text-[#31C8FF]" : ""
-                          }`}
-                        />
-                      </button>
+              <kbd className="hidden rounded-full border border-[var(--band-border)] bg-[var(--tint-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold text-[var(--text-muted)] sm:inline-flex">
+                Ctrl K
+              </kbd>
+            )}
+          </div>
+        </SubpageHero>
+      )}
 
-                      {isOpen && (
-                        <div className="border-t border-[var(--border-hairline)] bg-[var(--bg-canvas)]/45 px-4 pb-4 pt-3.5 sm:px-5 sm:pb-5">
-                          <p className="text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
-                            <RichInline text={qa.a} />
-                          </p>
-                          <div className="mt-3 flex items-center justify-end">
-                            <button
-                              type="button"
-                              onClick={() => jumpToGuideSection(qa.guideId, qa.sectionId)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/30 bg-[#2878FF]/8 px-3 py-1 text-[11px] font-semibold text-[#2878FF] transition hover:bg-[#2878FF]/15 dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/10 dark:text-[#31C8FF]"
-                            >
-                              <span>{copy.openFullGuide}</span>
-                              <ArrowRight className="h-3 w-3" />
-                            </button>
-                          </div>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+      <main
+        className={`mx-auto max-w-[1160px] px-4 pb-16 sm:px-6 ${
+          activeGuide ? "pt-24 sm:pt-28" : "pt-4 sm:pt-6"
+        }`}
+      >
+        {activeGuide ? (
+          <div className="mx-auto max-w-[760px] pt-2">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={goHomeHub}
+                  className="tap inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--tint-soft)] px-4 py-1.5 text-[13.5px] font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--tint)]"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2.3} />
+                  <span>{hub.allTopics}</span>
+                </button>
+                {activeTopic && (
+                  <button
+                    type="button"
+                    onClick={() => openTopic(activeTopic.id)}
+                    className="tap inline-flex cursor-pointer items-center rounded-full px-3 py-1.5 text-[13.5px] font-semibold text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+                  >
+                    / {hub.topics[activeTopic.id].title}
+                  </button>
+                )}
               </div>
-            )
-          ) : filteredItems.length === 0 ? (
-            <div className="surface-card flex flex-col items-center justify-center gap-3 rounded-3xl p-10 text-center">
-              <p className="font-mono text-xs text-[var(--text-muted)]">
-                “{searchQuery || copy.categories[selectedCategory]}” — 0
-              </p>
               <button
                 type="button"
-                onClick={() => {
-                  setSelectedCategory("all");
-                  setSearchQuery("");
-                }}
-                className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition hover:border-[#2878FF]/45"
+                onClick={goHomeHub}
+                className="tap inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-3 py-1 text-[12.5px] font-semibold text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
               >
-                {copy.categories.all}
+                <Search className="h-3.5 w-3.5" />
+                <span>{ui.searchPlaceholder.split(",")[0]}</span>
               </button>
             </div>
-          ) : (
-            /* Split Docs Layout: Topic Selector Rail (Left) + Rich Wiki Reader (Right) */
-            <div className="grid items-start gap-6 lg:grid-cols-[330px_1fr]">
-              {/* Left Topic Selector Rail */}
-              <aside className="space-y-2 lg:sticky lg:top-20">
-                {filteredItems.map((item) => {
-                  const isSelected = activeItem?.id === item.id;
-                  const Icon = CATEGORY_ICONS[item.category];
-                  const itemSections = item.sections?.[lang] ?? item.sections?.en;
-                  const itemSteps = item.steps?.[lang] ?? item.steps?.en ?? [];
 
-                  return (
-                    <div key={item.id}>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedId(item.id)}
-                        aria-expanded={isSelected}
-                        className={`group flex w-full items-start gap-3 rounded-2xl border p-3.5 text-left transition ${
-                          isSelected
-                            ? "border-[#2878FF]/45 bg-[var(--bg-surface)] shadow-[0_10px_28px_-14px_rgba(40,120,255,0.32)] dark:border-[#31C8FF]/45"
-                            : "border-[var(--border-hairline)] bg-[var(--bg-surface)]/75 hover:border-[var(--border-strong)] hover:bg-[var(--bg-surface)]"
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl transition ${
-                            isSelected
-                              ? "bg-[#2878FF] text-white"
-                              : "bg-[var(--bg-elevated)] text-[var(--text-secondary)] group-hover:text-[#2878FF] dark:group-hover:text-[#31C8FF]"
-                          }`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
+            <article className="space-y-8">
+              <header>
+                <div className="flex flex-wrap items-center gap-2 text-[13px] font-semibold text-[var(--text-muted)]">
+                  <span className="font-bold text-[#1557E6] dark:text-[#FFD24A]">
+                    {ui.categories[activeGuide.category]}
+                  </span>
+                  <TierPill tier={activeGuide.tier} hub={hub} />
+                  <span>·</span>
+                  <span className="font-mono text-[12.5px]">{activeGuide.updatedAt}</span>
+                </div>
+                <h1 className="font-display mt-3.5 text-[30px] font-bold leading-[1.1] tracking-tight sm:text-[40px]">
+                  {tr(activeGuide.title, lang)}
+                </h1>
+                <p className="mt-3.5 text-[16.5px] leading-[1.68] text-[var(--text-secondary)]">
+                  {tr(activeGuide.summary, lang)}
+                </p>
+              </header>
 
-                        <div className="min-w-0 flex-1">
-                          <div className="flex flex-wrap items-center justify-between gap-1.5">
-                            <span className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:text-[#31C8FF]">
-                              {copy.categories[item.category]}
-                            </span>
-                            {item.tier === "pro" && (
-                              <span className="rounded-full bg-[#C78318]/12 px-1.5 py-0.2 font-mono text-[9.5px] font-bold text-[#9B620E] dark:bg-[#FFBD59]/15 dark:text-[#FFBD59]">
-                                PRO
-                              </span>
-                            )}
-                          </div>
-                          <p
-                            className={`mt-1 line-clamp-2 text-[13px] font-semibold leading-snug ${
-                              isSelected
-                                ? "text-[var(--text-primary)]"
-                                : "text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]"
-                            }`}
-                          >
-                            {tr(item.title, lang)}
-                          </p>
-                          <p className="mt-1 font-mono text-[10px] text-[var(--text-muted)]">
-                            {getGuideBadgeMeta(item, lang, copy)}
-                          </p>
-                        </div>
+              {activeSections && activeSections.length >= 3 && (
+                <div className="flex flex-wrap items-center gap-2 border-y border-[var(--band-border)] py-4">
+                  <span className="mr-1 text-[12px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    {hub.onThisPage}
+                  </span>
+                  {activeSections.map((sec) => (
+                    <a
+                      key={sec.id}
+                      href={`#wiki-sec-${sec.id}`}
+                      className="rounded-full bg-[var(--tint-soft)] px-3 py-1 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--tint)]"
+                    >
+                      {sec.title}
+                    </a>
+                  ))}
+                </div>
+              )}
 
-                        <ChevronRight
-                          className={`mt-1 h-4 w-4 shrink-0 transition-transform ${
-                            isSelected
-                              ? "rotate-90 text-[#2878FF] lg:rotate-0 dark:text-[#31C8FF]"
-                              : "text-[var(--text-muted)] opacity-55"
-                          }`}
-                        />
-                      </button>
-
-                      {/* Mobile Accordion Content (expanded below selected item on < lg) */}
-                      {isSelected && (
-                        <div className="surface-card mt-2 space-y-5 rounded-2xl p-4 lg:hidden">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <TierBadge tier={item.tier} labels={tierLabels} />
-                            <span className="font-mono text-[10px] text-[var(--text-muted)]">
-                              {item.updatedAt}
-                            </span>
-                          </div>
-                          <p className="text-xs leading-relaxed text-[var(--text-secondary)]">
-                            {tr(item.summary, lang)}
-                          </p>
-
-                          {itemSections ? (
-                            <div className="space-y-6">
-                              {itemSections.map((sec) => (
-                                <section key={sec.id} className="space-y-3">
-                                  <h3 className="text-sm font-bold text-[var(--text-primary)]">
-                                    {sec.title}
-                                  </h3>
-                                  <div className="space-y-3">
-                                    {sec.blocks.map((block, bIdx) => (
-                                      <WikiBlockView key={bIdx} block={block} />
-                                    ))}
-                                  </div>
-                                </section>
-                              ))}
-                            </div>
-                          ) : (
-                            <ol className="space-y-2.5">
-                              {itemSteps.map((step, i) => (
-                                <li
-                                  key={i}
-                                  className="flex items-start gap-2.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/70 p-3 text-xs leading-relaxed text-[var(--text-primary)]"
-                                >
-                                  <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#2878FF]/12 font-mono text-[10px] font-bold text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                                    {String(i + 1).padStart(2, "0")}
-                                  </span>
-                                  <span>
-                                    <RichInline text={step} />
-                                  </span>
-                                </li>
-                              ))}
-                            </ol>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
-              </aside>
-
-              {/* Desktop Focused Wiki / Guide Reader */}
-              {activeItem && (
-                <AnimatePresence mode="wait">
-                  <motion.article
-                    key={activeItem.id}
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.2 }}
-                    className="surface-card hidden rounded-3xl p-7 lg:block"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-hairline)] pb-5">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2878FF]/25 bg-[#2878FF]/10 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#2878FF] dark:border-[#31C8FF]/25 dark:bg-[#31C8FF]/12 dark:text-[#31C8FF]">
-                          {React.createElement(CATEGORY_ICONS[activeItem.category], {
-                            className: "h-3 w-3",
-                          })}
-                          {copy.categories[activeItem.category]}
-                        </span>
-                        <TierBadge tier={activeItem.tier} labels={tierLabels} />
+              {activeSections ? (
+                <div className="space-y-10">
+                  {activeSections.map((sec) => (
+                    <section key={sec.id} id={`wiki-sec-${sec.id}`} className="scroll-mt-24 space-y-4">
+                      <h2 className="font-display text-[22px] font-bold leading-snug sm:text-[25px]">
+                        {sec.title}
+                      </h2>
+                      <div className="space-y-4">
+                        {sec.blocks.map((block, bIdx) => (
+                          <WikiBlockView key={bIdx} block={block} hub={hub} />
+                        ))}
                       </div>
-                      <span className="font-mono text-[11px] text-[var(--text-muted)]">
-                        {activeItem.updatedAt} · {activeIndex + 1} / {filteredItems.length}
-                      </span>
-                    </div>
-
-                    <h2 className="mt-5 text-2xl font-bold tracking-tight text-[var(--text-primary)]">
-                      {tr(activeItem.title, lang)}
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-[var(--text-secondary)]">
-                      {tr(activeItem.summary, lang)}
-                    </p>
-
-                    {/* Section Table of Contents Pills */}
-                    {activeSections && activeSections.length > 1 && (
-                      <div className="mt-5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/60 p-3.5">
-                        <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
-                          {copy.tocLabel}
+                    </section>
+                  ))}
+                </div>
+              ) : (
+                <div className="space-y-2 border-t border-[var(--band-border)] pt-6">
+                  <ol className="divide-y divide-[var(--band-border)]">
+                    {activeSteps.map((step, i) => (
+                      <li key={i} className="flex items-start gap-4 py-4 first:pt-1">
+                        <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--tint-soft)] text-[13px] font-extrabold tabular-nums text-[#1557E6] dark:text-[#FFD24A]">
+                          {i + 1}
+                        </span>
+                        <p className="pt-0.5 text-[16px] leading-[1.7] text-[var(--text-primary)]">
+                          <RichInline text={step} />
                         </p>
-                        <div className="flex flex-wrap gap-1.5">
-                          {activeSections.map((sec) => (
-                            <a
-                              key={sec.id}
-                              href={`#wiki-sec-${sec.id}`}
-                              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-[11.5px] font-medium text-[var(--text-secondary)] transition hover:border-[#2878FF]/45 hover:text-[#2878FF] dark:hover:text-[#31C8FF]"
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              )}
+
+              {/* Prev / Next Navigation */}
+              <div className="grid gap-3 border-t border-[var(--band-border)] pt-8 sm:grid-cols-2">
+                {prevGuide ? (
+                  <button
+                    type="button"
+                    onClick={() => openGuide(prevGuide.id)}
+                    className="group tap cursor-pointer rounded-2xl border border-[var(--band-border)] bg-[var(--bg-surface)] p-4 text-left transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--text-muted)]">
+                      <ArrowLeft className="h-3.5 w-3.5" />
+                      {hub.prev}
+                    </span>
+                    <span className="mt-1.5 block text-[15px] font-bold leading-snug text-[var(--text-primary)]">
+                      {tr(prevGuide.title, lang)}
+                    </span>
+                  </button>
+                ) : (
+                  <div />
+                )}
+                {nextGuide ? (
+                  <button
+                    type="button"
+                    onClick={() => openGuide(nextGuide.id)}
+                    className="group tap cursor-pointer rounded-2xl border border-[var(--band-border)] bg-[var(--bg-surface)] p-4 text-right transition-colors hover:border-[var(--border-strong)]"
+                  >
+                    <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[var(--text-muted)]">
+                      {hub.next}
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </span>
+                    <span className="mt-1.5 block text-[15px] font-bold leading-snug text-[var(--text-primary)]">
+                      {tr(nextGuide.title, lang)}
+                    </span>
+                  </button>
+                ) : (
+                  <div />
+                )}
+              </div>
+            </article>
+          </div>
+        ) : (
+          <>
+
+            {/* LIVE SEARCH RESULTS */}
+            {query ? (
+              <section className="mx-auto mt-10 max-w-[820px] space-y-10">
+                {matchingGuides.length === 0 && matchingQa.length === 0 ? (
+                  <div className="rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] px-6 py-14 text-center">
+                    <h2 className="font-display text-[22px] font-bold">
+                      {hub.noResultsTitle}
+                    </h2>
+                    <p className="mt-2 text-[15px] text-[var(--text-secondary)]">
+                      {hub.noResultsSub}
+                    </p>
+                  </div>
+                ) : (
+                  <>
+                    {matchingGuides.length > 0 && (
+                      <div>
+                        <h2 className="font-display mb-3 text-[20px] font-bold">
+                          {hub.searchResults}{" "}
+                          <span className="text-[var(--text-muted)]">({matchingGuides.length})</span>
+                        </h2>
+                        <div className="divide-y divide-[var(--band-border)] border-t border-[var(--band-border)]">
+                          {matchingGuides.map((item) => (
+                            <button
+                              key={item.id}
+                              type="button"
+                              onClick={() => openGuide(item.id)}
+                              className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-opacity hover:opacity-80"
                             >
-                              {sec.title}
-                            </a>
+                              <div className="min-w-0">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="text-[16px] font-bold text-[var(--text-primary)]">
+                                    {tr(item.title, lang)}
+                                  </span>
+                                  <TierPill tier={item.tier} hub={hub} />
+                                </div>
+                                <p className="mt-1 line-clamp-2 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+                                  {tr(item.summary, lang)}
+                                </p>
+                              </div>
+                              <ArrowRight className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--text-primary)]" />
+                            </button>
                           ))}
                         </div>
                       </div>
                     )}
 
-                    {/* Rich Wiki Sections OR Simple Numbered Steps */}
-                    {activeSections ? (
-                      <div className="mt-7 space-y-8">
-                        {activeSections.map((sec) => (
-                          <section
-                            key={sec.id}
-                            id={`wiki-sec-${sec.id}`}
-                            className="scroll-mt-24 space-y-3.5 border-t border-[var(--border-hairline)]/65 pt-6 first:border-t-0 first:pt-0"
-                          >
-                            <h3 className="text-lg font-bold tracking-tight text-[var(--text-primary)]">
-                              {sec.title}
-                            </h3>
-                            <div className="space-y-3.5">
-                              {sec.blocks.map((block, bIdx) => (
-                                <WikiBlockView key={bIdx} block={block} />
-                              ))}
-                            </div>
-                          </section>
-                        ))}
+                    {matchingQa.length > 0 && (
+                      <div>
+                        <h2 className="font-display mb-3 text-[20px] font-bold">
+                          {hub.qaResults}{" "}
+                          <span className="text-[var(--text-muted)]">({matchingQa.length})</span>
+                        </h2>
+                        <div className="divide-y divide-[var(--band-border)] overflow-hidden rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)]">
+                          {matchingQa.map((qa) => (
+                            <details key={qa.id} className="group">
+                              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-[15px] font-bold marker:hidden">
+                                <span>{qa.q}</span>
+                                <ChevronDown className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-open:rotate-180" />
+                              </summary>
+                              <div className="px-5 pb-5">
+                                <p className="text-[14.5px] leading-[1.68] text-[var(--text-secondary)]">
+                                  <RichInline text={qa.a} />
+                                </p>
+                                <button
+                                  type="button"
+                                  onClick={() => openGuide(qa.guideId, qa.sectionId)}
+                                  className="tap mt-3 inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-[var(--tint-soft)] px-3.5 py-1.5 text-[12.5px] font-bold text-[var(--text-primary)] hover:bg-[var(--tint)]"
+                                >
+                                  <span>{hub.readGuide}</span>
+                                  <ArrowRight className="h-3.5 w-3.5" />
+                                </button>
+                              </div>
+                            </details>
+                          ))}
+                        </div>
                       </div>
-                    ) : (
-                      <ol className="mt-6 space-y-3">
-                        {activeSteps.map((step, i) => (
-                          <li
-                            key={i}
-                            className="flex items-start gap-3.5 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)]/75 p-4 transition hover:border-[var(--border-strong)]"
-                          >
-                            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#2878FF]/12 font-mono text-xs font-bold text-[#2878FF] dark:bg-[#31C8FF]/15 dark:text-[#31C8FF]">
-                              {String(i + 1).padStart(2, "0")}
-                            </span>
-                            <p className="pt-0.5 text-[13.5px] leading-relaxed text-[var(--text-primary)]">
-                              <RichInline text={step} />
-                            </p>
-                          </li>
-                        ))}
-                      </ol>
                     )}
+                  </>
+                )}
+              </section>
+            ) : activeTopic ? (
+              /* VIEW 2: TOPIC GUIDE LIST */
+              <section className="mx-auto mt-10 max-w-[820px]">
+                <button
+                  type="button"
+                  onClick={goHomeHub}
+                  className="tap mb-6 inline-flex cursor-pointer items-center gap-2 rounded-full bg-[var(--tint-soft)] px-4 py-1.5 text-[13.5px] font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--tint)]"
+                >
+                  <ArrowLeft className="h-4 w-4" strokeWidth={2.3} />
+                  <span>{hub.allTopics}</span>
+                </button>
 
-                    {/* Bottom Navigation between Guides */}
-                    <div className="mt-8 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-hairline)] pt-5">
-                      {prevItem ? (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedId(prevItem.id);
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                          className="inline-flex max-w-[46%] items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-3.5 py-2 text-left text-xs font-semibold text-[var(--text-secondary)] transition hover:border-[#2878FF]/40 hover:text-[var(--text-primary)]"
-                        >
-                          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-                          <span className="truncate">{tr(prevItem.title, lang)}</span>
-                        </button>
-                      ) : (
-                        <Link
-                          href="/bug-report"
-                          className="inline-flex items-center gap-1.5 text-xs font-medium text-[var(--text-muted)] transition hover:text-[#DC405B] dark:hover:text-[#FF647C]"
-                        >
-                          <Bug className="h-3.5 w-3.5" />
-                          {copy.reportBug}
-                        </Link>
-                      )}
+                <div className="flex items-start gap-4 pb-6">
+                  <div
+                    className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${activeTopic.accentBg} ${activeTopic.accentInk}`}
+                  >
+                    <activeTopic.icon className="h-6 w-6" strokeWidth={2.1} />
+                  </div>
+                  <div>
+                    <h2 className="font-display text-[28px] font-bold leading-tight sm:text-[32px]">
+                      {hub.topics[activeTopic.id].title}
+                    </h2>
+                    <p className="mt-1.5 text-[15.5px] leading-relaxed text-[var(--text-secondary)]">
+                      {hub.topics[activeTopic.id].desc}
+                    </p>
+                  </div>
+                </div>
 
-                      {nextItem && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedId(nextItem.id);
-                            window.scrollTo({ top: 0, behavior: "smooth" });
-                          }}
-                          className="ml-auto inline-flex max-w-[48%] items-center gap-2 rounded-xl border border-[#2878FF]/30 bg-[#2878FF]/8 px-3.5 py-2 text-right text-xs font-semibold text-[#2878FF] transition hover:bg-[#2878FF]/14 dark:border-[#31C8FF]/30 dark:bg-[#31C8FF]/10 dark:text-[#31C8FF]"
+                <div className="divide-y divide-[var(--band-border)] border-y border-[var(--band-border)]">
+                  {topicItems.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      onClick={() => openGuide(item.id)}
+                      className="group flex w-full cursor-pointer items-center justify-between gap-4 py-5 text-left transition-opacity hover:opacity-80"
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-[17px] font-bold leading-snug text-[var(--text-primary)]">
+                            {tr(item.title, lang)}
+                          </span>
+                          <TierPill tier={item.tier} hub={hub} />
+                          <span className="font-mono text-[12px] font-medium text-[var(--text-muted)]">
+                            {item.updatedAt}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-[14.5px] leading-[1.6] text-[var(--text-secondary)]">
+                          {tr(item.summary, lang)}
+                        </p>
+                      </div>
+                      <ArrowRight className="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--text-primary)]" />
+                    </button>
+                  ))}
+                </div>
+              </section>
+            ) : (
+              /* VIEW 1: BENTO HUB (3x2 Topic Cards + Popular Links) */
+              <>
+                <section className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  {HUB_TOPICS.map((topic) => {
+                    const count = TUTORIAL_ITEMS.filter((i) =>
+                      topic.categories.includes(i.category)
+                    ).length;
+                    const IconComp = topic.icon;
+                    return (
+                      <button
+                        key={topic.id}
+                        type="button"
+                        onClick={() => openTopic(topic.id)}
+                        className="group flex cursor-pointer flex-col items-start rounded-[24px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-6 text-left transition-[transform,border-color] duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)]"
+                      >
+                        <div
+                          className={`flex h-11 w-11 items-center justify-center rounded-2xl ${topic.accentBg} ${topic.accentInk}`}
                         >
-                          <span className="truncate">{tr(nextItem.title, lang)}</span>
-                          <ArrowRight className="h-3.5 w-3.5 shrink-0" />
-                        </button>
-                      )}
-                    </div>
-                  </motion.article>
-                </AnimatePresence>
-              )}
+                          <IconComp className="h-5 w-5" strokeWidth={2.2} />
+                        </div>
+                        <h2 className="font-display mt-5 text-[21px] font-bold leading-snug text-[var(--text-primary)]">
+                          {hub.topics[topic.id].title}
+                        </h2>
+                        <p className="mt-1.5 text-[14.5px] leading-[1.58] text-[var(--text-secondary)]">
+                          {hub.topics[topic.id].desc}
+                        </p>
+                        <div className="mt-auto flex w-full items-center justify-between pt-6 text-[13px] font-bold text-[var(--text-muted)]">
+                          <span className="tabular-nums">
+                            {count} {hub.guidesUnit}
+                          </span>
+                          <ArrowRight className="h-4 w-4 text-[var(--text-primary)] transition-transform group-hover:translate-x-1" />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </section>
+
+                {/* Popular Guides List */}
+                <section className="mt-12 border-t border-[var(--band-border)] pt-9">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2">
+                    <h2 className="font-display text-[22px] font-bold sm:text-[24px]">
+                      {hub.popularTitle}
+                    </h2>
+                    <span className="text-[13.5px] font-medium text-[var(--text-muted)]">
+                      {hub.popularHint}
+                    </span>
+                  </div>
+                  <div className="mt-4 divide-y divide-[var(--band-border)]">
+                    {featuredGuides.map((item) => (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => openGuide(item.id)}
+                        className="group flex w-full cursor-pointer items-center justify-between gap-4 py-4 text-left transition-opacity hover:opacity-75"
+                      >
+                        <div className="flex flex-wrap items-center gap-2.5">
+                          <span className="text-[16px] font-semibold text-[var(--text-primary)]">
+                            {tr(item.title, lang)}
+                          </span>
+                          <TierPill tier={item.tier} hub={hub} />
+                        </div>
+                        <ArrowRight className="h-4.5 w-4.5 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-1 group-hover:text-[var(--text-primary)]" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </>
+            )}
+          </>
+        )}
+
+        {/* BOTTOM HELP CTA CARD (Matches Landing Page) */}
+        <section className={`mx-auto mt-14 max-w-[1160px] sm:mt-16 ${activeGuide ? "" : ""}`}>
+          <div className="hero-wizzly-yellow relative overflow-hidden rounded-[28px] border border-[var(--band-border)] p-8 text-center sm:p-11 dark:bg-[#111115]">
+            <div className="hero-pixel-dots pointer-events-none absolute inset-0" aria-hidden="true" />
+            <div className="relative">
+              <h2 className="font-display text-[26px] font-bold sm:text-[34px]">
+                {hub.ctaTitle}
+              </h2>
+              <p className="mx-auto mt-2.5 max-w-[500px] text-[15.5px] leading-[1.58] opacity-80">
+                {hub.ctaSub}
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Link
+                  href="/bug-report/"
+                  className="tap inline-flex h-12 items-center gap-2 rounded-full bg-[#10204A] px-6 text-[14.5px] font-bold text-white transition-transform hover:-translate-y-0.5 dark:bg-white dark:text-[#09090B]"
+                >
+                  <Bug className="h-4 w-4" strokeWidth={2.2} />
+                  <span>{hub.ctaBug}</span>
+                </Link>
+                <Link
+                  href="/#download"
+                  className="tap inline-flex h-12 items-center gap-2 rounded-full border border-[var(--border-strong)] bg-[var(--bg-surface)] px-6 text-[14.5px] font-bold text-[var(--text-primary)] transition-colors hover:bg-[var(--tint-soft)]"
+                >
+                  <span>{hub.ctaDownload}</span>
+                  <ArrowRight className="h-4 w-4" strokeWidth={2.2} />
+                </Link>
+              </div>
             </div>
-          )}
+          </div>
         </section>
       </main>
 

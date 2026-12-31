@@ -326,7 +326,12 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
 
     const byPaymentType = Array.from(paymentMap.values()).sort((a, b) => b.count - a.count);
 
-    // Filtered transaction list (max 150)
+    const rawLimit = Number(url.searchParams.get("limit") ?? 150);
+    const maxOrders = Number.isFinite(rawLimit)
+      ? Math.min(2000, Math.max(50, Math.round(rawLimit)))
+      : 150;
+
+    // Filtered transaction list (default 150, optional ?limit= up to 2000)
     const filteredOrders = rangedRows
       .filter((row) => {
         if (providerFilter === "midtrans" && isKofiOrder(row)) return false;
@@ -348,7 +353,7 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
         }
         return true;
       })
-      .slice(0, 150)
+      .slice(0, maxOrders)
       .map((row) => {
         const kofi = isKofiOrder(row);
         const usd = isUsdOrder(row);

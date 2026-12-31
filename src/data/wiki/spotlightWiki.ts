@@ -5,7 +5,7 @@ export const SPOTLIGHT_WIKI: TutorialItem = {
   slug: "spotlight-complete-guide",
   category: "spotlight",
   tier: "free",
-  updatedAt: "v1.0.1",
+  updatedAt: "v1.1.0",
   title: {
     en: "Wizzly Spotlight (Alt + Space) — Cheat Sheet, Files, Converters & Quick Capture",
     id: "Panduan Lengkap Wizzly Spotlight (Alt + Space) — File, Konverter & Quick Capture",
@@ -216,7 +216,7 @@ export const SPOTLIGHT_WIKI: TutorialItem = {
             items: [
               {
                 q: "Does local file search constantly consume CPU or RAM in the background?",
-                a: "No. Wizzly **never** runs a 24/7 background file indexer. A lightweight scan (capped at depth 2 and 1,600 entries across main working folders) only runs when you type in Spotlight and is cached for 30 seconds. When Spotlight closes, its WebView2 window is suspended (`TrySuspend`), keeping idle CPU at `0%`.",
+                a: "No. Wizzly **never** runs a 24/7 background file indexer. A lightweight scan (capped at depth 2 and 1,600 entries across main working folders) only runs when you type in Spotlight and is cached for 30 seconds. Since version 1.1, Spotlight is drawn natively, without WebView2.",
               },
               {
                 q: "Why doesn't Alt + Space open while I'm playing a fullscreen game?",
@@ -414,7 +414,7 @@ export const SPOTLIGHT_WIKI: TutorialItem = {
             items: [
               {
                 q: "Apakah pencarian file lokal memakan CPU/RAM terus-menerus?",
-                a: "Tidak. Wizzly **tidak** menjalankan *background file indexer* 24/7. Pemindaian ringan (terbatas kedalaman 2 level & maksimal 1.600 entri di folder kerja utama) hanya dijalankan saat kamu mengetik pencarian di Spotlight dan di-cache selama 30 detik. Saat Spotlight ditutup, jendela WebView2 otomatis ditangguhkan (`TrySuspend`) sehingga pemakaian CPU idle tetap `0%`.",
+                a: "Tidak. Wizzly **tidak** menjalankan *background file indexer* 24/7. Pemindaian ringan (terbatas kedalaman 2 level & maksimal 1.600 entri di folder kerja utama) hanya dijalankan saat kamu mengetik pencarian di Spotlight dan di-cache selama 30 detik. Sejak versi 1.1, Spotlight digambar langsung secara native, tanpa WebView2.",
               },
               {
                 q: "Kenapa shortcut Alt + Space tidak muncul saat saya bermain game?",

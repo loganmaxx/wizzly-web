@@ -1,244 +1,310 @@
 "use client";
 
-import React, { useState } from "react";
-import { Check, ChevronDown, Copy, Download, ShieldCheck } from "lucide-react";
+import React from "react";
+import { ArrowRight, BookOpen, Bug, Check, Copy, ShieldCheck } from "lucide-react";
 import { GOOGLE_CALENDAR_FAQ } from "@/data/googleCalendarData";
 import { WIZZLY_META } from "@/data/wizzlyData";
-import { MicrosoftStoreIcon } from "@/components/SiteChrome";
-import { WizzlyIcon } from "@/components/WizzlyBrand";
 import { fill, type HomeCopy } from "@/components/home/homeCopy";
-import { installerSize } from "@/components/home/HomeHero";
-import { SmartLink, WithStoreLink } from "@/components/home/HomeParts";
-import { getLanguageMeta, tr, type Lang } from "@/lib/i18n";
-import type { RoadmapItem } from "@/lib/supabase";
+import {
+  ACTION_PILL,
+  BUTTON,
+  Fold,
+  SECTION,
+  SmartLink,
+  SUBTITLE,
+  TITLE,
+} from "@/components/home/HomeParts";
+import { useDownloadTotal } from "@/lib/downloadStats";
+import { tr, type Lang } from "@/lib/i18n";
 import { useCopied } from "@/lib/useCopied";
 
-export function HomeSpecs({
-  copy,
-  lang,
-  roadmap,
-}: {
-  copy: HomeCopy;
-  lang: Lang;
-  roadmap?: RoadmapItem[];
-}) {
-  const text = copy.specs;
-  const upcoming = (roadmap ?? []).filter((item) => !item.done);
+/** "9.0 MB" formatted for the visitor's locale. */
+function installerSize(locale: string): string {
+  const [value, unit] = WIZZLY_META.installerSize.split(" ");
+  return `${Number(value).toLocaleString(locale, { minimumFractionDigits: 1 })} ${unit}`;
+}
+
+export function HomeQuestions({ copy, lang }: { copy: HomeCopy; lang: Lang }) {
+  const text = copy.download;
+  const faq = [
+    ...text.faq,
+    ...GOOGLE_CALENDAR_FAQ.map((item): [string, string] => [tr(item.q, lang), tr(item.a, lang)]),
+  ];
 
   return (
-    <section
-      id="specs"
-      className="border-y border-[var(--border-hairline)] bg-[var(--bg-subtle)]/70 py-16 sm:py-24"
-    >
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <div className="max-w-2xl">
-          <span className="section-eyebrow">Requirements &amp; Roadmap</span>
-          <h2 className="mt-2.5 text-[clamp(2rem,4vw,3rem)] font-bold tracking-[-0.035em] text-[var(--text-primary)]">
-            {text.title}
-          </h2>
-        </div>
-
-        <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-2">
-          <div className="surface-card rounded-3xl p-6 sm:p-8">
-            <h3 className="text-[18px] font-bold text-[var(--text-primary)]">
-              {text.requirements}
-            </h3>
-            <dl className="mt-4 divide-y divide-[var(--border-hairline)]">
-              {text.requirementItems.map(([name, value]) => (
-                <div key={name} className="flex flex-col gap-0.5 py-3.5 sm:flex-row sm:justify-between sm:gap-4">
-                  <dt className="text-[14px] text-[var(--text-secondary)]">{name}</dt>
-                  <dd className="text-[14px] font-semibold text-[var(--text-primary)] sm:text-right">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="surface-card rounded-3xl p-6 sm:p-8">
-            <h3 className="flex items-center gap-2 text-[18px] font-bold text-[var(--text-primary)]">
-              <ShieldCheck className="h-5 w-5 text-[#0F9F6E] dark:text-[#34D399]" />
-              {text.privacy}
-            </h3>
-            <ul className="mt-4 divide-y divide-[var(--border-hairline)]">
-              {text.privacyItems.map(([title, detail]) => (
-                <li key={title} className="py-3.5">
-                  <b className="block text-[14.5px] font-semibold text-[var(--text-primary)]">
-                    {title}
-                  </b>
-                  <span className="mt-0.5 block text-[13.5px] leading-relaxed text-[var(--text-secondary)]">
-                    {detail}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        {/* Done roadmap */}
-        <div className="mt-10">
-          <h3 className="text-[16px] font-bold text-[var(--text-primary)]">{text.done}</h3>
-          <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {text.doneItems.map((item) => (
-              <li
-                key={item}
-                className="relative border-t-2 border-[#0F9F6E] pt-4 text-[14px] text-[var(--text-secondary)] dark:border-[#34D399]"
+    <section className="border-t border-[var(--band-border)] bg-[var(--bg-canvas)] py-16 md:py-24">
+      <div className={`${SECTION} flex flex-col gap-14 md:gap-16`}>
+        <div id="requirements" data-rise="0" className="mx-auto w-full max-w-[880px]">
+          <h2 className={`${SUBTITLE} mb-5`}>{copy.requirements.title}</h2>
+          <dl className="overflow-hidden rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] divide-y divide-[var(--band-border)]">
+            {copy.requirements.items.map(([name, value]) => (
+              <div
+                key={name}
+                className="flex flex-col gap-1 px-5 py-4 text-[15.5px] leading-6 sm:flex-row sm:items-start sm:gap-5"
               >
-                <span
-                  aria-hidden="true"
-                  className="absolute -top-[7px] left-0 h-3 w-3 rounded-full bg-[#0F9F6E] dark:bg-[#34D399]"
-                />
-                {item}
-              </li>
+                <dt className="shrink-0 font-medium text-[var(--text-secondary)] sm:w-[170px]">{name}</dt>
+                <dd className="font-bold">{value}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </div>
 
-        {/* Upcoming roadmap */}
-        {upcoming.length > 0 && (
-          <div className="mt-10">
-            <h3 className="text-[16px] font-bold text-[var(--text-primary)]">{text.next}</h3>
-            <ul className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-              {upcoming.map((item) => (
-                <li
-                  key={item.title.en}
-                  className="relative border-t-2 border-[var(--border-strong)] pt-4 text-[14px] text-[var(--text-secondary)]"
-                >
-                  <span
-                    aria-hidden="true"
-                    className="absolute -top-[7px] left-0 h-3 w-3 rounded-full bg-[var(--border-strong)]"
-                  />
-                  {tr(item.title, lang)}
-                </li>
-              ))}
-            </ul>
+        <div id="faq" data-rise="100" className="mx-auto w-full max-w-[880px]">
+          <h2 className={`${SUBTITLE} mb-5`}>{text.faqTitle}</h2>
+          <div className="overflow-hidden rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)] px-5">
+            {faq.map(([question, answer]) => (
+              <Fold key={question} title={question} name="faq">
+                {answer}
+              </Fold>
+            ))}
           </div>
-        )}
+          <div className="mt-6 flex flex-wrap gap-3">
+            <SmartLink href="/tutorial/" className={ACTION_PILL}>
+              <BookOpen className="h-4 w-4 shrink-0 text-[var(--brand-cyan)]" strokeWidth={2.2} aria-hidden="true" />
+              <span>{text.guide}</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5"
+                strokeWidth={2.4}
+                aria-hidden="true"
+              />
+            </SmartLink>
+            <SmartLink href="/bug-report/" className={ACTION_PILL}>
+              <Bug className="h-4 w-4 shrink-0 text-[var(--brand-cyan)]" strokeWidth={2.2} aria-hidden="true" />
+              <span>{copy.nav.bug}</span>
+              <ArrowRight
+                className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform group-hover:translate-x-0.5"
+                strokeWidth={2.4}
+                aria-hidden="true"
+              />
+            </SmartLink>
+          </div>
+        </div>
       </div>
     </section>
   );
 }
 
+/** Pixel pets rendered from `/images/app/pets.webp`. */
+const petCell = (index: number) => `${(index / 12) * 100}% 0`;
+
+function CornerPet({
+  pose,
+  other,
+  height,
+  delay = 0,
+  className = "",
+}: {
+  pose: number;
+  other: number;
+  height: number;
+  delay?: number;
+  className?: string;
+}) {
+  return (
+    <span
+      className={`${pose === 1 ? "egg" : "pet"} ${className}`}
+      style={{ animationDelay: `${delay}s` }}
+    >
+      <img
+        src="/images/app/pets.webp"
+        alt=""
+        loading="lazy"
+        className="pet-pose block max-w-none object-cover"
+        style={
+          {
+            width: Math.round((height * 44) / 46),
+            height,
+            objectPosition: petCell(pose),
+            animationDelay: `${delay}s`,
+            "--pose": petCell(pose),
+            "--other": petCell(other),
+          } as React.CSSProperties
+        }
+      />
+    </span>
+  );
+}
+
 export function HomeDownload({
   copy,
-  lang,
+  locale,
   onDownload,
 }: {
   copy: HomeCopy;
-  lang: Lang;
+  locale: string;
   onDownload: () => void;
 }) {
   const text = copy.download;
+  const sha = text.shaCard;
+  const psCommand = 'Get-FileHash "$env:USERPROFILE\\Downloads\\Wizzly*.exe" -Algorithm SHA256';
   const checksum = useCopied(WIZZLY_META.sha256);
-  const [openFaq, setOpenFaq] = useState<string | null>(null);
-  const size = installerSize(getLanguageMeta(lang).localeTag);
-  const faq = [
-    ...text.faq,
-    ...GOOGLE_CALENDAR_FAQ.map((item) => [tr(item.q, lang), tr(item.a, lang)]),
-  ];
+  const cmdCopy = useCopied(psCommand);
+  const total = useDownloadTotal();
 
   return (
-    <section id="download" className="mx-auto max-w-6xl px-5 py-16 sm:px-8 sm:py-24">
-      {/* Main Download Card */}
-      <div className="surface-card relative overflow-hidden rounded-[28px] px-6 py-12 text-center sm:px-10 sm:py-16">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 left-1/2 h-56 w-[480px] -translate-x-1/2 rounded-full bg-[#2563EB]/12 blur-3xl dark:bg-[#38BDF8]/15"
-        />
-        <div className="relative flex flex-col items-center">
-          <WizzlyIcon
-            sizeClass="h-20 w-20"
-            className="drop-shadow-[0_14px_28px_rgba(37,99,235,0.28)]"
-          />
-          <h2 className="mt-6 text-[clamp(2rem,4vw,3rem)] font-bold tracking-[-0.035em] text-[var(--text-primary)]">
+    <section id="download" className="scroll-mt-24 bg-[var(--band-clean)] pb-20 pt-8 md:pb-24 md:pt-10">
+      <div className={SECTION}>
+        <div className="relative flex flex-col items-center gap-5 overflow-hidden rounded-[28px] bg-[#ffd24a] px-6 pb-24 pt-10 text-center text-[#10204a] md:px-36 md:py-14 lg:px-48">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 left-4 flex items-end gap-1 md:bottom-3 md:left-7 lg:left-10"
+          >
+            <CornerPet pose={1} other={2} height={54} delay={0} className="hidden lg:block" />
+            <CornerPet pose={4} other={3} height={84} delay={0.25} className="block md:hidden" />
+            <CornerPet pose={4} other={3} height={100} delay={0.25} className="hidden md:block" />
+          </div>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-2 right-4 flex items-end gap-1 md:bottom-3 md:right-7 lg:right-10"
+          >
+            <CornerPet pose={8} other={7} height={80} delay={0.5} className="hidden lg:block" />
+            <CornerPet pose={9} other={10} height={82} delay={0.75} className="hidden xl:block" />
+            <CornerPet pose={12} other={11} height={74} delay={1} className="block md:hidden" />
+            <CornerPet pose={12} other={11} height={88} delay={1} className="hidden md:block" />
+          </div>
+
+          <h2 data-rise="150" className={`${TITLE} relative z-10`}>
             {text.title}
           </h2>
-          <p className="mt-3 max-w-xl text-[16px] text-[var(--text-secondary)]">{text.intro}</p>
-
-          <SmartLink
-            href={WIZZLY_META.downloadUrl}
-            onClick={onDownload}
-            className="wizzly-btn-primary mt-8 inline-flex h-12 items-center gap-2.5 rounded-xl px-7 text-[15px] font-semibold transition active:scale-[0.98]"
-          >
-            <Download className="h-4.5 w-4.5" />
-            <span>{copy.hero.cta}</span>
-          </SmartLink>
-
-          <p className="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 text-[13px] text-[var(--text-muted)]">
-            <span>{fill(text.meta, { version: WIZZLY_META.version, size })}</span>
-            <span aria-hidden="true" className="opacity-40">
-              ·
-            </span>
-            <span className="inline-flex items-center gap-1.5">
-              <MicrosoftStoreIcon className="h-3.5 w-3.5 shrink-0" />
-              <WithStoreLink text={copy.hero.store} href={WIZZLY_META.msStoreUrl} />
-            </span>
+          <div className="relative z-10 flex w-full max-w-[520px] flex-col items-stretch justify-center gap-3 sm:w-auto sm:max-w-none sm:flex-row sm:items-center">
+            <SmartLink
+              href={WIZZLY_META.msStoreUrl}
+              className={`${BUTTON} px-5 sm:px-7 bg-[#10204a] text-white shadow-[0_10px_24px_rgba(16,32,74,0.22)] hover:bg-[#19306b]`}
+            >
+              <svg viewBox="0 0 20 20" aria-hidden="true" className="h-[18px] w-[18px] shrink-0">
+                <rect x="1.5" y="1.5" width="7.5" height="7.5" rx="1.2" fill="#f25022" />
+                <rect x="11" y="1.5" width="7.5" height="7.5" rx="1.2" fill="#7fba00" />
+                <rect x="1.5" y="11" width="7.5" height="7.5" rx="1.2" fill="#00a4ef" />
+                <rect x="11" y="11" width="7.5" height="7.5" rx="1.2" fill="#ffb900" />
+              </svg>
+              <span className="whitespace-nowrap">{text.storeCta}</span>
+              <span className="shrink-0 whitespace-nowrap rounded-full bg-[#ffd24a] px-2.5 py-0.5 text-[11px] font-extrabold uppercase tracking-[0.04em] text-[#10204a]">
+                {copy.hero.storeRecommended}
+              </span>
+            </SmartLink>
+            <SmartLink
+              href={WIZZLY_META.downloadUrl}
+              onClick={onDownload}
+              className={`${BUTTON} bg-white text-[#10204a] shadow-[0_8px_22px_rgba(16,32,74,0.1)] hover:bg-white/90`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.4"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-5 w-5 shrink-0"
+              >
+                <path d="M12 3v12" />
+                <path d="m7 10 5 5 5-5" />
+                <path d="M5 20h14" />
+              </svg>
+              <span>{text.webCta}</span>
+            </SmartLink>
+          </div>
+          <p className="relative z-10 max-w-[520px] text-[15.5px] font-semibold leading-6 text-[#10204a]/80">
+            {text.intro}
           </p>
+        </div>
 
-          <details className="mt-6 w-full max-w-lg rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] px-4 py-3 text-center">
-            <summary className="cursor-pointer list-none text-[13px] font-medium text-[var(--text-secondary)] transition hover:text-[var(--text-primary)]">
-              {text.checksum}
-            </summary>
-            <code className="mt-2 block break-all font-mono text-[12px] text-[var(--text-primary)]">
-              {WIZZLY_META.sha256}
-            </code>
+        {/* Kartu Strip Rapi + Panduan Cek SHA-256 */}
+        <div className="mt-6 overflow-hidden rounded-[22px] border border-[var(--band-border)] bg-[var(--bg-surface)]">
+          <div className="grid grid-cols-3 text-center text-[13px] sm:text-[14px]">
+            <div className="px-3 py-4">
+              <span className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
+                {sha.versionLabel}
+              </span>
+              <strong className="font-extrabold">v{WIZZLY_META.version} · 64-bit</strong>
+            </div>
+            <div className="border-l border-[var(--band-border)] px-3 py-4">
+              <span className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
+                {sha.sizeLabel}
+              </span>
+              <strong className="font-extrabold">{installerSize(locale)}</strong>
+            </div>
+            <div className="border-l border-[var(--band-border)] px-3 py-4">
+              <span className="block text-[11.5px] font-medium text-[var(--text-secondary)]">
+                {sha.downloadsLabel}
+              </span>
+              <strong className="font-extrabold tabular-nums">
+                {fill(sha.downloadsValue, { count: total.toLocaleString(locale) })}
+              </strong>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 border-t border-[var(--band-border)] px-4 py-3.5 text-[13px] sm:flex-row sm:items-center sm:px-5">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <ShieldCheck
+                className="h-4 w-4 shrink-0 text-[#1557e6] dark:text-[#ffd24a]"
+                strokeWidth={2.2}
+                aria-hidden="true"
+              />
+              <span className="shrink-0 font-bold">{text.checksum}</span>
+              <code className="min-w-0 truncate rounded-lg bg-[var(--tint-soft)] px-2.5 py-1 font-mono text-[12px] text-[var(--text-secondary)]">
+                {WIZZLY_META.sha256}
+              </code>
+            </div>
             <button
               type="button"
               onClick={checksum.copy}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--bg-elevated)] px-3.5 py-1.5 text-[12.5px] font-semibold text-[var(--text-primary)] transition hover:bg-[var(--border-hairline)]"
+              className="tap inline-flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-full border border-[var(--band-border)] bg-[var(--tint-soft)] px-4 text-[13px] font-bold text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--tint)]"
             >
-              {checksum.copied ? <Check className="h-3.5 w-3.5 text-[#0F9F6E]" /> : <Copy className="h-3.5 w-3.5" />}
+              {checksum.copied ? (
+                <Check className="h-3.5 w-3.5 text-[var(--status-success)]" strokeWidth={2.6} aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-[var(--brand-cyan)]" strokeWidth={2.3} aria-hidden="true" />
+              )}
               <span>{checksum.copied ? text.copied : text.copy}</span>
             </button>
+          </div>
+
+          <details className="group border-t border-[var(--band-border)]">
+            <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-[13.5px] font-bold sm:px-5 [&::-webkit-details-marker]:hidden">
+              <span>{sha.guideTitle}</span>
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+                className="h-4 w-4 shrink-0 text-[var(--text-secondary)] transition-transform group-open:rotate-180"
+              >
+                <path d="M6 9l6 6 6-6" />
+              </svg>
+            </summary>
+            <div className="space-y-3 px-4 pb-5 pt-1 text-[13.5px] leading-[1.6] text-[var(--text-secondary)] sm:px-5">
+              <p>{sha.guideIntro}</p>
+              <ol className="list-decimal space-y-2.5 pl-5">
+                <li>{sha.step1}</li>
+                <li>
+                  {sha.step2}
+                  <div className="mt-1.5 flex items-center justify-between gap-2 rounded-xl border border-[var(--band-border)] bg-[var(--tint-soft)] px-3 py-2 text-[var(--text-primary)]">
+                    <code className="overflow-x-auto whitespace-nowrap font-mono text-[11.5px] sm:text-[12px]">
+                      {psCommand}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={cmdCopy.copy}
+                      className="tap inline-flex min-h-7 shrink-0 items-center gap-1 rounded-full border border-[var(--band-border)] bg-[var(--bg-surface)] px-2.5 text-[11.5px] font-bold text-[var(--text-primary)] hover:border-[var(--border-strong)]"
+                    >
+                      {cmdCopy.copied ? text.copied : sha.copyCmd}
+                    </button>
+                  </div>
+                </li>
+                <li>{sha.step3}</li>
+              </ol>
+              <p className="text-[12.5px]">
+                {sha.cmdAlt}{" "}
+                <code className="rounded bg-[var(--tint-soft)] px-1.5 py-0.5 font-mono text-[11.5px] text-[var(--text-primary)]">
+                  {'certutil -hashfile "%USERPROFILE%\\Downloads\\Wizzly.exe" SHA256'}
+                </code>
+              </p>
+            </div>
           </details>
-        </div>
-      </div>
-
-      {/* FAQ Accordion */}
-      <div id="faq" className="mx-auto mt-16 max-w-3xl">
-        <h3 className="text-center text-[24px] font-bold tracking-[-0.025em] text-[var(--text-primary)]">
-          {text.faqTitle}
-        </h3>
-        <div className="surface-card mt-6 divide-y divide-[var(--border-hairline)] overflow-hidden rounded-2xl">
-          {faq.map(([question, answer]) => {
-            const isOpen = openFaq === question;
-            return (
-              <details key={question} open={isOpen} className="group">
-                <summary
-                  onClick={(event) => {
-                    event.preventDefault();
-                    setOpenFaq(isOpen ? null : question);
-                  }}
-                  className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-semibold text-[var(--text-primary)] transition hover:bg-[var(--bg-subtle)]"
-                >
-                  <span>{question}</span>
-                  <ChevronDown
-                    className={`h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform ${
-                      isOpen ? "rotate-180" : ""
-                    }`}
-                  />
-                </summary>
-                <p className="px-5 pb-5 text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
-                  {answer}
-                </p>
-              </details>
-            );
-          })}
-        </div>
-
-        <div className="mt-6 flex flex-wrap justify-center gap-6 text-[14px] font-medium">
-          <SmartLink
-            href="/tutorial/"
-            className="text-[#2563EB] underline decoration-[#2563EB]/30 underline-offset-4 transition hover:text-[#1D4ED8] dark:text-[#38BDF8] dark:decoration-[#38BDF8]/30"
-          >
-            {text.guide}
-          </SmartLink>
-          <SmartLink
-            href="/bug-report/"
-            className="text-[#2563EB] underline decoration-[#2563EB]/30 underline-offset-4 transition hover:text-[#1D4ED8] dark:text-[#38BDF8] dark:decoration-[#38BDF8]/30"
-          >
-            {copy.nav.bug}
-          </SmartLink>
         </div>
       </div>
     </section>

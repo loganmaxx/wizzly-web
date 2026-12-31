@@ -1,41 +1,31 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React from "react";
 import Link from "next/link";
-import {
-  ArrowRight,
-  ClipboardList,
-  Clock,
-  Download,
-  FileText,
-  LayoutGrid,
-  Monitor,
-  Search,
-  SlidersHorizontal,
-  Sparkles,
-  Sunrise,
-} from "lucide-react";
 
-const ICON_MAP = {
-  notch: Monitor,
-  search: Search,
-  widgets: LayoutGrid,
-  pro: Sparkles,
-  download: Download,
-  releases: Clock,
-  note: FileText,
-  sliders: SlidersHorizontal,
-  sunrise: Sunrise,
-  clipboard: ClipboardList,
-  arrow: ArrowRight,
-} as const;
+export { prefersReducedMotion } from "@/components/home/motion";
 
-export type IconName = keyof typeof ICON_MAP;
+/** Shared width and page edges of every section. */
+export const SECTION = "mx-auto w-full max-w-[1200px] px-4 sm:px-8 xl:px-10";
 
-export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
-  const Component = ICON_MAP[name];
-  return <Component className={className} aria-hidden="true" />;
-}
+export const TITLE = "display text-center text-[clamp(34px,4.4vw,60px)] leading-[1.04]";
+export const SUBTITLE = "display text-[clamp(26px,2.6vw,36px)] leading-[1.1]";
+export const LEAD = "text-center text-balance text-[18px] leading-[1.55] text-[var(--text-secondary)]";
+
+export const BUTTON =
+  "tap inline-flex min-h-14 items-center justify-center gap-2.5 rounded-full px-7 text-[18px] font-bold leading-6";
+export const BUTTON_BLUE = "bg-[#1557e6] text-white hover:bg-[#0b3faf]";
+export const BUTTON_SOFT = "bg-[var(--tint-soft)] text-[var(--text-primary)] hover:bg-[var(--tint)]";
+export const ACTION_PILL =
+  "group tap inline-flex min-h-11 items-center gap-2 rounded-full border border-[var(--border-hairline)] bg-[var(--tint-soft)] px-4 text-[15px] font-semibold leading-5 text-[var(--text-primary)] transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--tint)]";
+
+/** Look of the pill-shaped `Choices`. */
+export const TABS = {
+  className: "flex flex-wrap justify-center gap-2",
+  buttonClassName: "tap min-h-12 rounded-full px-3.5 text-[16px] font-bold leading-6 sm:px-5.5 sm:text-[17px]",
+  activeClassName: "bg-[var(--text-primary)] text-[var(--bg-canvas)]",
+  inactiveClassName: "bg-[var(--tint)] text-[var(--text-primary)]",
+};
 
 /** Sections of this page and external sites use plain links; internal routes use Next Link. */
 export function SmartLink({ href, ...rest }: React.ComponentProps<"a"> & { href: string }) {
@@ -44,118 +34,13 @@ export function SmartLink({ href, ...rest }: React.ComponentProps<"a"> & { href:
   return <a href={href} target="_blank" rel="noopener noreferrer" {...rest} />;
 }
 
-export function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-export interface DockItem {
-  label: string;
-  icon: IconName;
-  color: string;
-  href?: string;
-  onClick?: () => void;
-  className?: string;
-}
-
-/** macOS-style Liquid Glass Dock with gentle proximity magnification on hover devices. */
-export function Dock({
-  items,
-  label,
-  decorative = false,
-  className = "",
-}: {
-  items: DockItem[];
-  label?: string;
-  decorative?: boolean;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const dock = ref.current;
-    if (!dock || prefersReducedMotion() || !window.matchMedia("(hover: hover)").matches) return;
-    const icons = () => Array.from(dock.children) as HTMLElement[];
-    const grow = (event: PointerEvent) => {
-      for (const icon of icons()) {
-        const box = icon.getBoundingClientRect();
-        const near = Math.max(0, 1 - Math.abs(event.clientX - box.left - box.width / 2) / 120);
-        const size = 1 + 0.34 * near * near;
-        icon.style.transform = `translateY(${-(size - 1) * 18}px) scale(${size})`;
-      }
-    };
-    const reset = () => icons().forEach((icon) => (icon.style.transform = ""));
-    dock.addEventListener("pointermove", grow);
-    dock.addEventListener("pointerleave", reset);
-    return () => {
-      dock.removeEventListener("pointermove", grow);
-      dock.removeEventListener("pointerleave", reset);
-    };
-  }, []);
-
-  return (
-    <div
-      ref={ref}
-      role={decorative ? undefined : "group"}
-      aria-label={label}
-      aria-hidden={decorative || undefined}
-      className={`inline-flex items-end gap-2 rounded-2xl border border-white/30 bg-white/20 px-3 py-2 shadow-[0_18px_40px_-14px_rgba(11,21,40,0.45),inset_0_1px_0_rgba(255,255,255,0.45)] backdrop-blur-xl sm:gap-2.5 sm:px-3.5 sm:py-2.5 ${className}`}
-    >
-      {items.map((item) => {
-        const inside = (
-          <>
-            <Icon name={item.icon} className="h-5 w-5 text-white sm:h-[22px] sm:w-[22px]" />
-            <span className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#0B1528]/95 px-2.5 py-1 text-[11px] font-semibold text-white opacity-0 shadow-md transition-opacity group-hover/dock:opacity-100 group-focus-visible/dock:opacity-100">
-              {item.label}
-            </span>
-          </>
-        );
-        const sharedClass =
-          "group/dock relative flex h-11 w-11 shrink-0 items-center justify-center rounded-[14px] shadow-[inset_0_1px_0_rgba(255,255,255,0.38),0_6px_14px_-4px_rgba(0,0,0,0.35)] transition-[transform,box-shadow] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:h-12 sm:w-12";
-        const style = {
-          backgroundColor: item.color,
-          backgroundImage: "linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 62%)",
-        };
-
-        return item.href ? (
-          <SmartLink
-            key={item.label}
-            href={item.href}
-            aria-label={item.label}
-            tabIndex={decorative ? -1 : undefined}
-            style={style}
-            className={`${sharedClass} ${item.className ?? ""}`}
-          >
-            {inside}
-          </SmartLink>
-        ) : (
-          <button
-            key={item.label}
-            type="button"
-            onClick={item.onClick}
-            aria-label={item.label}
-            tabIndex={decorative ? -1 : undefined}
-            style={style}
-            className={`${sharedClass} ${item.className ?? ""}`}
-          >
-            {inside}
-          </button>
-        );
-      })}
-    </div>
-  );
-}
-
 /** Puts a Microsoft Store link where the text says {store}. */
 export function WithStoreLink({ text, href }: { text: string; href: string }) {
   const [before, after = ""] = text.split("{store}");
   return (
     <span className="whitespace-nowrap">
       {before}
-      <SmartLink
-        href={href}
-        className="font-medium text-[var(--text-primary)] underline decoration-[var(--border-strong)] underline-offset-4 transition hover:text-[#2563EB] dark:hover:text-[#38BDF8]"
-      >
+      <SmartLink href={href} className="text-link">
         Microsoft Store
       </SmartLink>
       {after}
@@ -200,5 +85,29 @@ export function Choices({
         );
       })}
     </div>
+  );
+}
+
+/** A question or change that opens to show its text. */
+export function Fold({ title, name, children }: { title: string; name?: string; children: React.ReactNode }) {
+  return (
+    <details name={name} className="group border-t border-[var(--border-hairline)]">
+      <summary className="flex min-h-[60px] cursor-pointer list-none items-center justify-between gap-4 py-4 text-[18px] font-bold leading-6 [&::-webkit-details-marker]:hidden">
+        {title}
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+          className="h-[22px] w-[22px] shrink-0 text-[var(--brand-cyan)] transition-transform group-open:rotate-180"
+        >
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <p className="max-w-[42rem] pb-5 text-[17px] leading-[1.55] text-[var(--text-secondary)]">{children}</p>
+    </details>
   );
 }
