@@ -163,7 +163,7 @@ export function ProSurveyManager({
   return (
     <div className="space-y-6">
       {/* Top KPI Summary */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Total Responden

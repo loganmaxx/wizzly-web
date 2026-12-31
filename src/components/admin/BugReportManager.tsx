@@ -140,10 +140,10 @@ function BugAttachmentsViewer({
           href={mediaLink}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-xl border border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 px-3 py-1.5 text-xs font-semibold text-[#1557E6] dark:text-[#FFD24A] transition hover:bg-[#31C8FF]/20"
+          className="inline-flex max-w-full items-center gap-1.5 rounded-xl border border-[#1557E6]/30 dark:border-[#FFD24A]/30 bg-[#1557E6]/8 dark:bg-[#FFD24A]/12 px-3 py-1.5 text-xs font-semibold text-[#1557E6] dark:text-[#FFD24A] transition hover:bg-[#31C8FF]/20"
         >
-          <ExternalLink className="h-3.5 w-3.5" />
-          <span className="max-w-[360px] truncate">{mediaLink}</span>
+          <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+          <span className="min-w-0 truncate">{mediaLink}</span>
         </a>
       )}
 
@@ -422,9 +422,9 @@ export function BugReportManager({
   return (
     <div className="space-y-5">
       {/* Filter & Search Bar */}
-      <div className="surface-card rounded-[28px] p-4 sm:p-5">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
+      <div className="surface-card rounded-[24px] p-4 sm:rounded-[28px] sm:p-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0">
             {(
               [
                 { id: "all", label: `Semua (${counts.all})` },
@@ -440,7 +440,7 @@ export function BugReportManager({
                   key={tab.id}
                   type="button"
                   onClick={() => setStatusFilter(tab.id)}
-                  className={`rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
+                  className={`shrink-0 rounded-xl px-3 py-1.5 text-xs font-semibold transition ${
                     active
                       ? "bg-[#1557E6] text-white"
                       : "border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B]/60 text-[#5A6785] dark:text-[#A1A1AA] hover:border-[#4590FF]/50 hover:text-[#10204A] dark:text-[#FAFAFA]"
@@ -452,12 +452,12 @@ export function BugReportManager({
             })}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <select
               aria-label="Filter kategori bug"
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
-              className="rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 py-1.5 text-xs text-[#10204A] dark:text-[#FAFAFA] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none"
+              className="h-10 shrink-0 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] px-3 text-xs text-[#10204A] dark:text-[#FAFAFA] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none sm:h-9"
             >
               <option value="all">Semua Area</option>
               {categories.map((c) => (
@@ -467,14 +467,14 @@ export function BugReportManager({
               ))}
             </select>
 
-            <div className="relative">
+            <div className="relative min-w-0 flex-1 sm:flex-none">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#5A6785] dark:text-[#A1A1AA]" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Cari bug..."
-                className="w-44 rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] py-1.5 pl-8 pr-3 text-xs text-[#10204A] dark:text-[#FAFAFA] placeholder:text-[#64748B] dark:text-[#8E8E99] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none sm:w-56"
+                className="h-10 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] pl-8 pr-3 text-base text-[#10204A] dark:text-[#FAFAFA] placeholder:text-[#64748B] dark:text-[#8E8E99] focus:border-[#1557E6] dark:focus:border-[#FFD24A] focus:outline-none sm:h-9 sm:w-56 sm:text-xs"
               />
             </div>
           </div>

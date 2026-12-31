@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useMemo, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   AlertCircle,
   Check,
@@ -226,11 +226,21 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
 
-  // Sheets / Modals
+  // Sheets / Modals & Chart / Heatmap interaction
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [selectedOrder, setSelectedOrder] = useState<RevenueOrderItem | null>(null);
   const [copiedTag, setCopiedTag] = useState<string | null>(null);
   const [hoveredIdx, setHoveredIdx] = useState<number | null>(null);
+  const [activeHeatCell, setActiveHeatCell] = useState<{ dayIdx: number; blockIdx: number } | null>(null);
+  const chartWrapRef = useRef<HTMLDivElement | null>(null);
+  const [chartWidth, setChartWidth] = useState(640);
+  const chartGestureRef = useRef<{
+    active: boolean;
+    startX: number;
+    startY: number;
+    prevIdx: number | null;
+    moved: boolean;
+  }>({ active: false, startX: 0, startY: 0, prevIdx: null, moved: false });
 
   useEffect(() => {
     try {
@@ -258,6 +268,8 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
 
   useEffect(() => {
     if (!settingsOpen && !selectedOrder) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setSettingsOpen(false);
@@ -265,8 +277,30 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
       }
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
   }, [settingsOpen, selectedOrder]);
+
+  useEffect(() => {
+    setHoveredIdx(null);
+    setActiveHeatCell(null);
+  }, [range, provider, profitMode, chartType, subTab]);
+
+  useEffect(() => {
+    const el = chartWrapRef.current;
+    if (!el) return;
+    const updateWidth = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) setChartWidth(Math.max(240, next));
+    };
+    updateWidth();
+    if (typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => updateWidth());
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [subTab, loading, allOrders.length]);
 
   const fx = Math.max(1000, Number(fxRateRaw) || 16200);
 
@@ -613,17 +647,19 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
-  // SVG chart
+  // SVG chart (1:1 responsive CSS px coordinate system so mobile labels & bars stay crisp)
   const pts = stats.chartPoints;
   const maxVal = Math.max(1, ...pts.map((p) => (chartType === "area" ? p.cum : p.total)));
   const peakIdx = pts.reduce((b, p, i) => (p.total > (pts[b]?.total ?? 0) ? i : b), 0);
-  const svgW = 640;
-  const svgH = 190;
-  const padL = 12;
-  const padR = 12;
-  const padT = 14;
+  const peakPt = pts[peakIdx] ?? null;
+  const isCompactChart = chartWidth < 480;
+  const svgW = chartWidth;
+  const svgH = isCompactChart ? 192 : 204;
+  const padL = 8;
+  const padR = 8;
+  const padT = 16;
   const padB = 28;
-  const plotW = svgW - padL - padR;
+  const plotW = Math.max(1, svgW - padL - padR);
   const plotH = svgH - padT - padB;
   const stepX = plotW / Math.max(1, pts.length);
   const coords = pts.map((p, i) => [
@@ -636,6 +672,89 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
       ? `${linePath} L${coords[coords.length - 1][0].toFixed(1)},${padT + plotH} L${coords[0][0].toFixed(1)},${padT + plotH} Z`
       : "";
   const hoveredPt = hoveredIdx !== null ? pts[hoveredIdx] ?? null : null;
+  const maxXLabels = Math.max(3, Math.floor(plotW / (isCompactChart ? 56 : 64)));
+  const xLabelStride = Math.max(1, Math.ceil(pts.length / maxXLabels));
+
+  const getChartIdxFromClientX = (clientX: number): number | null => {
+    const el = chartWrapRef.current;
+    if (!el || pts.length === 0) return null;
+    const rect = el.getBoundingClientRect();
+    if (rect.width <= 0) return null;
+    const svgX = ((clientX - rect.left) / rect.width) * svgW;
+    const raw = Math.floor((svgX - padL) / stepX);
+    return Math.max(0, Math.min(pts.length - 1, raw));
+  };
+
+  const handleChartPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const idx = getChartIdxFromClientX(e.clientX);
+    if (idx === null) return;
+    if (e.pointerType !== "mouse") {
+      chartGestureRef.current = {
+        active: true,
+        startX: e.clientX,
+        startY: e.clientY,
+        prevIdx: hoveredIdx,
+        moved: false,
+      };
+    }
+    setHoveredIdx(idx);
+  };
+
+  const handleChartPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const idx = getChartIdxFromClientX(e.clientX);
+    if (idx === null) return;
+    if (e.pointerType === "mouse") {
+      setHoveredIdx(idx);
+      return;
+    }
+    if (chartGestureRef.current.active) {
+      const dx = Math.abs(e.clientX - chartGestureRef.current.startX);
+      const dy = Math.abs(e.clientY - chartGestureRef.current.startY);
+      if (dx > 6 || dy > 6) chartGestureRef.current.moved = true;
+      setHoveredIdx(idx);
+    }
+  };
+
+  const handleChartPointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") return;
+    if (!chartGestureRef.current.active) return;
+    const idx = getChartIdxFromClientX(e.clientX);
+    if (!chartGestureRef.current.moved && idx !== null && chartGestureRef.current.prevIdx === idx) {
+      setHoveredIdx(null);
+    }
+    chartGestureRef.current.active = false;
+  };
+
+  const handleChartPointerCancel = () => {
+    chartGestureRef.current.active = false;
+  };
+
+  const handleChartPointerLeave = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse") {
+      setHoveredIdx(null);
+    }
+  };
+
+  const handleChartKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (pts.length === 0) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      setHoveredIdx((prev) => (prev === null ? 0 : Math.min(pts.length - 1, prev + 1)));
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      setHoveredIdx((prev) => (prev === null ? pts.length - 1 : Math.max(0, prev - 1)));
+    } else if (e.key === "Escape") {
+      setHoveredIdx(null);
+    }
+  };
+
+  const activeAnchorX = hoveredIdx !== null ? padL + hoveredIdx * stepX + stepX / 2 : 0;
+  const tooltipW = 184;
+  const clampedTooltipLeft = Math.max(
+    4,
+    Math.min(Math.max(4, chartWidth - tooltipW - 4), activeAnchorX - tooltipW / 2)
+  );
+  const hasCustomFilters = provider !== "all" || profitMode !== "net";
 
   const dayNames = isId ? ["Sen", "Sel", "Rab", "Kam", "Jum", "Sab", "Min"] : ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   const hourBlocks = [0, 3, 6, 9, 12, 15, 18, 21];
@@ -705,23 +824,46 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
           <button
             type="button"
             onClick={() => setSettingsOpen(true)}
-            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-white px-3 text-xs font-bold text-[#10204A] transition hover:border-[var(--border-strong)] dark:border-white/10 dark:bg-[#111115] dark:text-[#FAFAFA]"
+            aria-label={isId ? "Filter & Pengaturan" : "Filters & Settings"}
+            className="relative inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-[var(--band-border)] bg-white px-3 text-xs font-bold text-[#10204A] transition hover:border-[var(--border-strong)] sm:h-8 dark:border-white/10 dark:bg-[#111115] dark:text-[#FAFAFA]"
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">{isId ? "Filter & Atur" : "Filters"}</span>
+            <span>{isId ? "Filter" : "Filters"}</span>
+            {hasCustomFilters && (
+              <span
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#1557E6] dark:bg-[#FFD24A]"
+              />
+            )}
           </button>
         </div>
       </div>
 
-      {/* Subtle Active Filter Caption */}
-      <p className="text-xs text-[#8894B0] dark:text-[#71717A]">
-        {isId ? "Mode" : "Mode"}:{" "}
-        <strong className="text-[#10204A] dark:text-[#E4E4E7]">
-          {profitMode === "net" ? (isId ? "Est. Bersih" : "Est. Net") : isId ? "Kotor" : "Gross"}
-        </strong>{" "}
-        · {provider === "all" ? (isId ? "Semua kanal" : "All channels") : provider === "midtrans" ? "Midtrans" : "Ko-fi"} ·
-        {" "}{isId ? "Kurs" : "FX"} Rp {fx.toLocaleString("id-ID")}/USD · VA {fmtIdr(fees.vaFeeIdr)} · Ko-fi {fees.kofiPct}% + ${(fees.kofiFixedCents / 100).toFixed(2)}
-      </p>
+      {/* Subtle Active Filter Caption (tappable to open filters) */}
+      <button
+        type="button"
+        onClick={() => setSettingsOpen(true)}
+        className="flex w-full cursor-pointer flex-wrap items-center gap-x-2 gap-y-1 text-left text-[11.5px] leading-relaxed text-[#8894B0] transition hover:text-[#10204A] sm:text-xs dark:text-[#71717A] dark:hover:text-[#D4D4D8]"
+      >
+        <span>
+          {isId ? "Mode" : "Mode"}:{" "}
+          <strong className="text-[#10204A] dark:text-[#E4E4E7]">
+            {profitMode === "net" ? (isId ? "Est. Bersih" : "Est. Net") : isId ? "Kotor" : "Gross"}
+          </strong>
+        </span>
+        <span aria-hidden="true">·</span>
+        <span>
+          {provider === "all" ? (isId ? "Semua kanal" : "All channels") : provider === "midtrans" ? "Midtrans" : "Ko-fi"}
+        </span>
+        <span aria-hidden="true">·</span>
+        <span className="tabular-nums">
+          {isId ? "Kurs" : "FX"} Rp {fx.toLocaleString("id-ID")}/USD
+        </span>
+        <span className="hidden sm:inline" aria-hidden="true">·</span>
+        <span className="hidden sm:inline tabular-nums">
+          VA {fmtIdr(fees.vaFeeIdr)} · Ko-fi {fees.kofiPct}% + ${(fees.kofiFixedCents / 100).toFixed(2)}
+        </span>
+      </button>
 
       {errorMsg && (
         <div className="flex items-start gap-2 rounded-2xl border border-rose-500/35 bg-rose-500/10 px-4 py-3 text-xs font-semibold text-rose-700 dark:text-rose-300">
@@ -745,11 +887,11 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
       ) : subTab === "overview" ? (
         /* ===================== SUB-TAB 1: RINGKASAN ===================== */
         <div className="space-y-5">
-          <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+          <div className="grid gap-3.5 sm:gap-4 lg:grid-cols-[1.35fr_1fr]">
             {/* Hero Yellow Revenue Card */}
-            <div className="hero-pixel-dots flex flex-col justify-between rounded-[28px] bg-[#FFD24A] p-6 text-[#10204A] sm:p-7">
+            <div className="hero-pixel-dots flex flex-col justify-between rounded-[24px] bg-[#FFD24A] p-5 text-[#10204A] sm:rounded-[28px] sm:p-7">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-extrabold uppercase tracking-wider opacity-75">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider opacity-75 sm:text-xs">
                   {profitMode === "net"
                     ? isId
                       ? "Est. Terima Bersih"
@@ -758,18 +900,18 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       ? "Total Penghasilan Kotor"
                       : "Total Gross Revenue"}
                 </span>
-                <span className="rounded-full bg-[#10204A] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FFD24A]">
+                <span className="shrink-0 rounded-full bg-[#10204A] px-2.5 py-0.5 font-mono text-[11px] font-bold text-[#FFD24A]">
                   {stats.deltaPct !== null && range !== "all"
                     ? `${stats.deltaPct >= 0 ? "▲ +" : "▼ "}${stats.deltaPct.toFixed(1)}%`
                     : `${stats.paid.length} ${isId ? "lunas" : "paid"}`}
                 </span>
               </div>
 
-              <div className="font-display my-5 text-4xl font-black tracking-tight tabular-nums sm:text-[44px]">
+              <div className="font-display my-4 text-[30px] leading-tight font-black tracking-tight tabular-nums sm:my-5 sm:text-[44px]">
                 {fmtIdr(stats.shownTotal)}
               </div>
 
-              <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#10204A]/14 pt-4 text-xs font-bold">
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 border-t border-[#10204A]/14 pt-3.5 text-xs font-bold sm:pt-4">
                 <span>
                   Midtrans · <span className="tabular-nums">{fmtIdr(stats.shownMid)}</span>
                 </span>
@@ -780,22 +922,22 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
             </div>
 
             {/* 3 Clean Quiet KPI Tiles */}
-            <div className="grid grid-cols-2 gap-3.5">
-              <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-white p-5 dark:border-white/[0.09] dark:bg-[#111115]">
+            <div className="grid grid-cols-2 gap-3 sm:gap-3.5">
+              <div className="flex flex-col justify-between rounded-[20px] border border-[var(--band-border)] bg-white p-4 sm:rounded-[24px] sm:p-5 dark:border-white/[0.09] dark:bg-[#111115]">
                 <span className="text-xs font-semibold text-[#5A6785] dark:text-[#A1A1AA]">
                   {isId ? "Order Lunas" : "Paid Orders"}
                 </span>
-                <div className="font-display mt-2 text-3xl font-black tabular-nums">{stats.paid.length}</div>
+                <div className="font-display mt-2 text-2xl font-black tabular-nums sm:text-3xl">{stats.paid.length}</div>
                 <span className="mt-1 text-xs text-[#8894B0] dark:text-[#71717A]">
                   {stats.pendingCount} pending
                 </span>
               </div>
 
-              <div className="flex flex-col justify-between rounded-[24px] border border-[var(--band-border)] bg-white p-5 dark:border-white/[0.09] dark:bg-[#111115]">
+              <div className="flex flex-col justify-between rounded-[20px] border border-[var(--band-border)] bg-white p-4 sm:rounded-[24px] sm:p-5 dark:border-white/[0.09] dark:bg-[#111115]">
                 <span className="text-xs font-semibold text-[#5A6785] dark:text-[#A1A1AA]">
                   {isId ? "Konversi" : "Conversion"}
                 </span>
-                <div className="font-display mt-2 text-3xl font-black tabular-nums">
+                <div className="font-display mt-2 text-2xl font-black tabular-nums sm:text-3xl">
                   {stats.convRate.toFixed(0)}%
                 </div>
                 <span className="mt-1 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
@@ -803,16 +945,16 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                 </span>
               </div>
 
-              <div className="col-span-2 flex items-center justify-between gap-3 rounded-[24px] border border-[var(--band-border)] bg-white p-5 dark:border-white/[0.09] dark:bg-[#111115]">
-                <div>
+              <div className="col-span-2 flex items-center justify-between gap-3 rounded-[20px] border border-[var(--band-border)] bg-white p-4 sm:rounded-[24px] sm:p-5 dark:border-white/[0.09] dark:bg-[#111115]">
+                <div className="min-w-0">
                   <span className="text-xs font-semibold text-[#5A6785] dark:text-[#A1A1AA]">
                     {isId ? "Proyeksi 30 Hari" : "30-Day Run-Rate"}
                   </span>
-                  <div className="font-display mt-1 text-xl font-black tabular-nums">
+                  <div className="font-display mt-1 truncate text-lg font-black tabular-nums sm:text-xl">
                     {fmtIdr(stats.runRate30d)}
                   </div>
                 </div>
-                <div className="text-right text-xs">
+                <div className="shrink-0 text-right text-xs">
                   <div className="text-[#8894B0] dark:text-[#71717A]">
                     {isId ? "Jam ramai (WIB)" : "Peak hour (WIB)"}
                   </div>
@@ -824,18 +966,24 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
             </div>
           </div>
 
-          {/* Clean Trend Chart */}
-          <div className="relative rounded-[28px] border border-[var(--band-border)] bg-white p-5 sm:p-6 dark:border-white/[0.09] dark:bg-[#111115]">
+          {/* Clean Trend Chart (Mobile Tap/Drag Scrub + Desktop Hover) */}
+          <div className="relative rounded-[24px] border border-[var(--band-border)] bg-white p-4 sm:rounded-[28px] sm:p-6 dark:border-white/[0.09] dark:bg-[#111115]">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-extrabold">
+              <div className="min-w-0">
+                <h2 className="text-[15px] font-extrabold sm:text-base">
                   {isId ? "Tren Penjualan" : "Revenue Trend"}
                 </h2>
                 <p className="text-xs text-[#5A6785] dark:text-[#A1A1AA]">
-                  {isId ? "Pergerakan pemasukan harian" : "Daily revenue movement"}
+                  {chartType === "area"
+                    ? isId
+                      ? "Akumulasi pemasukan periode ini"
+                      : "Cumulative revenue in this period"
+                    : isId
+                      ? "Pergerakan pemasukan harian"
+                      : "Daily revenue movement"}
                 </p>
               </div>
-              <div className="inline-flex rounded-full bg-[#EFF2F8] p-1 text-xs font-bold dark:bg-[#18181F]">
+              <div className="inline-flex shrink-0 rounded-full bg-[#EFF2F8] p-1 text-xs font-bold dark:bg-[#18181F]">
                 <button
                   type="button"
                   onClick={() => setChartType("bar")}
@@ -861,14 +1009,125 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
               </div>
             </div>
 
-            <div className="relative mt-5 h-[190px] w-full">
+            {/* Mobile Interactive Readout Bar (always legible, never blocked by finger) */}
+            {pts.length > 0 && (
+              <div className="mt-3.5 sm:hidden">
+                {hoveredPt ? (
+                  <div className="flex items-center justify-between gap-2 rounded-2xl border border-[#1557E6]/25 bg-[#F6F8FF] px-3.5 py-2.5 text-xs dark:border-[#FFD24A]/30 dark:bg-[#181820]">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span className="font-extrabold text-[#10204A] dark:text-white">
+                          {fmtShortDay(hoveredPt.dateKey, lang)}
+                        </span>
+                        <span className="font-mono text-[11px] text-[#5A6785] dark:text-[#A1A1AA]">
+                          {hoveredPt.orders} order
+                        </span>
+                      </div>
+                      <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2">
+                        <span className="font-mono text-sm font-black tabular-nums text-[#1557E6] dark:text-[#FFD24A]">
+                          {fmtIdr(chartType === "area" ? hoveredPt.cum : hoveredPt.total)}
+                        </span>
+                        {chartType === "area" && hoveredPt.total > 0 && (
+                          <span className="font-mono text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                            +{fmtIdr(hoveredPt.total)}
+                          </span>
+                        )}
+                      </div>
+                      {hoveredPt.midIdr > 0 && hoveredPt.kofiIdr > 0 && (
+                        <div className="mt-0.5 text-[10.5px] text-[#5A6785] dark:text-[#A1A1AA]">
+                          Midtrans {fmtIdr(hoveredPt.midIdr)} · Ko-fi {fmtUsd(hoveredPt.kofiCents)}
+                        </div>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setHoveredIdx(null)}
+                      aria-label={isId ? "Tutup detail grafik" : "Clear chart selection"}
+                      className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white text-[#5A6785] shadow-xs dark:bg-[#23232E] dark:text-[#A1A1AA]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                ) : (
+                  <div className="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F7FB] px-3.5 py-2.5 text-[11.5px] text-[#5A6785] dark:bg-[#18181F] dark:text-[#A1A1AA]">
+                    <span>
+                      {isId ? "Ketuk atau geser grafik untuk lihat detail" : "Tap or drag chart for details"}
+                    </span>
+                    {peakPt && peakPt.total > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setHoveredIdx(peakIdx)}
+                        className="shrink-0 cursor-pointer rounded-full bg-[#FFD24A]/35 px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#10204A] dark:bg-[#FFD24A]/20 dark:text-[#FFD24A]"
+                      >
+                        {isId ? "Puncak" : "Peak"}: {fmtShortDay(peakPt.dateKey, lang)}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+
+            <div
+              ref={chartWrapRef}
+              tabIndex={pts.length > 0 ? 0 : undefined}
+              role={pts.length > 0 ? "img" : undefined}
+              aria-label={
+                isId
+                  ? "Grafik tren penjualan. Ketuk, geser, atau gunakan tombol panah untuk melihat nilai harian."
+                  : "Revenue trend chart. Tap, drag, or use arrow keys to inspect daily values."
+              }
+              onPointerDown={pts.length > 0 ? handleChartPointerDown : undefined}
+              onPointerMove={pts.length > 0 ? handleChartPointerMove : undefined}
+              onPointerUp={pts.length > 0 ? handleChartPointerUp : undefined}
+              onPointerCancel={pts.length > 0 ? handleChartPointerCancel : undefined}
+              onPointerLeave={pts.length > 0 ? handleChartPointerLeave : undefined}
+              onKeyDown={pts.length > 0 ? handleChartKeyDown : undefined}
+              className="relative mt-4 w-full select-none touch-pan-y rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-[#1557E6]/35 sm:mt-5 dark:focus-visible:ring-[#FFD24A]/35"
+              style={{ height: `${svgH}px` }}
+            >
               {pts.length === 0 ? (
                 <div className="flex h-full items-center justify-center text-xs text-[#8894B0] dark:text-[#71717A]">
                   {isId ? "Belum ada transaksi lunas pada periode ini." : "No paid orders in this period."}
                 </div>
               ) : (
                 <>
-                  <svg viewBox={`0 0 ${svgW} ${svgH}`} className="h-full w-full">
+                  <svg
+                    viewBox={`0 0 ${svgW} ${svgH}`}
+                    width={svgW}
+                    height={svgH}
+                    className="block h-full w-full cursor-crosshair overflow-visible"
+                  >
+                    {/* Subtle horizontal guide lines */}
+                    {[0, 0.5, 1].map((t) => {
+                      const gy = padT + plotH * t;
+                      return (
+                        <line
+                          key={t}
+                          x1={padL}
+                          x2={svgW - padR}
+                          y1={gy}
+                          y2={gy}
+                          stroke="currentColor"
+                          strokeOpacity={t === 1 ? 0.12 : 0.06}
+                          strokeDasharray={t === 1 ? undefined : "3 4"}
+                        />
+                      );
+                    })}
+
+                    {/* Active vertical guide line */}
+                    {hoveredIdx !== null && (
+                      <line
+                        x1={activeAnchorX}
+                        x2={activeAnchorX}
+                        y1={padT}
+                        y2={padT + plotH}
+                        stroke="currentColor"
+                        strokeOpacity={0.22}
+                        strokeWidth={1.25}
+                        strokeDasharray="3 3"
+                      />
+                    )}
+
                     {chartType === "area" ? (
                       <g>
                         <defs>
@@ -882,86 +1141,133 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                           d={linePath}
                           fill="none"
                           stroke="#1557E6"
-                          strokeWidth={3}
+                          strokeWidth={2.75}
                           strokeLinecap="round"
                           strokeLinejoin="round"
                         />
-                        {coords.map((c, i) => (
-                          <circle
-                            key={pts[i].dateKey}
-                            cx={c[0]}
-                            cy={c[1]}
-                            r={hoveredIdx === i ? 5 : 3}
-                            fill={i === peakIdx ? "#FFD24A" : "#1557E6"}
-                          />
-                        ))}
+                        {coords.map((c, i) => {
+                          const isActive = hoveredIdx === i;
+                          const dotFill = i === peakIdx ? "#FFD24A" : "#1557E6";
+                          return (
+                            <g key={pts[i].dateKey}>
+                              {isActive && (
+                                <circle
+                                  cx={c[0]}
+                                  cy={c[1]}
+                                  r={10}
+                                  fill={dotFill}
+                                  fillOpacity={0.22}
+                                />
+                              )}
+                              <circle
+                                cx={c[0]}
+                                cy={c[1]}
+                                r={isActive ? 5.5 : 3}
+                                fill={dotFill}
+                                stroke={isActive ? "#FFFFFF" : "none"}
+                                strokeWidth={isActive ? 2 : 0}
+                              />
+                            </g>
+                          );
+                        })}
                       </g>
                     ) : (
                       pts.map((p, i) => {
-                        const bw = Math.max(8, Math.min(32, stepX * 0.56));
+                        const bw = Math.max(8, Math.min(32, stepX * 0.6));
                         const x = padL + i * stepX + (stepX - bw) / 2;
                         const h = (p.total / maxVal) * plotH;
+                        const barH = p.total > 0 ? Math.max(4, h) : 0;
+                        const isActive = hoveredIdx === i;
                         return (
-                          <rect
-                            key={p.dateKey}
-                            x={x}
-                            y={padT + plotH - (p.total > 0 ? Math.max(3, h) : 0)}
-                            width={bw}
-                            height={p.total > 0 ? Math.max(3, h) : 0}
-                            rx={6}
-                            fill={i === peakIdx && p.total > 0 ? "#FFD24A" : "#1557E6"}
-                            fillOpacity={hoveredIdx === null || hoveredIdx === i ? 1 : 0.45}
-                          />
+                          <g key={p.dateKey}>
+                            {isActive && (
+                              <rect
+                                x={padL + i * stepX + 1}
+                                y={padT}
+                                width={Math.max(0, stepX - 2)}
+                                height={plotH}
+                                rx={8}
+                                fill="currentColor"
+                                fillOpacity={0.045}
+                              />
+                            )}
+                            <rect
+                              x={x}
+                              y={padT + plotH - barH}
+                              width={bw}
+                              height={barH}
+                              rx={Math.min(6, bw / 2)}
+                              fill={i === peakIdx && p.total > 0 ? "#FFD24A" : "#1557E6"}
+                              fillOpacity={hoveredIdx === null || isActive ? 1 : 0.36}
+                              className="transition-opacity duration-150"
+                            />
+                          </g>
                         );
                       })
                     )}
 
                     {pts.map((p, i) => {
-                      const stride = pts.length > 14 ? 3 : pts.length > 9 ? 2 : 1;
-                      if (i % stride !== 0 && i !== pts.length - 1) return null;
+                      const isFirst = i === 0;
+                      const isLast = i === pts.length - 1;
+                      const show =
+                        isFirst ||
+                        isLast ||
+                        (i % xLabelStride === 0 && pts.length - 1 - i >= Math.max(1, Math.floor(xLabelStride * 0.6)));
+                      if (!show) return null;
+                      const isActive = hoveredIdx === i;
+                      const alignEdges = stepX < 44;
+                      const labelX =
+                        alignEdges && isFirst
+                          ? padL
+                          : alignEdges && isLast
+                            ? svgW - padR
+                            : padL + i * stepX + stepX / 2;
+                      const anchor =
+                        alignEdges && isFirst ? "start" : alignEdges && isLast ? "end" : "middle";
                       return (
                         <text
                           key={`xl-${p.dateKey}`}
-                          x={padL + i * stepX + stepX / 2}
+                          x={labelX}
                           y={svgH - 6}
-                          textAnchor="middle"
-                          fontSize={11}
+                          textAnchor={anchor}
+                          fontSize={isCompactChart ? 10 : 11}
+                          fontWeight={isActive ? 700 : 500}
                           fill="currentColor"
-                          fillOpacity={0.48}
+                          fillOpacity={isActive ? 0.92 : 0.5}
                           className="font-mono"
                         >
                           {fmtShortDay(p.dateKey, lang)}
                         </text>
                       );
                     })}
-
-                    {pts.map((p, i) => (
-                      <rect
-                        key={`ht-${p.dateKey}`}
-                        x={padL + i * stepX}
-                        y={padT}
-                        width={stepX}
-                        height={plotH}
-                        fill="transparent"
-                        onMouseEnter={() => setHoveredIdx(i)}
-                        onMouseLeave={() => setHoveredIdx(null)}
-                      />
-                    ))}
                   </svg>
 
+                  {/* Desktop Viewport-Clamped Floating Tooltip */}
                   {hoveredPt && hoveredIdx !== null && (
                     <div
-                      className="pointer-events-none absolute top-1 z-20 hidden rounded-2xl border border-[var(--border-strong)] bg-white px-3 py-2 text-xs shadow-lg sm:block dark:border-white/15 dark:bg-[#18181F]"
+                      className="pointer-events-none absolute top-1 z-20 hidden rounded-2xl border border-[var(--border-strong)] bg-white/95 px-3.5 py-2.5 text-xs shadow-lg backdrop-blur-md sm:block dark:border-white/15 dark:bg-[#18181F]/95"
                       style={{
-                        left:
-                          hoveredIdx > pts.length * 0.6
-                            ? `calc(${((hoveredIdx + 0.5) / pts.length) * 100}% - 165px)`
-                            : `calc(${((hoveredIdx + 0.5) / pts.length) * 100}% + 8px)`,
+                        left: `${clampedTooltipLeft}px`,
+                        width: `${tooltipW}px`,
                       }}
                     >
-                      <div className="font-extrabold">{fmtShortDay(hoveredPt.dateKey, lang)}</div>
-                      <div className="font-mono font-bold tabular-nums">{fmtIdr(hoveredPt.total)}</div>
-                      <div className="text-[11px] text-[#8894B0]">{hoveredPt.orders} order</div>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-extrabold">{fmtShortDay(hoveredPt.dateKey, lang)}</span>
+                        <span className="font-mono text-[10.5px] text-[#8894B0]">{hoveredPt.orders} order</span>
+                      </div>
+                      <div className="mt-0.5 font-mono text-sm font-black tabular-nums text-[#1557E6] dark:text-[#FFD24A]">
+                        {fmtIdr(chartType === "area" ? hoveredPt.cum : hoveredPt.total)}
+                      </div>
+                      {chartType === "area" && hoveredPt.total > 0 && (
+                        <div className="font-mono text-[10.5px] font-semibold text-emerald-600 dark:text-emerald-400">
+                          +{fmtIdr(hoveredPt.total)} {isId ? "hari ini" : "that day"}
+                        </div>
+                      )}
+                      {hoveredPt.midIdr > 0 && hoveredPt.kofiIdr > 0 && (
+                        <div className="mt-1 border-t border-[var(--band-border)] pt-1 text-[10.5px] text-[#5A6785] dark:border-white/10 dark:text-[#A1A1AA]">
+                          Mid {fmtIdr(hoveredPt.midIdr)} · Ko-fi {fmtUsd(hoveredPt.kofiCents)}
+                        </div>
+                      )}
                     </div>
                   )}
                 </>
@@ -970,9 +1276,9 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
           </div>
 
           {/* Quiet Recent Orders List */}
-          <div className="overflow-hidden rounded-[28px] border border-[var(--band-border)] bg-white dark:border-white/[0.09] dark:bg-[#111115]">
-            <div className="flex items-center justify-between border-b border-[var(--band-border)] px-5 py-4 sm:px-6 dark:border-white/[0.08]">
-              <h2 className="text-base font-extrabold">
+          <div className="overflow-hidden rounded-[24px] border border-[var(--band-border)] bg-white sm:rounded-[28px] dark:border-white/[0.09] dark:bg-[#111115]">
+            <div className="flex items-center justify-between border-b border-[var(--band-border)] px-4 py-3.5 sm:px-6 sm:py-4 dark:border-white/[0.08]">
+              <h2 className="text-[15px] font-extrabold sm:text-base">
                 {isId ? "Transaksi Terbaru" : "Recent Orders"}
               </h2>
               <button
@@ -996,17 +1302,16 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       key={o.orderId}
                       type="button"
                       onClick={() => setSelectedOrder(o)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-5 py-3.5 text-left transition hover:bg-[#F6F7FB] sm:px-6 dark:hover:bg-white/[0.03]"
+                      className="flex w-full cursor-pointer items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[#F6F7FB] sm:px-6 dark:hover:bg-white/[0.03]"
                     >
                       <div className="min-w-0">
                         <div className="truncate text-sm font-bold">
-                          {o.customerName || o.email.split("@")[0]}{" "}
-                          <span className="font-normal text-[#8894B0] dark:text-[#71717A]">
-                            · {o.paymentLabel}
-                          </span>
+                          {o.customerName || o.email.split("@")[0]}
                         </div>
-                        <div className="font-mono text-[11px] text-[#8894B0] dark:text-[#71717A]">
-                          {fmtCompactTime(getEffectiveTs(o), lang)}
+                        <div className="mt-0.5 truncate text-[11px] text-[#8894B0] dark:text-[#71717A]">
+                          <span className="font-semibold text-[#5A6785] dark:text-[#A1A1AA]">{o.paymentLabel}</span>
+                          {" · "}
+                          <span className="font-mono">{fmtCompactTime(getEffectiveTs(o), lang)}</span>
                         </div>
                       </div>
                       <div className="shrink-0 text-right">
@@ -1024,20 +1329,20 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
         </div>
       ) : subTab === "analytics" ? (
         /* ===================== SUB-TAB 2: ANALITIK ===================== */
-        <div className="space-y-5">
+        <div className="space-y-4 sm:space-y-5">
           <div className="grid gap-4 lg:grid-cols-2">
             {/* Methods */}
-            <div className="space-y-4 rounded-[28px] border border-[var(--band-border)] bg-white p-6 dark:border-white/[0.09] dark:bg-[#111115]">
+            <div className="space-y-4 rounded-[24px] border border-[var(--band-border)] bg-white p-5 sm:rounded-[28px] sm:p-6 dark:border-white/[0.09] dark:bg-[#111115]">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-base font-extrabold">
+                  <h2 className="text-[15px] font-extrabold sm:text-base">
                     {isId ? "Metode Pembayaran" : "Payment Methods"}
                   </h2>
                   <p className="text-xs text-[#5A6785] dark:text-[#A1A1AA]">
                     {isId ? "Potongan fee aktual per kanal" : "Actual gateway fees per channel"}
                   </p>
                 </div>
-                <span className="rounded-full bg-rose-500/12 px-2.5 py-1 font-mono text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                <span className="shrink-0 rounded-full bg-rose-500/12 px-2.5 py-1 font-mono text-[11px] font-bold text-rose-700 dark:text-rose-300">
                   Fee {stats.feePct.toFixed(1)}%
                 </span>
               </div>
@@ -1061,7 +1366,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                             : "bg-emerald-500";
                     return (
                       <div key={m.label}>
-                        <div className="mb-1.5 flex items-center justify-between gap-2 font-bold">
+                        <div className="mb-1.5 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5 font-bold">
                           <span className="truncate">
                             {m.label} ({m.count})
                           </span>
@@ -1085,91 +1390,114 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
             </div>
 
             {/* Order Quality */}
-            <div className="space-y-3 rounded-[28px] border border-[var(--band-border)] bg-white p-6 dark:border-white/[0.09] dark:bg-[#111115]">
+            <div className="space-y-3 rounded-[24px] border border-[var(--band-border)] bg-white p-5 sm:rounded-[28px] sm:p-6 dark:border-white/[0.09] dark:bg-[#111115]">
               <div>
-                <h2 className="text-base font-extrabold">
+                <h2 className="text-[15px] font-extrabold sm:text-base">
                   {isId ? "Perilaku & Kualitas Order" : "Order Quality & Behavior"}
                 </h2>
                 <p className="text-xs text-[#5A6785] dark:text-[#A1A1AA]">
                   {isId ? "Ringkasan kesehatan checkout" : "Checkout health snapshot"}
                 </p>
               </div>
-              <div className="flex items-center justify-between rounded-2xl bg-[#F6F7FB] p-4 text-xs dark:bg-[#18181F]">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F6F7FB] p-3.5 text-xs sm:p-4 dark:bg-[#18181F]">
                 <span className="font-semibold">{isId ? "Rata-rata waktu bayar" : "Avg settlement time"}</span>
-                <strong className="font-mono text-sm">
+                <strong className="shrink-0 font-mono text-sm">
                   {stats.avgSettleMins.toFixed(1)} {isId ? "menit" : "min"}
                 </strong>
               </div>
-              <div className="flex items-center justify-between rounded-2xl bg-[#F6F7FB] p-4 text-xs dark:bg-[#18181F]">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F6F7FB] p-3.5 text-xs sm:p-4 dark:bg-[#18181F]">
                 <span className="font-semibold">{isId ? "Pembeli berulang (≥2 order)" : "Repeat buyers (≥2 orders)"}</span>
-                <strong className="font-mono text-sm">{stats.repeatPct.toFixed(1)}%</strong>
+                <strong className="shrink-0 font-mono text-sm">{stats.repeatPct.toFixed(1)}%</strong>
               </div>
-              <div className="flex items-center justify-between rounded-2xl bg-[#F6F7FB] p-4 text-xs dark:bg-[#18181F]">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F6F7FB] p-3.5 text-xs sm:p-4 dark:bg-[#18181F]">
                 <span className="font-semibold">{isId ? "Pending > 30 menit" : "Pending > 30 min"}</span>
-                <strong className="font-mono text-sm text-amber-600 dark:text-amber-400">
+                <strong className="shrink-0 font-mono text-sm text-amber-600 dark:text-amber-400">
                   {fmtIdr(stats.pendingRiskIdr)}
                 </strong>
               </div>
-              <div className="flex items-center justify-between rounded-2xl bg-[#F6F7FB] p-4 text-xs dark:bg-[#18181F]">
+              <div className="flex items-center justify-between gap-3 rounded-2xl bg-[#F6F7FB] p-3.5 text-xs sm:p-4 dark:bg-[#18181F]">
                 <span className="font-semibold">{isId ? "Rasio refund" : "Refund ratio"}</span>
-                <strong className="font-mono text-sm text-rose-600 dark:text-rose-400">
+                <strong className="shrink-0 font-mono text-sm text-rose-600 dark:text-rose-400">
                   {stats.refundRatio.toFixed(1)}%
                 </strong>
               </div>
             </div>
           </div>
 
-          {/* Heatmap */}
-          <div className="rounded-[28px] border border-[var(--band-border)] bg-white p-6 dark:border-white/[0.09] dark:bg-[#111115]">
-            <div className="mb-4">
-              <h2 className="text-base font-extrabold">
-                {isId ? "Waktu Beli Puncak (WIB)" : "Peak Purchase Hours (WIB)"}
-              </h2>
-              <p className="text-xs text-[#5A6785] dark:text-[#A1A1AA]">
-                {isId ? "Acuan terbaik untuk jadwal promo & posting" : "Best windows to schedule promos & posts"}
-              </p>
-            </div>
-            <div className="overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              <div
-                className="grid min-w-[420px] gap-1.5"
-                style={{ gridTemplateColumns: "36px repeat(8, minmax(0, 1fr))" }}
-              >
-                <div />
-                {hourBlocks.map((h) => (
-                  <div key={h} className="text-center font-mono text-[11px] text-[#8894B0] dark:text-[#71717A]">
-                    {String(h).padStart(2, "0")}h
-                  </div>
-                ))}
-                {dayNames.map((day, r) => (
-                  <React.Fragment key={day}>
-                    <div className="flex items-center text-[11px] font-bold text-[#5A6785] dark:text-[#A1A1AA]">
-                      {day}
-                    </div>
-                    {stats.heatmap[r].map((c, bi) => {
-                      const ratio = c / maxHeat;
-                      const cls =
-                        c === 0
-                          ? "bg-[#EFF2F8] text-transparent dark:bg-[#18181E]"
-                          : ratio > 0.78
-                            ? "bg-[#FFD24A] text-[#10204A]"
-                            : ratio > 0.5
-                              ? "bg-[#2563EB] text-white dark:bg-[#3B82F6]"
-                              : ratio > 0.25
-                                ? "bg-[#93C5FD] text-[#10204A] dark:bg-[#1D4ED8] dark:text-white"
-                                : "bg-[#DBEAFE] text-[#10204A] dark:bg-[#1E3A5F] dark:text-[#93C5FD]";
-                      return (
-                        <div
-                          key={`${r}-${bi}`}
-                          title={`${day} ${String(hourBlocks[bi]).padStart(2, "0")}:00–${String(hourBlocks[bi] + 3).padStart(2, "0")}:00 WIB — ${c} order`}
-                          className={`flex h-7 items-center justify-center rounded-lg font-mono text-[11px] font-bold ${cls}`}
-                        >
-                          {c > 0 ? c : ""}
-                        </div>
-                      );
-                    })}
-                  </React.Fragment>
-                ))}
+          {/* Heatmap (Fits mobile cleanly without horizontal scroll + tap-to-inspect cells) */}
+          <div className="rounded-[24px] border border-[var(--band-border)] bg-white p-5 sm:rounded-[28px] sm:p-6 dark:border-white/[0.09] dark:bg-[#111115]">
+            <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <h2 className="text-[15px] font-extrabold sm:text-base">
+                  {isId ? "Waktu Beli Puncak (WIB)" : "Peak Purchase Hours (WIB)"}
+                </h2>
+                <p className="text-xs text-[#5A6785] dark:text-[#A1A1AA]">
+                  {isId ? "Ketuk kotak untuk lihat detail jam ramai" : "Tap any cell to inspect busy hours"}
+                </p>
               </div>
+              {activeHeatCell && (
+                <div className="inline-flex items-center gap-1.5 rounded-full border border-[#1557E6]/25 bg-[#F6F8FF] px-3 py-1 font-mono text-[11px] font-bold text-[#10204A] dark:border-[#FFD24A]/30 dark:bg-[#181820] dark:text-[#FFD24A]">
+                  <span>
+                    {dayNames[activeHeatCell.dayIdx]}{" "}
+                    {String(hourBlocks[activeHeatCell.blockIdx]).padStart(2, "0")}:00–
+                    {String(hourBlocks[activeHeatCell.blockIdx] + 3).padStart(2, "0")}:00 ·{" "}
+                    {stats.heatmap[activeHeatCell.dayIdx]?.[activeHeatCell.blockIdx] ?? 0} order
+                  </span>
+                </div>
+              )}
+            </div>
+            <div
+              className="grid gap-1 sm:gap-1.5"
+              style={{ gridTemplateColumns: "30px repeat(8, minmax(0, 1fr))" }}
+            >
+              <div />
+              {hourBlocks.map((h) => (
+                <div key={h} className="text-center font-mono text-[10px] text-[#8894B0] sm:text-[11px] dark:text-[#71717A]">
+                  {String(h).padStart(2, "0")}h
+                </div>
+              ))}
+              {dayNames.map((day, r) => (
+                <React.Fragment key={day}>
+                  <div className="flex items-center text-[10.5px] font-bold text-[#5A6785] sm:text-[11px] dark:text-[#A1A1AA]">
+                    {day}
+                  </div>
+                  {stats.heatmap[r].map((c, bi) => {
+                    const ratio = c / maxHeat;
+                    const isSelected =
+                      activeHeatCell?.dayIdx === r && activeHeatCell?.blockIdx === bi;
+                    const cls =
+                      c === 0
+                        ? "bg-[#EFF2F8] text-transparent dark:bg-[#18181E]"
+                        : ratio > 0.78
+                          ? "bg-[#FFD24A] text-[#10204A]"
+                          : ratio > 0.5
+                            ? "bg-[#2563EB] text-white dark:bg-[#3B82F6]"
+                            : ratio > 0.25
+                              ? "bg-[#93C5FD] text-[#10204A] dark:bg-[#1D4ED8] dark:text-white"
+                              : "bg-[#DBEAFE] text-[#10204A] dark:bg-[#1E3A5F] dark:text-[#93C5FD]";
+                    const label = `${day} ${String(hourBlocks[bi]).padStart(2, "0")}:00–${String(hourBlocks[bi] + 3).padStart(2, "0")}:00 WIB — ${c} order`;
+                    return (
+                      <button
+                        key={`${r}-${bi}`}
+                        type="button"
+                        title={label}
+                        aria-label={label}
+                        onMouseEnter={() => setActiveHeatCell({ dayIdx: r, blockIdx: bi })}
+                        onClick={() =>
+                          setActiveHeatCell((prev) =>
+                            prev?.dayIdx === r && prev?.blockIdx === bi ? null : { dayIdx: r, blockIdx: bi }
+                          )
+                        }
+                        className={`flex h-8 cursor-pointer items-center justify-center rounded-lg font-mono text-[10.5px] font-bold transition sm:h-7 sm:text-[11px] ${cls} ${
+                          isSelected ? "ring-2 ring-[#10204A] ring-offset-1 dark:ring-white dark:ring-offset-[#111115]" : ""
+                        }`}
+                      >
+                        {c > 0 ? c : ""}
+                      </button>
+                    );
+                  })}
+                </React.Fragment>
+              ))}
             </div>
           </div>
         </div>
@@ -1184,8 +1512,18 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={isId ? "Cari Order ID, email, atau key…" : "Search Order ID, email, or key…"}
-                className="h-10 w-full rounded-full border border-[var(--band-border)] bg-white pl-10 pr-4 text-xs outline-none focus:border-[#1557E6] dark:border-white/10 dark:bg-[#111115] dark:focus:border-[#FFD24A]"
+                className="h-11 w-full rounded-full border border-[var(--band-border)] bg-white pl-10 pr-10 text-base outline-none focus:border-[#1557E6] sm:h-10 sm:text-xs dark:border-white/10 dark:bg-[#111115] dark:focus:border-[#FFD24A]"
               />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label={isId ? "Hapus pencarian" : "Clear search"}
+                  className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-[#EFF2F8] text-[#5A6785] dark:bg-white/10 dark:text-[#A1A1AA]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              )}
             </div>
             <div className="flex gap-1.5 overflow-x-auto text-xs font-bold [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               {(
@@ -1308,7 +1646,8 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
             className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
             onClick={() => setSettingsOpen(false)}
           />
-          <div className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--band-border)] bg-white p-6 shadow-2xl sm:max-w-md sm:rounded-[28px] sm:border dark:border-white/15 dark:bg-[#111115]">
+          <div className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--band-border)] bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:max-w-md sm:rounded-[28px] sm:border sm:p-6 dark:border-white/15 dark:bg-[#111115]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden dark:bg-white/20" />
             <div className="mb-5 flex items-center justify-between">
               <h3 className="text-base font-extrabold">
                 {isId ? "Filter & Pengaturan" : "Filters & Settings"}
@@ -1316,6 +1655,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
               <button
                 type="button"
                 onClick={() => setSettingsOpen(false)}
+                aria-label={isId ? "Tutup" : "Close"}
                 className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-[#EFF2F8] dark:bg-[#1B1B22]"
               >
                 <X className="h-4 w-4" />
@@ -1376,7 +1716,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                   inputMode="numeric"
                   value={fxRateRaw}
                   onChange={(e) => updateFx(e.target.value)}
-                  className="h-10 w-full rounded-xl border border-[var(--band-border)] bg-[#F6F7FB] px-3.5 font-mono font-bold outline-none dark:border-white/10 dark:bg-[#09090B]"
+                  className="h-11 w-full rounded-xl border border-[var(--band-border)] bg-[#F6F7FB] px-3.5 font-mono text-base font-bold outline-none sm:h-10 sm:text-xs dark:border-white/10 dark:bg-[#09090B]"
                 />
               </div>
 
@@ -1400,7 +1740,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       min={0}
                       value={fees.vaFeeIdr}
                       onChange={(e) => updateFee({ vaFeeIdr: Math.max(0, Number(e.target.value) || 0) })}
-                      className="h-9 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono font-bold outline-none dark:border-white/10 dark:bg-[#09090B]"
+                      className="h-10 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono text-base font-bold outline-none sm:h-9 sm:text-xs dark:border-white/10 dark:bg-[#09090B]"
                     />
                   </label>
                   <label>
@@ -1411,7 +1751,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       step={0.1}
                       value={fees.midtransOtherPct}
                       onChange={(e) => updateFee({ midtransOtherPct: Math.max(0, Number(e.target.value) || 0) })}
-                      className="h-9 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono font-bold outline-none dark:border-white/10 dark:bg-[#09090B]"
+                      className="h-10 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono text-base font-bold outline-none sm:h-9 sm:text-xs dark:border-white/10 dark:bg-[#09090B]"
                     />
                   </label>
                   <label>
@@ -1422,7 +1762,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       step={0.5}
                       value={fees.kofiPct}
                       onChange={(e) => updateFee({ kofiPct: Math.max(0, Number(e.target.value) || 0) })}
-                      className="h-9 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono font-bold outline-none dark:border-white/10 dark:bg-[#09090B]"
+                      className="h-10 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono text-base font-bold outline-none sm:h-9 sm:text-xs dark:border-white/10 dark:bg-[#09090B]"
                     />
                   </label>
                   <label>
@@ -1432,7 +1772,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
                       min={0}
                       value={fees.kofiFixedCents}
                       onChange={(e) => updateFee({ kofiFixedCents: Math.max(0, Number(e.target.value) || 0) })}
-                      className="h-9 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono font-bold outline-none dark:border-white/10 dark:bg-[#09090B]"
+                      className="h-10 w-full rounded-xl border border-[var(--band-border)] bg-white px-2.5 font-mono text-base font-bold outline-none sm:h-9 sm:text-xs dark:border-white/10 dark:bg-[#09090B]"
                     />
                   </label>
                 </div>
@@ -1461,7 +1801,8 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
             className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
             onClick={() => setSelectedOrder(null)}
           />
-          <div className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--band-border)] bg-white p-6 shadow-2xl sm:max-w-md sm:rounded-[28px] sm:border dark:border-white/15 dark:bg-[#111115]">
+          <div className="relative z-10 max-h-[88vh] w-full overflow-y-auto rounded-t-[28px] border-t border-[var(--band-border)] bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-3 shadow-2xl sm:max-w-md sm:rounded-[28px] sm:border sm:p-6 dark:border-white/15 dark:bg-[#111115]">
+            <div className="mx-auto mb-3 h-1 w-10 rounded-full bg-black/15 sm:hidden dark:bg-white/20" />
             <div className="mb-4 flex items-center justify-between gap-2">
               <div className="min-w-0">
                 <div className="text-[11px] font-bold uppercase tracking-wider text-[#8894B0]">
@@ -1472,6 +1813,7 @@ export function RevenueManager({ lang = "id" }: { lang?: AdminLang }) {
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
+                aria-label={isId ? "Tutup" : "Close"}
                 className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#EFF2F8] dark:bg-[#1B1B22]"
               >
                 <X className="h-4 w-4" />

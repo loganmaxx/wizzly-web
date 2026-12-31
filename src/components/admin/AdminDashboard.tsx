@@ -76,7 +76,7 @@ function LanguageToggle({
             type="button"
             aria-pressed={active}
             onClick={() => onChange(code)}
-            className={`cursor-pointer rounded-full px-3 py-1 font-mono text-[11px] font-bold uppercase tracking-wide transition ${
+            className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-wide transition sm:px-3 ${
               active
                 ? "bg-[#10204A] text-white shadow-sm dark:bg-white dark:text-[#09090B]"
                 : "text-[var(--text-secondary)] hover:text-[var(--text-primary)] dark:text-[#A1A1AA] dark:hover:text-white"
@@ -150,6 +150,20 @@ export function AdminDashboard() {
       // ignore storage errors
     }
   };
+
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setMobileNavOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [mobileNavOpen]);
 
   const verifyAdminAndLoad = useCallback(async (currentUser: User | null) => {
     if (!currentUser) {
@@ -823,7 +837,7 @@ export function AdminDashboard() {
       </nav>
 
       {/* Footer Links & User */}
-      <div className="space-y-2.5 border-t border-[var(--band-border)] p-3.5 dark:border-white/[0.08]">
+      <div className="space-y-2.5 border-t border-[var(--band-border)] px-3.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] pt-3.5 dark:border-white/[0.08]">
         <div className="grid grid-cols-2 gap-2">
           <Link
             href="/pro"
@@ -895,8 +909,8 @@ export function AdminDashboard() {
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Clean Sticky Topbar */}
         <header className="sticky top-0 z-30 border-b border-[var(--band-border)] bg-[#F6F7FB]/88 backdrop-blur-xl dark:border-white/[0.08] dark:bg-[#09090B]/88">
-          <div className="mx-auto flex h-15 max-w-[1260px] items-center justify-between gap-2.5 px-4 sm:h-16 sm:px-6 lg:px-8">
-            <div className="flex min-w-0 items-center gap-2.5 sm:gap-3">
+          <div className="mx-auto flex h-14 max-w-[1260px] items-center justify-between gap-2 px-3.5 sm:h-16 sm:gap-2.5 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
@@ -909,7 +923,7 @@ export function AdminDashboard() {
                 <p className="hidden text-[11px] font-bold uppercase tracking-[0.08em] text-[#5A6785] sm:block dark:text-[#71717A]">
                   {activeGroupLabel}
                 </p>
-                <h1 className="font-display truncate text-base font-extrabold tracking-[-0.025em] text-[#10204A] sm:text-xl dark:text-white">
+                <h1 className="font-display truncate text-[15px] font-extrabold tracking-[-0.025em] text-[#10204A] sm:text-xl dark:text-white">
                   {activeMeta.title}
                 </h1>
               </div>
@@ -947,32 +961,32 @@ export function AdminDashboard() {
           </div>
         </header>
 
-        <main className="mx-auto w-full max-w-[1260px] flex-1 px-4 pb-24 pt-5 sm:px-6 lg:px-8 lg:py-7">
+        <main className="mx-auto w-full max-w-[1260px] flex-1 px-3.5 pb-[calc(5.75rem+env(safe-area-inset-bottom))] pt-4 sm:px-6 sm:pt-5 lg:px-8 lg:py-7">
           {activeTab !== "revenue" && (
             <>
-              <p className="max-w-3xl text-[13.5px] leading-relaxed text-[#5A6785] sm:text-[14px] dark:text-[#A1A1AA]">
+              <p className="max-w-3xl text-[13px] leading-relaxed text-[#5A6785] sm:text-[14px] dark:text-[#A1A1AA]">
                 {activeMeta.desc}
               </p>
 
               {/* At-a-glance KPI strip */}
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 lg:grid-cols-4">
+              <div className="mt-4 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-3 lg:grid-cols-4">
                 {kpiCards.map((card) => (
                   <button
                     key={card.id}
                     type="button"
                     onClick={() => selectTab(card.id)}
-                    className="group flex cursor-pointer flex-col items-start rounded-[24px] border border-[var(--band-border)] bg-white p-4 text-left transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] dark:border-white/[0.09] dark:bg-[#111115] dark:hover:border-white/20"
+                    className="group flex cursor-pointer flex-col items-start rounded-[20px] border border-[var(--band-border)] bg-white p-3.5 text-left transition hover:-translate-y-0.5 hover:border-[var(--border-strong)] sm:rounded-[24px] sm:p-4 dark:border-white/[0.09] dark:bg-[#111115] dark:hover:border-white/20"
                   >
-                    <span className="flex items-center gap-2 text-[12px] font-semibold text-[#5A6785] dark:text-[#A1A1AA]">
+                    <span className="flex w-full items-center gap-2 text-[11.5px] font-semibold text-[#5A6785] sm:text-[12px] dark:text-[#A1A1AA]">
                       <span className={`h-2 w-2 shrink-0 rounded-full ${card.dot}`} aria-hidden="true" />
                       <span className="truncate">{card.label}</span>
                     </span>
                     <span
-                      className={`font-display mt-2 text-2xl font-extrabold tracking-[-0.03em] tabular-nums ${card.tone}`}
+                      className={`font-display mt-2 text-xl font-extrabold tracking-[-0.03em] tabular-nums sm:text-2xl ${card.tone}`}
                     >
                       {card.value}
                     </span>
-                    <span className="mt-0.5 truncate text-[12px] text-[#8894B0] dark:text-[#71717A]">
+                    <span className="mt-0.5 w-full truncate text-[11.5px] text-[#8894B0] sm:text-[12px] dark:text-[#71717A]">
                       {card.sub}
                     </span>
                   </button>
@@ -1059,7 +1073,11 @@ export function AdminDashboard() {
             <button
               type="button"
               onClick={() => setMobileNavOpen(true)}
-              className="flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-bold text-[#5A6785] dark:text-[#A1A1AA]"
+              className={`flex min-h-[52px] cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl px-1 text-[11px] font-bold transition ${
+                activeTab !== "revenue" && activeTab !== "pro-pricing" && activeTab !== "bugs"
+                  ? "bg-[#10204A] text-white dark:bg-white dark:text-[#09090B]"
+                  : "text-[#5A6785] dark:text-[#A1A1AA]"
+              }`}
             >
               <Menu className="h-4.5 w-4.5" />
               <span>{copy.more}</span>

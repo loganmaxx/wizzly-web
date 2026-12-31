@@ -262,7 +262,7 @@ export function ProLicenseManager() {
   return (
     <div className="space-y-5">
       {/* Summary Strip */}
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 lg:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
           <p className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
             Total Lisensi
@@ -308,7 +308,7 @@ export function ProLicenseManager() {
                 value={searchInput}
                 onChange={(e) => setSearchInput(e.target.value)}
                 placeholder="Cari License Key, email, Order ID, atau catatan..."
-                className="h-10 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] pl-9 pr-3 text-xs text-[#10204A] dark:text-white outline-none placeholder:text-[#8894B0] dark:text-[#71717A] focus:border-[#1557E6] dark:focus:border-[#FFD24A]"
+                className="h-10 w-full rounded-xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] pl-9 pr-3 text-base text-[#10204A] dark:text-white outline-none placeholder:text-[#8894B0] dark:text-[#71717A] focus:border-[#1557E6] dark:focus:border-[#FFD24A] sm:text-xs"
               />
             </div>
             <button
@@ -534,7 +534,7 @@ export function ProLicenseManager() {
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <code className="font-mono text-sm font-bold tracking-wider text-[#10204A] dark:text-white">
+                        <code className="break-all font-mono text-sm font-bold tracking-wider text-[#10204A] dark:text-white">
                           {lic.licenseKey}
                         </code>
                         <button

@@ -638,7 +638,7 @@ export function ProPricingManager() {
   return (
     <div className="space-y-6">
       {/* Top 4 KPI Cards (Midtrans + Ko-fi cleanly separated) */}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
         <div className="surface-card rounded-2xl p-4">
           <div className="flex items-center justify-between gap-2">
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
@@ -716,7 +716,7 @@ export function ProPricingManager() {
               stats.statsResetAt ? "bg-[#31C8FF]" : "bg-[#38D996]"
             }`}
           />
-          <span className="truncate sm:whitespace-normal">
+          <span className="leading-relaxed">
             {stats.statsResetAt ? (
               <>
                 Soft reset aktif · Omzet dihitung sejak{" "}
@@ -824,24 +824,24 @@ export function ProPricingManager() {
           className="surface-card rounded-[28px] p-5 sm:p-6 lg:col-span-7"
         >
           {/* Channel Segmented Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--band-border)] dark:border-white/10 pb-4">
-            <div className="inline-grid grid-cols-2 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-1">
+          <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-[var(--band-border)] dark:border-white/10 pb-4 sm:gap-3">
+            <div className="grid w-full grid-cols-2 rounded-2xl border border-[var(--band-border)] dark:border-white/10 bg-[#F6F7FB] dark:bg-[#09090B] p-1 sm:inline-grid sm:w-auto">
               <button
                 type="button"
                 onClick={() => {
                   setChannelTab("kofi");
                   setPreviewChannel("kofi");
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition sm:px-3.5 ${
                   channelTab === "kofi"
                     ? "bg-[#1557E6] text-white shadow-sm"
                     : "text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                 }`}
               >
-                <Globe className="h-3.5 w-3.5" />
-                Ko-fi (Global / USD)
+                <Globe className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Ko-fi (USD)</span>
                 {kofiPromoEnabled && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38D996]" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38D996]" />
                 )}
               </button>
               <button
@@ -850,16 +850,16 @@ export function ProPricingManager() {
                   setChannelTab("midtrans");
                   setPreviewChannel("midtrans");
                 }}
-                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-semibold transition sm:px-3.5 ${
                   channelTab === "midtrans"
                     ? "bg-[#1557E6] text-white shadow-sm"
                     : "text-[#5A6785] dark:text-[#A1A1AA] hover:text-[#10204A] dark:hover:text-white"
                 }`}
               >
-                <CreditCard className="h-3.5 w-3.5" />
-                Midtrans (IDR)
+                <CreditCard className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">Midtrans (IDR)</span>
                 {promoEnabled && (
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#38D996]" />
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#38D996]" />
                 )}
               </button>
             </div>
