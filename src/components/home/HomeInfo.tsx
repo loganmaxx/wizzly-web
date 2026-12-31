@@ -128,11 +128,9 @@ function CornerPet({
 export function HomeDownload({
   copy,
   locale,
-  onDownload,
 }: {
   copy: HomeCopy;
   locale: string;
-  onDownload: () => void;
 }) {
   const text = copy.download;
   const sha = text.shaCard;
@@ -184,7 +182,6 @@ export function HomeDownload({
             </SmartLink>
             <SmartLink
               href={WIZZLY_META.downloadUrl}
-              onClick={onDownload}
               className={`${BUTTON} bg-white text-[#10204a] shadow-[0_8px_22px_rgba(16,32,74,0.1)] hover:bg-white/90`}
             >
               <svg

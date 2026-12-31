@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { COFFEE_TIERS } from "@/data/wizzlyData";
 import { DonorConnectPanel } from "@/components/DonorConnectPanel";
 import { SiteFooter, SiteHeader } from "@/components/SiteChrome";
-import { PostDownloadModal, QrisModal } from "@/components/SupportSection";
+import { QrisModal } from "@/components/SupportSection";
 import { getHomeCopy } from "@/components/home/homeCopy";
 import { HomeDonate } from "@/components/home/HomeDonate";
 import { HomeFeatures } from "@/components/home/HomeFeatures";
@@ -36,7 +36,6 @@ export function WizzlyLanding({ pageLang }: { pageLang?: Lang }) {
 
   const [tier, setTier] = useState(COFFEE_TIERS.find((t) => t.recommended) ?? COFFEE_TIERS[0]);
   const [qrisOpen, setQrisOpen] = useState(false);
-  const [thanksOpen, setThanksOpen] = useState(false);
   const [proofOpen, setProofOpen] = useState(false);
 
   const showProof = () => {
@@ -56,14 +55,12 @@ export function WizzlyLanding({ pageLang }: { pageLang?: Lang }) {
     showProof();
   };
 
-  const download = () => setThanksOpen(true);
-
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[var(--bg-canvas)] text-[var(--text-primary)]">
       <SiteHeader lang={lang} onSelectLang={selectLang} />
 
       <main ref={mainRef} className="relative flex flex-col">
-        <HomeHero copy={copy} lang={lang} locale={locale} onDownload={download} />
+        <HomeHero copy={copy} lang={lang} locale={locale} />
         <HomeFeatures copy={copy} locale={locale} />
         <HomeRam copy={copy} locale={locale} />
         <HomePro copy={copy} lang={lang} />
@@ -94,19 +91,12 @@ export function WizzlyLanding({ pageLang }: { pageLang?: Lang }) {
           </section>
         )}
 
-        <HomeDownload copy={copy} locale={locale} onDownload={download} />
+        <HomeDownload copy={copy} locale={locale} />
       </main>
 
       <SiteFooter lang={lang} />
 
       <div onClickCapture={catchProofLink}>
-        <PostDownloadModal
-          open={thanksOpen}
-          onClose={() => setThanksOpen(false)}
-          lang={lang}
-          selectedTier={tier}
-          onSelectTier={setTier}
-        />
         <QrisModal
           open={qrisOpen}
           onClose={() => setQrisOpen(false)}

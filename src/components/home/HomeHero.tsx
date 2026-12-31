@@ -152,12 +152,10 @@ export function HomeHero({
   copy,
   lang,
   locale,
-  onDownload,
 }: {
   copy: HomeCopy;
   lang: Lang;
   locale: string;
-  onDownload: () => void;
 }) {
   const art = lang === "id" ? "id" : "en";
   const [view, setView] = useState(0);
@@ -235,7 +233,6 @@ export function HomeHero({
             </SmartLink>
             <SmartLink
               href={WIZZLY_META.downloadUrl}
-              onClick={onDownload}
               className={`${BUTTON} bg-white text-[#10204a] shadow-[0_10px_24px_rgba(16,32,74,0.1)] hover:bg-white/90 dark:border dark:border-white/14 dark:bg-[#141418] dark:text-[#fafafa] dark:shadow-none dark:hover:bg-[#1c1c22]`}
             >
               <Download className="h-5 w-5 shrink-0" strokeWidth={2.4} aria-hidden="true" />
