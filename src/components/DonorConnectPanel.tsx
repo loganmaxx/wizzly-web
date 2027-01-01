@@ -27,6 +27,7 @@ import {
   type SupporterWallItem,
 } from "@/data/wizzlyData";
 import { tr, type LocalizedString } from "@/lib/i18n";
+import { PAYPAL_DONATION_ENABLED } from "@/lib/paymentChannels";
 
 const LOCAL_SUBMISSIONS_KEY = "wizzly_donor_submissions_v1";
 const MAX_PROOF_BYTES = 4 * 1024 * 1024;
@@ -262,7 +263,9 @@ export function DonorConnectPanel({
   onToggleForm,
 }: DonorConnectPanelProps) {
   const [name, setName] = useState("");
-  const [channel, setChannel] = useState<DonationChannel>("paypal");
+  const [channel, setChannel] = useState<DonationChannel>(
+    PAYPAL_DONATION_ENABLED ? "paypal" : lang === "id" ? "qris" : "binance"
+  );
   const [customAmount, setCustomAmount] = useState("");
   const [message, setMessage] = useState("");
   const [featureArea, setFeatureArea] = useState<string>("Notch");
@@ -680,7 +683,11 @@ export function DonorConnectPanel({
                         {lang === "id" ? "Metode" : "Channel"}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
-                        {(["paypal", "qris", "binance", "feedback"] as const).map((ch) => (
+                        {(
+                          PAYPAL_DONATION_ENABLED
+                            ? (["paypal", "qris", "binance", "feedback"] as const)
+                            : (["qris", "binance", "feedback"] as const)
+                        ).map((ch) => (
                           <button
                             key={ch}
                             type="button"
@@ -691,7 +698,7 @@ export function DonorConnectPanel({
  : "border-[var(--border-hairline)] bg-[var(--bg-subtle)]/50 text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
  }`}
                           >
-                            {CHANNEL_LABELS[ch][lang]}
+                            {tr(CHANNEL_LABELS[ch], lang)}
                           </button>
                         ))}
                       </div>

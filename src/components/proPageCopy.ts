@@ -62,6 +62,8 @@ export interface ProPageUiCopy {
   promoActive: string;
   ends: string;
   kofiNotConfigured: string;
+  intlMaintenanceTitle: string;
+  intlMaintenanceBody: string;
   kofiHowTitle: string;
   kofiHowSteps: string[];
   agreeBefore: string;
@@ -214,6 +216,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Limited promo pricing active",
     ends: "Ends",
     kofiNotConfigured: "Ko-fi webhook delivery is still being configured on the server. You can also try the 7-day free trial inside Wizzly.",
+    intlMaintenanceTitle: "International payment is under maintenance",
+    intlMaintenanceBody: "Sorry, international checkout (Ko-fi / PayPal) is temporarily unavailable. Indonesia payments via Midtrans (QRIS, GoPay, VA & Card) remain active, and existing Ko-fi buyers can still recover keys via Find My License.",
     kofiHowTitle: "How International Checkout Works (via Ko-fi):",
     kofiHowSteps: [
       "Click below to open the official Wizzly Pro Ko-fi Shop page and pay with PayPal or international card.",
@@ -366,6 +370,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Harga spesial promo aktif",
     ends: "Berakhir",
     kofiNotConfigured: "Webhook Ko-fi sedang dalam konfigurasi di server. Pastikan kamu sudah memasang KOFI_VERIFICATION_TOKEN di Cloudflare Pages.",
+    intlMaintenanceTitle: "Pembayaran internasional sedang dalam pemeliharaan",
+    intlMaintenanceBody: "Mohon maaf, pembayaran internasional (Ko-fi / PayPal) sementara belum tersedia. Pembayaran Indonesia via Midtrans (QRIS, GoPay, VA & Kartu) tetap aktif normal, dan pembeli Ko-fi lama tetap bisa mengambil kode di Find My License.",
     kofiHowTitle: "Cara Pembelian Internasional (via Ko-fi):",
     kofiHowSteps: [
       "Klik tombol di bawah untuk membuka halaman Ko-fi Shop resmi Wizzly Pro dan bayar dengan PayPal atau kartu internasional.",
@@ -518,6 +524,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Harga promo terhad aktif",
     ends: "Tamat",
     kofiNotConfigured: "Webhook Ko-fi masih dikonfigurasi. Anda boleh mencuba percubaan percuma 7 hari di dalam Wizzly.",
+    intlMaintenanceTitle: "Pembayaran antarabangsa sedang diselenggara",
+    intlMaintenanceBody: "Maaf, pembayaran antarabangsa (Ko-fi / PayPal) tidak tersedia buat sementara waktu. Pembayaran Indonesia melalui Midtrans kekal aktif, dan pembeli Ko-fi terdahulu masih boleh mendapatkan kunci di Cari Lesen Saya.",
     kofiHowTitle: "Cara Pembayaran Antarabangsa (melalui Ko-fi):",
     kofiHowSteps: [
       "Klik di bawah untuk membuka halaman rasmi Ko-fi Shop Wizzly Pro dan bayar menggunakan PayPal atau kad antarabangsa.",
@@ -670,6 +678,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Sınırlı promosyon fiyatı aktif",
     ends: "Bitiş",
     kofiNotConfigured: "Ko-fi webhook'u şu anda yapılandırılıyor. Wizzly içinde 7 günlük ücretsiz denemeyi başlatabilirsiniz.",
+    intlMaintenanceTitle: "Uluslararası ödeme şu anda bakımda",
+    intlMaintenanceBody: "Üzgünüz, uluslararası ödeme (Ko-fi / PayPal) geçici olarak kullanılamıyor. Midtrans üzerinden Endonezya ödemeleri aktif kalmaya devam ediyor; mevcut Ko-fi alıcıları lisans anahtarlarını kurtarmaya devam edebilir.",
     kofiHowTitle: "Uluslararası Ödeme Nasıl Çalışır (Ko-fi):",
     kofiHowSteps: [
       "Resmi Wizzly Pro Ko-fi Shop sayfasını açmak ve PayPal veya kartla ödemek için aşağıya tıklayın.",
@@ -822,6 +832,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "限时优惠进行中",
     ends: "截止",
     kofiNotConfigured: "Ko-fi 回调正在配置中。你也可以先在 Wizzly 内开启 7 天免费试用。",
+    intlMaintenanceTitle: "国际支付暂时维护中",
+    intlMaintenanceBody: "抱歉，国际支付（Ko-fi / PayPal）目前暂时不可用。印尼本地 Midtrans 支付仍正常运行，已通过 Ko-fi 购买的用户仍可在“找回许可证”中查询密钥。",
     kofiHowTitle: "国际结账说明（通过 Ko-fi）：",
     kofiHowSteps: [
       "点击下方打开 Wizzly Pro 官方 Ko-fi 商店，使用 PayPal 或国际银行卡付款。",
@@ -974,6 +986,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "限時優惠進行中",
     ends: "截止",
     kofiNotConfigured: "Ko-fi webhook 正在設定中。您也可以先在 Wizzly 內開啟 7 天免費試用。",
+    intlMaintenanceTitle: "國際付款暫時維護中",
+    intlMaintenanceBody: "抱歉，國際付款（Ko-fi / PayPal）目前暫時無法使用。印尼本地 Midtrans 付款仍正常運作，已透過 Ko-fi 購買的使用者仍可在「找回授權」中查詢金鑰。",
     kofiHowTitle: "國際結帳說明（透過 Ko-fi）：",
     kofiHowSteps: [
       "點擊下方開啟 Wizzly Pro 官方 Ko-fi 商店，使用 PayPal 或國際信用卡付款。",
@@ -1126,6 +1140,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Precio promocional activo",
     ends: "Termina",
     kofiNotConfigured: "El webhook de Ko-fi se está configurando. Puedes usar la prueba gratuita de 7 días en Wizzly.",
+    intlMaintenanceTitle: "El pago internacional está en mantenimiento",
+    intlMaintenanceBody: "Lo sentimos, el pago internacional (Ko-fi / PayPal) no está disponible temporalmente. Los pagos de Indonesia vía Midtrans siguen activos y los compradores anteriores de Ko-fi aún pueden recuperar su clave.",
     kofiHowTitle: "Cómo funciona el pago internacional (Ko-fi):",
     kofiHowSteps: [
       "Haz clic abajo para abrir la tienda oficial de Ko-fi y pagar con PayPal o tarjeta internacional.",
@@ -1278,6 +1294,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Preço promocional ativo",
     ends: "Termina em",
     kofiNotConfigured: "O webhook do Ko-fi está sendo configurado. Você pode testar grátis por 7 dias no Wizzly.",
+    intlMaintenanceTitle: "Pagamento internacional em manutenção",
+    intlMaintenanceBody: "Desculpe, o checkout internacional (Ko-fi / PayPal) está temporariamente indisponível. Os pagamentos da Indonésia via Midtrans continuam ativos e compradores anteriores do Ko-fi ainda podem recuperar sua chave.",
     kofiHowTitle: "Como funciona a compra internacional (Ko-fi):",
     kofiHowSteps: [
       "Clique abaixo para abrir a loja oficial no Ko-fi e pagar com PayPal ou cartão internacional.",
@@ -1430,6 +1448,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Діє акційна ціна",
     ends: "До",
     kofiNotConfigured: "Webhook Ko-fi ще налаштовується. Спробуйте 7 днів безкоштовно у Wizzly.",
+    intlMaintenanceTitle: "Міжнародна оплата на технічному обслуговуванні",
+    intlMaintenanceBody: "Вибачте, міжнародна оплата (Ko-fi / PayPal) тимчасово недоступна. Оплата для Індонезії через Midtrans працює як завжди, а попередні покупці Ko-fi все ще можуть відновити свій ключ.",
     kofiHowTitle: "Як працює міжнародна оплата (Ko-fi):",
     kofiHowSteps: [
       "Натисніть нижче, щоб відкрити офіційний магазин Ko-fi і сплатити через PayPal або картку.",
@@ -1582,6 +1602,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Trwa promocja",
     ends: "Do",
     kofiNotConfigured: "Webhook Ko-fi jest konfigurowany. Możesz włączyć 7-dniowy okres próbny w Wizzly.",
+    intlMaintenanceTitle: "Płatności międzynarodowe są w trakcie konserwacji",
+    intlMaintenanceBody: "Przepraszamy, płatności międzynarodowe (Ko-fi / PayPal) są tymczasowo niedostępne. Płatności w Indonezji przez Midtrans działają normalnie, a wcześniejsi kupujący przez Ko-fi nadal mogą odzyskać swój klucz.",
     kofiHowTitle: "Jak działa płatność międzynarodowa (Ko-fi):",
     kofiHowSteps: [
       "Kliknij poniżej, aby otworzyć oficjalny sklep Ko-fi i zapłacić przez PayPal lub kartę.",
@@ -1734,6 +1756,8 @@ export const PRO_PAGE_COPY: Record<Lang, ProPageUiCopy> = {
     promoActive: "Đang áp dụng giá ưu đãi",
     ends: "Kết thúc",
     kofiNotConfigured: "Webhook Ko-fi đang được cấu hình. Bạn có thể dùng thử 7 ngày trong Wizzly.",
+    intlMaintenanceTitle: "Thanh toán quốc tế đang được bảo trì",
+    intlMaintenanceBody: "Xin lỗi, thanh toán quốc tế (Ko-fi / PayPal) hiện tạm thời không khả dụng. Thanh toán tại Indonesia qua Midtrans vẫn hoạt động bình thường và khách hàng Ko-fi trước đây vẫn có thể tra cứu mã bản quyền.",
     kofiHowTitle: "Cách thanh toán quốc tế (qua Ko-fi):",
     kofiHowSteps: [
       "Nhấn bên dưới để mở cửa hàng Ko-fi chính thức và trả bằng PayPal hoặc thẻ quốc tế.",

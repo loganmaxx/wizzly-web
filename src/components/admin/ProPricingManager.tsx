@@ -23,6 +23,7 @@ import {
   Sparkles,
   Tag,
 } from "lucide-react";
+import { KOFI_CHECKOUT_ENABLED } from "@/lib/paymentChannels";
 import { getSupabaseClient } from "@/lib/supabase";
 
 type DiscountType = "fixed_price" | "percent";
@@ -84,6 +85,7 @@ interface AdminPricingResponse {
     emailConfigured: boolean;
   };
   kofi?: {
+    enabled?: boolean;
     configured: boolean;
     webhookUrl: string;
   };
@@ -178,8 +180,12 @@ export function ProPricingManager() {
   const [statsNotice, setStatsNotice] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<{ type: "ok" | "err"; text: string } | null>(null);
-  const [channelTab, setChannelTab] = useState<ChannelTab>("kofi");
-  const [previewChannel, setPreviewChannel] = useState<ChannelTab>("kofi");
+  const [channelTab, setChannelTab] = useState<ChannelTab>(
+    KOFI_CHECKOUT_ENABLED ? "kofi" : "midtrans"
+  );
+  const [previewChannel, setPreviewChannel] = useState<ChannelTab>(
+    KOFI_CHECKOUT_ENABLED ? "kofi" : "midtrans"
+  );
   const [copiedWebhook, setCopiedWebhook] = useState(false);
 
   const [savedPricing, setSavedPricing] = useState<AdminPricingData | null>(null);
@@ -189,6 +195,7 @@ export function ProPricingManager() {
     emailConfigured: boolean;
   } | null>(null);
   const [kofiInfo, setKofiInfo] = useState<{
+    enabled?: boolean;
     configured: boolean;
     webhookUrl: string;
   } | null>(null);
@@ -634,6 +641,7 @@ export function ProPricingManager() {
   }
 
   const kofiRevenueUsd = stats.kofiRevenueUsdCents / 100;
+  const kofiActive = KOFI_CHECKOUT_ENABLED && kofiInfo?.enabled !== false;
 
   return (
     <div className="space-y-6">
@@ -665,12 +673,18 @@ export function ProPricingManager() {
             <span className="font-mono text-[10px] uppercase tracking-wider text-[#64748B] dark:text-[#8E8E99]">
               Live Global (Ko-fi)
             </span>
-            {savedPricing?.kofiPromoActive && (
-              <span className="rounded-full bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 px-2 py-0.5 font-mono text-[9px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
-                {savedPricing.kofiEffectiveDiscountPercent > 0
-                  ? `-${savedPricing.kofiEffectiveDiscountPercent}%`
-                  : "PROMO"}
+            {!kofiActive ? (
+              <span className="rounded-full bg-amber-500/15 px-2 py-0.5 font-mono text-[9px] font-bold text-amber-800 dark:text-amber-300">
+                NONAKTIF
               </span>
+            ) : (
+              savedPricing?.kofiPromoActive && (
+                <span className="rounded-full bg-[#1557E6]/10 dark:bg-[#FFD24A]/15 px-2 py-0.5 font-mono text-[9px] font-bold text-[#1557E6] dark:text-[#FFD24A]">
+                  {savedPricing.kofiEffectiveDiscountPercent > 0
+                    ? `-${savedPricing.kofiEffectiveDiscountPercent}%`
+                    : "PROMO"}
+                </span>
+              )
             )}
           </div>
           <div className="mt-1.5 font-mono text-xl font-bold text-[#10204A] dark:text-white">
@@ -877,6 +891,18 @@ export function ProPricingManager() {
           {/* ================= TAB: KO-FI (GLOBAL USD) ================= */}
           {channelTab === "kofi" && (
             <div className="mt-5 space-y-5">
+              {!kofiActive && (
+                <div className="flex items-start gap-2.5 rounded-2xl border border-amber-400/40 bg-amber-500/10 p-3.5 text-xs text-amber-900 dark:text-amber-200">
+                  <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="leading-relaxed">
+                    <strong>Pembayaran Ko-fi sedang dinonaktifkan sementara.</strong> Tab Ko-fi
+                    disembunyikan di halaman <code>/pro</code> dan webhook{" "}
+                    <code>/api/kofi-webhook</code> ditolak (503). Konfigurasi di bawah, data omzet,
+                    serta fitur <em>Find My License</em> untuk pembeli Ko-fi lama tetap aman.
+                  </div>
+                </div>
+              )}
+
               {/* Main Ko-fi Shop URL */}
               <div>
                 <div className="flex items-center justify-between gap-2">

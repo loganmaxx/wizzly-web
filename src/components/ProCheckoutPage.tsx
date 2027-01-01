@@ -37,6 +37,7 @@ import { SubpageHero } from "@/components/SubpageHero";
 import { getProPageCopy, type ProPageUiCopy } from "@/components/proPageCopy";
 import { UI_COPY } from "@/data/translations/uiCopy";
 import { WIZZLY_META } from "@/data/wizzlyData";
+import { KOFI_CHECKOUT_ENABLED } from "@/lib/paymentChannels";
 import { useSiteLang } from "@/lib/sitePreferences";
 
 declare global {
@@ -337,7 +338,7 @@ export function ProCheckoutPage() {
     clientKey: null,
     snapJsUrl: "https://app.sandbox.midtrans.com/snap/snap.js",
     emailConfigured: false,
-    kofiConfigured: true,
+    kofiConfigured: KOFI_CHECKOUT_ENABLED,
     kofiUrl: DEFAULT_KOFI_URL,
     kofiPriceUsd: DEFAULT_KOFI_USD,
     kofiBasePriceUsd: DEFAULT_KOFI_USD,
@@ -482,7 +483,8 @@ export function ProCheckoutPage() {
             snapJsUrl: data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js",
             emailConfigured: Boolean(data.emailConfigured),
             kofiConfigured:
-              typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true,
+              KOFI_CHECKOUT_ENABLED &&
+              (typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true),
             kofiUrl:
               typeof data.kofiUrl === "string" && data.kofiUrl.trim()
                 ? data.kofiUrl.trim()
@@ -510,7 +512,8 @@ export function ProCheckoutPage() {
           if (!regionTouchedRef.current) {
             const preferIndonesia = isId || isIndonesianBrowserTimezone();
             const kofiReady =
-              typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true;
+              KOFI_CHECKOUT_ENABLED &&
+              (typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true);
             setPayRegion(preferIndonesia || !kofiReady ? "midtrans" : "kofi");
           }
           // Preload Midtrans Snap.js early so popup opens instantly when user clicks Pay / Continue
@@ -1461,52 +1464,66 @@ export function ProCheckoutPage() {
               ) : !activeSession || !orderStatus ? (
                 <>
                   {/* Payment region selector: Indonesia (Midtrans) vs International (Ko-fi) */}
-                  <div className="mb-5 grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        regionTouchedRef.current = true;
-                        setPayRegion("midtrans");
-                        setErrorMsg(null);
-                      }}
-                      className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                  {KOFI_CHECKOUT_ENABLED ? (
+                    <div className="mb-5 grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          regionTouchedRef.current = true;
+                          setPayRegion("midtrans");
+                          setErrorMsg(null);
+                        }}
+                        className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
  payRegion === "midtrans"
  ? "border-[#1557E6] bg-[#1557E6]/10 shadow-sm dark:border-[#7CB8FF] dark:bg-[#7CB8FF]/12"
  : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
  }`}
-                    >
-                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
-                        <CreditCard className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
-                        {p.regionId}
-                      </span>
-                      <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-                        QRIS · GoPay · VA · {formatIdr(config.amountIdr)}
-                      </span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        regionTouchedRef.current = true;
-                        setPayRegion("kofi");
-                        setErrorMsg(null);
-                      }}
-                      className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
+                          <CreditCard className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
+                          {p.regionId}
+                        </span>
+                        <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                          QRIS · GoPay · VA · {formatIdr(config.amountIdr)}
+                        </span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          regionTouchedRef.current = true;
+                          setPayRegion("kofi");
+                          setErrorMsg(null);
+                        }}
+                        className={`flex flex-col items-start rounded-2xl border px-3.5 py-2.5 text-left transition ${
  payRegion === "kofi"
  ? "border-[#1557E6] bg-[#1557E6]/10 shadow-sm dark:border-[#7CB8FF] dark:bg-[#7CB8FF]/12"
  : "border-[var(--border-hairline)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
  }`}
-                    >
-                      <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
-                        <Globe className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
-                        {p.regionIntl}
-                      </span>
-                      <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
-                        PayPal · Card · ${config.kofiPriceUsd.toFixed(2)} USD
-                      </span>
-                    </button>
-                  </div>
+                      >
+                        <span className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[var(--text-primary)]">
+                          <Globe className="h-3.5 w-3.5 text-[#1557E6] dark:text-[#7CB8FF]" />
+                          {p.regionIntl}
+                        </span>
+                        <span className="mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                          PayPal · Card · ${config.kofiPriceUsd.toFixed(2)} USD
+                        </span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-[13px] leading-relaxed text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
+                      <Globe className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                      <div>
+                        <div className="font-bold text-amber-900 dark:text-amber-100">
+                          {p.intlMaintenanceTitle}
+                        </div>
+                        <p className="mt-0.5 text-[12.5px] text-amber-800/90 dark:text-amber-200/85">
+                          {p.intlMaintenanceBody}
+                        </p>
+                      </div>
+                    </div>
+                  )}
 
-                  {payRegion === "kofi" ? (
+                  {KOFI_CHECKOUT_ENABLED && payRegion === "kofi" ? (
                     <>
                       <div className="flex items-start justify-between gap-4 border-b border-[var(--border-hairline)] pb-5">
                         <div>

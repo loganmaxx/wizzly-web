@@ -14,6 +14,7 @@ import {
   generateOrderId,
   generateOrderToken,
   isValidEmail,
+  KOFI_CHECKOUT_ENABLED,
   loadEffectivePricing,
   resolveMidtransConfig,
   sanitizeCustomerName,
@@ -34,7 +35,8 @@ export const onRequestOptions = () => handleOptions();
 export const onRequestGet = async ({ env }: PagesContext) => {
   const cfg = resolveMidtransConfig(env);
   const pricing = await loadEffectivePricing(env);
-  const kofiConfigured = Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()) && hasValidDb(env);
+  const kofiConfigured =
+    KOFI_CHECKOUT_ENABLED && Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()) && hasValidDb(env);
 
   return jsonResponse({
     ok: true,
@@ -53,6 +55,7 @@ export const onRequestGet = async ({ env }: PagesContext) => {
     clientKey: cfg.clientKey || null,
     snapJsUrl: cfg.snapJsUrl,
     emailConfigured: cfg.emailConfigured,
+    kofiEnabled: KOFI_CHECKOUT_ENABLED,
     kofiConfigured,
     kofiUrl: pricing.kofiActiveUrl,
     kofiPriceUsd: pricing.kofiFinalPriceUsd,

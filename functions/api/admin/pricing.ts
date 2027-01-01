@@ -14,6 +14,7 @@ import {
   ensureKofiPricingColumns,
   extractKofiItemCode,
   isValidKofiUrl,
+  KOFI_CHECKOUT_ENABLED,
   loadEffectivePricing,
   ProPricingRow,
   resolveKofiEnvDefaults,
@@ -143,6 +144,7 @@ export const onRequestGet = async ({ request, env }: PagesContext) => {
         emailConfigured: cfg.emailConfigured,
       },
       kofi: {
+        enabled: KOFI_CHECKOUT_ENABLED,
         configured: Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()),
         webhookUrl: `${cfg.siteUrl}/api/kofi-webhook`,
       },
@@ -232,6 +234,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
           emailConfigured: cfg.emailConfigured,
         },
         kofi: {
+          enabled: KOFI_CHECKOUT_ENABLED,
           configured: Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()),
           webhookUrl: `${cfg.siteUrl}/api/kofi-webhook`,
         },
@@ -585,6 +588,7 @@ export const onRequestPost = async ({ request, env }: PagesContext) => {
         emailConfigured: cfg.emailConfigured,
       },
       kofi: {
+        enabled: KOFI_CHECKOUT_ENABLED,
         configured: Boolean((env.KOFI_VERIFICATION_TOKEN ?? "").trim()),
         webhookUrl: `${cfg.siteUrl}/api/kofi-webhook`,
       },

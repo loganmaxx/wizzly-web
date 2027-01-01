@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { Lang } from "@/lib/i18n";
+import { KOFI_CHECKOUT_ENABLED } from "@/lib/paymentChannels";
 
 /** Shared default before /api/checkout responds. Normal base price is Rp 49.000 / $3.99. */
 export const DEFAULT_PRO_PRICE = {
@@ -79,7 +80,7 @@ export function useProPrice(lang: Lang): ProPriceDisplay {
     };
   }, []);
 
-  if (lang === "id") {
+  if (lang === "id" || !KOFI_CHECKOUT_ENABLED) {
     return {
       free: "Rp 0",
       pro: `Rp ${price.idr.toLocaleString("id-ID")}`,

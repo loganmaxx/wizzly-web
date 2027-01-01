@@ -12,6 +12,8 @@ import {
 
 export const DEFAULT_PRO_PRICE_IDR = 39_000;
 export const DEFAULT_BASE_PRICE_IDR = 49_000;
+/** Flip to `true` (and `KOFI_CHECKOUT_ENABLED` in `src/lib/paymentChannels.ts`) to re-enable Ko-fi checkout & webhook. */
+export const KOFI_CHECKOUT_ENABLED = false;
 export const DEFAULT_KOFI_PRO_ITEM_CODE = "06637f73c1";
 export const DEFAULT_KOFI_PRO_URL = "https://ko-fi.com/s/06637f73c1";
 export const DEFAULT_KOFI_PRO_MIN_USD = 3.99;

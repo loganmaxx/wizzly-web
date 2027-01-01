@@ -27,6 +27,7 @@ import {
 import { UI_COPY } from "@/data/translations/uiCopy";
 import { DirectContactStrip, DonorConnectPanel } from "@/components/DonorConnectPanel";
 import { tr } from "@/lib/i18n";
+import { PAYPAL_DONATION_ENABLED } from "@/lib/paymentChannels";
 import { type WizzlyMilestoneData } from "@/lib/supabase";
 
 function useCopyBinance() {
@@ -274,23 +275,25 @@ export function DonateShowcase({
                     </span>
                   </button>
 
-                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                    <a
-                      href={WIZZLY_META.donation.paypalUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 transition hover:border-amber-500/45 dark:bg-white/[0.03]"
-                    >
-                      <div>
-                        <span className="block text-xs font-bold text-[var(--text-primary)]">
-                          PayPal
-                        </span>
-                        <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
-                          {selectedTier.usdText} USD
-                        </span>
-                      </div>
-                      <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
-                    </a>
+                  <div className={`mt-2.5 grid gap-2.5 ${PAYPAL_DONATION_ENABLED ? "grid-cols-2" : "grid-cols-1"}`}>
+                    {PAYPAL_DONATION_ENABLED && (
+                      <a
+                        href={WIZZLY_META.donation.paypalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 transition hover:border-amber-500/45 dark:bg-white/[0.03]"
+                      >
+                        <div>
+                          <span className="block text-xs font-bold text-[var(--text-primary)]">
+                            PayPal
+                          </span>
+                          <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
+                            {selectedTier.usdText} USD
+                          </span>
+                        </div>
+                        <ArrowUpRight className="h-4 w-4 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
+                      </a>
+                    )}
 
                     <button
                       type="button"
@@ -315,67 +318,115 @@ export function DonateShowcase({
                 </>
               ) : (
                 <>
-                  {/* International Priority: PayPal first, then Binance Pay, then QRIS (ID) */}
-                  <a
-                    href={WIZZLY_META.donation.paypalUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="donate-cta-btn flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left transition active:scale-[0.99]"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <Coffee className="h-4.5 w-4.5 shrink-0" />
-                      <div>
-                        <span className="block text-sm font-bold leading-tight">
-                          {copy.paypalLabel} ({tr(selectedTier.label, lang)})
+                  {/* International Priority: PayPal (when enabled) or Binance Pay, then QRIS (ID) */}
+                  {PAYPAL_DONATION_ENABLED ? (
+                    <>
+                      <a
+                        href={WIZZLY_META.donation.paypalUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="donate-cta-btn flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left transition active:scale-[0.99]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Coffee className="h-4.5 w-4.5 shrink-0" />
+                          <div>
+                            <span className="block text-sm font-bold leading-tight">
+                              {copy.paypalLabel} ({tr(selectedTier.label, lang)})
+                            </span>
+                            <span className="block text-[13px] font-medium opacity-75">
+                              Fastest global checkout • paypal.me/adrn87
+                            </span>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-black/12 px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
+                          {selectedTier.usdText}
+                          <ArrowUpRight className="h-3.5 w-3.5" />
                         </span>
-                        <span className="block text-[13px] font-medium opacity-75">
-                          Fastest global checkout • paypal.me/adrn87
-                        </span>
-                      </div>
-                    </div>
-                    <span className="inline-flex items-center gap-1 rounded-lg bg-black/12 px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
-                      {selectedTier.usdText}
-                      <ArrowUpRight className="h-3.5 w-3.5" />
-                    </span>
-                  </a>
+                      </a>
 
-                  <div className="mt-2.5 grid grid-cols-2 gap-2.5">
-                    <button
-                      type="button"
-                      onClick={handleCopyBinance}
-                      className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-left transition hover:border-amber-500/45 dark:bg-white/[0.03]"
-                    >
-                      <div className="min-w-0">
-                        <span className="block text-xs font-bold text-[var(--text-primary)]">
-                          Binance Pay
-                        </span>
-                        <span className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-amber-700 dark:text-amber-300">
-                          {copiedBinance ? "UID Copied!" : WIZZLY_META.donation.binancePayId}
-                        </span>
-                      </div>
-                      {copiedBinance ? (
-                        <Check className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" />
-                      ) : (
-                        <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
-                      )}
-                    </button>
+                      <div className="mt-2.5 grid grid-cols-2 gap-2.5">
+                        <button
+                          type="button"
+                          onClick={handleCopyBinance}
+                          className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-left transition hover:border-amber-500/45 dark:bg-white/[0.03]"
+                        >
+                          <div className="min-w-0">
+                            <span className="block text-xs font-bold text-[var(--text-primary)]">
+                              Binance Pay
+                            </span>
+                            <span className="mt-0.5 block truncate font-mono text-[13px] font-semibold text-amber-700 dark:text-amber-300">
+                              {copiedBinance ? "UID Copied!" : WIZZLY_META.donation.binancePayId}
+                            </span>
+                          </div>
+                          {copiedBinance ? (
+                            <Check className="h-3.5 w-3.5 shrink-0 text-[#22c55e]" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
+                          )}
+                        </button>
 
-                    <button
-                      type="button"
-                      onClick={onOpenQris}
-                      className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-left transition hover:border-amber-500/45 dark:bg-white/[0.03]"
-                    >
-                      <div>
-                        <span className="block text-xs font-bold text-[var(--text-primary)]">
-                          QRIS (ID)
-                        </span>
-                        <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
-                          {selectedTier.idrText}
-                        </span>
+                        <button
+                          type="button"
+                          onClick={onOpenQris}
+                          className="group flex items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-left transition hover:border-amber-500/45 dark:bg-white/[0.03]"
+                        >
+                          <div>
+                            <span className="block text-xs font-bold text-[var(--text-primary)]">
+                              QRIS (ID)
+                            </span>
+                            <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
+                              {selectedTier.idrText}
+                            </span>
+                          </div>
+                          <QrCode className="h-4 w-4 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
+                        </button>
                       </div>
-                      <QrCode className="h-4 w-4 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
-                    </button>
-                  </div>
+                    </>
+                  ) : (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handleCopyBinance}
+                        className="donate-cta-btn flex w-full items-center justify-between rounded-xl px-4 py-3.5 text-left transition active:scale-[0.99]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <Coffee className="h-4.5 w-4.5 shrink-0" />
+                          <div>
+                            <span className="block text-sm font-bold leading-tight">
+                              Binance Pay ({tr(selectedTier.label, lang)})
+                            </span>
+                            <span className="block font-mono text-[13px] font-medium opacity-80">
+                              {copiedBinance ? "UID Copied!" : `UID: ${WIZZLY_META.donation.binancePayId}`}
+                            </span>
+                          </div>
+                        </div>
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-black/12 px-2.5 py-1 font-mono text-xs font-bold tabular-nums">
+                          {selectedTier.usdText}
+                          {copiedBinance ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Copy className="h-3.5 w-3.5" />
+                          )}
+                        </span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={onOpenQris}
+                        className="group mt-2.5 flex w-full items-center justify-between rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)]/60 px-3.5 py-2.5 text-left transition hover:border-amber-500/45 dark:bg-white/[0.03]"
+                      >
+                        <div>
+                          <span className="block text-xs font-bold text-[var(--text-primary)]">
+                            QRIS (Indonesia)
+                          </span>
+                          <span className="mt-0.5 block font-mono text-[13px] text-[var(--text-muted)]">
+                            {selectedTier.idrText}
+                          </span>
+                        </div>
+                        <QrCode className="h-4 w-4 text-[var(--text-muted)] transition group-hover:text-amber-600 dark:group-hover:text-amber-300" />
+                      </button>
+                    </>
+                  )}
                 </>
               )}
 

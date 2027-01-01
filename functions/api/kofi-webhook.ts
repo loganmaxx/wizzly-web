@@ -16,6 +16,7 @@ import {
   generateAndInsertLicenseForOrder,
   generateOrderToken,
   isValidEmail,
+  KOFI_CHECKOUT_ENABLED,
   loadEffectivePricing,
   OrderRow,
   sanitizeCustomerName,
@@ -90,7 +91,11 @@ async function parseKofiPayload(request: Request): Promise<KofiWebhookPayload | 
 export const onRequestOptions = () => handleOptions();
 
 export const onRequestGet = () =>
-  jsonResponse({ ok: true, service: "wizzly-kofi-webhook" });
+  jsonResponse({
+    ok: true,
+    service: "wizzly-kofi-webhook",
+    enabled: KOFI_CHECKOUT_ENABLED,
+  });
 
 export const onRequestHead = () => new Response(null, { status: 200 });
 
@@ -102,6 +107,17 @@ export const onRequestHead = () => new Response(null, { status: 200 });
  * license in D1, and sends it to the buyer's email via Resend.
  */
 export const onRequestPost = async ({ request, env }: PagesContext) => {
+  if (!KOFI_CHECKOUT_ENABLED) {
+    return jsonResponse(
+      {
+        ok: false,
+        code: "kofi_disabled",
+        message: "Ko-fi checkout and webhook are temporarily disabled.",
+      },
+      503
+    );
+  }
+
   const expectedToken = (env.KOFI_VERIFICATION_TOKEN ?? "").trim();
   if (!hasValidDb(env) || !expectedToken) {
     return jsonResponse(

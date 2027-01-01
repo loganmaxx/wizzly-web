@@ -14,6 +14,7 @@ import {
 import { fill, type HomeCopy } from "@/components/home/homeCopy";
 import { Choices, SECTION, SmartLink, SUBTITLE } from "@/components/home/HomeParts";
 import { tr, type Lang, type LocalizedString } from "@/lib/i18n";
+import { PAYPAL_DONATION_ENABLED } from "@/lib/paymentChannels";
 import type { WizzlyMilestoneData } from "@/lib/supabase";
 import { useCopied } from "@/lib/useCopied";
 
@@ -226,17 +227,29 @@ export function HomeDonate({
               />
               <div className="mt-3.5 flex flex-col gap-2">
                 {isIndonesian && qris}
-                <SmartLink href={WIZZLY_META.donation.paypalUrl} className={isIndonesian ? other : main}>
-                  PayPal
-                  <span className="font-normal tabular-nums">{tier.usdText}</span>
-                </SmartLink>
+                {PAYPAL_DONATION_ENABLED && (
+                  <SmartLink href={WIZZLY_META.donation.paypalUrl} className={isIndonesian ? other : main}>
+                    PayPal
+                    <span className="font-normal tabular-nums">{tier.usdText}</span>
+                  </SmartLink>
+                )}
+                {!isIndonesian && !PAYPAL_DONATION_ENABLED && (
+                  <button type="button" onClick={binance.copy} className={main}>
+                    Binance Pay
+                    <span className="font-normal text-white/85">
+                      {binance.copied ? text.copied : text.copyId}
+                    </span>
+                  </button>
+                )}
                 {!isIndonesian && qris}
-                <button type="button" onClick={binance.copy} className={other}>
-                  Binance Pay
-                  <span className="font-normal text-[var(--text-secondary)]">
-                    {binance.copied ? text.copied : text.copyId}
-                  </span>
-                </button>
+                {(isIndonesian || PAYPAL_DONATION_ENABLED) && (
+                  <button type="button" onClick={binance.copy} className={other}>
+                    Binance Pay
+                    <span className="font-normal text-[var(--text-secondary)]">
+                      {binance.copied ? text.copied : text.copyId}
+                    </span>
+                  </button>
+                )}
               </div>
               <button
                 type="button"
