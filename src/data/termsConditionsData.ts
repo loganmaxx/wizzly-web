@@ -6,7 +6,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Terms & Conditions",
     heading: "Terms & Conditions — Wizzly & Wizzly Pro",
     updatedLabel: "Last updated",
-    updatedDate: "December 18, 2026",
+    updatedDate: "January 2, 2027",
     appLabel: "Application",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Official Website",
@@ -69,16 +69,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Refund Policy (No Refunds Once Issued)",
+        title: "4. Refund Policy (7-Day Fair Refund)",
         bullets: [
           {
-            label: "All Wizzly Pro Purchases (Midtrans & Ko-fi)",
-            text: "All license key purchases are final once issued:",
+            label: "Eligible for a Full Refund (Within 7 Days)",
+            text: "You can request a 100% refund within 7 calendar days of payment if:",
             subItems: [
-              "Because Wizzly offers a full 7-Day Free Trial (no card required) to verify features, performance, and compatibility on your PC before buying, all Wizzly Pro license key purchases via Midtrans or Ko-fi are final and non-refundable once the license key has been issued/delivered.",
-              "The sole exception is a verified duplicate charge caused by a payment processing error, in which case the duplicate transaction will be refunded upon proof of payment.",
-              "Filing an unauthorized chargeback or PayPal dispute after a license key has been issued will result in permanent license revocation.",
+              "Wizzly Pro is incompatible or fails to run properly on your Windows PC (and our support team cannot resolve the issue);",
+              "Your License Key has never been activated on any PC; or",
+              "There is a verified duplicate charge, or another refund right required by applicable local law.",
             ],
+          },
+          {
+            label: "Final Sale Outside These Conditions",
+            text: "Because Wizzly offers a full 7-Day Free Trial (no credit card required), purchases are final if you simply change your mind after activating and using the license normally, after 7 days, or on a repeat purchase after a previous refund (max 1 refund per buyer).",
+          },
+          {
+            label: "How to Request & License Revocation",
+            text: "Email support@wizzly.web.id from your purchase email with your Order ID and issue details. Approved refunds are processed within 3–5 business days to the original payment method (or an agreed alternative e-wallet/bank account if the original method does not support automatic refunds), and the License Key is immediately revoked. Filing an unauthorized chargeback without contacting support first will also result in permanent license revocation.",
           },
         ],
       },
@@ -111,7 +119,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Disclaimer of Warranty & Limitation of Liability",
         intro: [
-          "Wizzly is provided \"as is\" without warranty of any kind. The developer shall not be liable for any indirect, incidental, or consequential damages, data loss, or third-party disruptions arising from the use of the software.",
+          "To the maximum extent permitted by applicable law, Wizzly is provided \"as is\" without additional warranties beyond those required by law, and the developer's total liability is limited to the amount you paid for your license. We are not liable for indirect or incidental damages, data loss, or third-party disruptions. Nothing in these Terms limits any non-excludable consumer rights under your local law.",
         ],
       },
       {
@@ -137,7 +145,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Syarat & Ketentuan",
     heading: "Syarat & Ketentuan — Wizzly & Wizzly Pro",
     updatedLabel: "Terakhir diperbarui",
-    updatedDate: "18 Desember 2026",
+    updatedDate: "2 Januari 2027",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Situs Resmi",
@@ -200,16 +208,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Kebijakan Pengembalian Dana (No Refund Policy)",
+        title: "4. Kebijakan Pengembalian Dana (7-Day Fair Refund)",
         bullets: [
           {
-            label: "Seluruh Pembelian Wizzly Pro (Midtrans & Ko-fi)",
-            text: "Seluruh pembelian lisensi bersifat final setelah kode terbit:",
+            label: "Bisa Refund Penuh dalam 7 Hari",
+            text: "Kamu dapat mengajukan pengembalian dana 100% dalam 7 hari kalender sejak pembayaran lunas apabila:",
             subItems: [
-              "Karena Wizzly menyediakan Trial Gratis 7 Hari tanpa kartu kredit agar pengguna dapat menguji seluruh fitur Pro, performa, dan kompatibilitas perangkat sebelum membeli, maka seluruh pembelian lisensi Wizzly Pro melalui Midtrans maupun Ko-fi bersifat final dan TIDAK dapat dikembalikan (non-refundable) setelah kode lisensi diterbitkan/dikirim.",
-              "Pengecualian hanya berlaku apabila terjadi kesalahan tagihan ganda (duplicate charge) yang terverifikasi pada sistem pembayaran (dana transaksi duplikat akan dikembalikan setelah verifikasi bukti transaksi).",
-              "Pengajuan chargeback atau sengketa PayPal sepihak setelah kode lisensi terbit akan mengakibatkan pencabutan (revoke) lisensi secara permanen.",
+              "Wizzly Pro tidak kompatibel atau gagal berjalan normal di PC Windows kamu (dan tim dukungan tidak dapat menyelesaikannya);",
+              "License Key belum pernah diaktifkan di PC mana pun; atau",
+              "Terjadi kesalahan tagihan ganda (duplicate charge) atau kondisi lain yang diwajibkan hukum setempat.",
             ],
+          },
+          {
+            label: "Di Luar Kondisi di Atas",
+            text: "Karena Wizzly menyediakan Trial Gratis 7 Hari tanpa kartu kredit, pembelian bersifat final jika sekadar berubah pikiran setelah lisensi diaktifkan dan berjalan normal, lewat 7 hari, atau pembelian ulang setelah sebelumnya pernah refund (maks. 1× refund per pembeli).",
+          },
+          {
+            label: "Cara Klaim & Pencabutan Lisensi",
+            text: "Kirim email ke support@wizzly.web.id dari alamat email pembelian beserta Order ID dan detail kendala. Refund diproses dalam 3–5 hari kerja ke metode pembayaran awal (atau e-wallet/rekening yang disepakati jika metode awal tidak mendukung refund otomatis), lalu License Key langsung dicabut (revoked). Pengajuan chargeback sepihak tanpa menghubungi dukungan terlebih dahulu juga mengakibatkan pencabutan lisensi permanen.",
           },
         ],
       },
@@ -242,7 +258,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Batasan Tanggung Jawab",
         intro: [
-          "Wizzly disediakan \"sebagaimana adanya\" (as is). Pengembang tidak bertanggung jawab atas kerugian tidak langsung, kehilangan data, atau gangguan pihak ketiga yang timbul dari penggunaan aplikasi.",
+          "Sejauh diizinkan oleh hukum yang berlaku, Wizzly disediakan \"sebagaimana adanya\" (as is) tanpa jaminan tambahan di luar yang diwajibkan hukum, dan total tanggung jawab pengembang paling besar sebesar harga lisensi yang kamu bayar. Pengembang tidak bertanggung jawab atas kerugian tidak langsung, kehilangan data, atau gangguan pihak ketiga. Ketentuan ini tidak mengurangi hak wajib konsumen sesuai hukum yang berlaku di wilayahmu.",
         ],
       },
       {
@@ -268,7 +284,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Terma & Syarat",
     heading: "Terma & Syarat — Wizzly & Wizzly Pro",
     updatedLabel: "Kemas kini terakhir",
-    updatedDate: "18 Disember 2026",
+    updatedDate: "2 Januari 2027",
     appLabel: "Aplikasi",
     appValue: "Wizzly (Windows Desktop — Standalone .exe & Microsoft Store MSIX)",
     websiteLabel: "Laman Rasmi",
@@ -331,16 +347,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Dasar Bayaran Balik (Tiada Bayaran Balik Selepas Dikeluarkan)",
+        title: "4. Dasar Bayaran Balik (7-Day Fair Refund)",
         bullets: [
           {
-            label: "Semua Pembelian Wizzly Pro (Midtrans & Ko-fi)",
-            text: "Semua pembelian kunci lesen adalah muktamad setelah dikeluarkan:",
+            label: "Layak Bayaran Balik Penuh dalam 7 Hari",
+            text: "Anda boleh memohon bayaran balik 100% dalam tempoh 7 hari kalendar selepas bayaran disahkan sekiranya:",
             subItems: [
-              "Memandangkan Wizzly menyediakan Percubaan Percuma 7 Hari tanpa kad kredit untuk menguji ciri, prestasi, dan keserasian PC anda sebelum membeli, semua pembelian kunci lesen melalui Midtrans atau Ko-fi adalah muktamad dan TIDAK boleh dikembalikan (non-refundable) setelah kunci lesen dikeluarkan/dihantar.",
-              "Satu-satunya pengecualian ialah caj berganda (duplicate charge) yang disahkan akibat ralat sistem pembayaran, di mana transaksi pendua akan dikembalikan selepas pengesahan bukti bayaran.",
-              "Pertikaian caj balik (chargeback) atau PayPal tanpa kebenaran selepas kunci dikeluarkan akan menyebabkan pembatalan lesen secara kekal.",
+              "Wizzly Pro tidak serasi atau gagal berfungsi dengan normal pada PC Windows anda (dan pasukan sokongan tidak dapat menyelesaikannya);",
+              "Kunci Lesen belum pernah diaktifkan pada mana-mana PC; atau",
+              "Berlaku caj berganda (duplicate charge) yang disahkan atau hak wajib di bawah undang-undang tempatan.",
             ],
+          },
+          {
+            label: "Di Luar Keadaan di Atas",
+            text: "Memandangkan Wizzly menyediakan Percubaan Percuma 7 Hari tanpa kad kredit, pembelian adalah muktamad jika sekadar berubah fikiran selepas lesen diaktifkan dan berfungsi normal, melebihi 7 hari, atau pembelian semula selepas pernah menerima bayaran balik (maks. 1× setiap pembeli).",
+          },
+          {
+            label: "Cara Tuntutan & Pembatalan Lesen",
+            text: "Hantar e-mel ke support@wizzly.web.id daripada e-mel pembelian beserta Order ID dan butiran masalah. Bayaran balik diproses dalam 3–5 hari bekerja ke kaedah bayaran asal (atau e-dompet/akaun bank alternatif yang dipersetujui jika kaedah asal tidak menyokong bayaran balik automatik), dan Kunci Lesen dibatalkan serta-merta. Caj balik (chargeback) tanpa menghubungi sokongan terlebih dahulu juga mengakibatkan pembatalan lesen kekal.",
           },
         ],
       },
@@ -373,7 +397,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Penafian Waranti & Had Liabiliti",
         intro: [
-          "Wizzly disediakan \"sebagaimana adanya\" (as is) tanpa sebarang jaminan. Pembangun tidak bertanggungjawab atas sebarang kerugian tidak langsung, kehilangan data, atau gangguan pihak ketiga akibat penggunaan perisian ini.",
+          "Setakat maksimum yang dibenarkan oleh undang-undang, Wizzly disediakan \"sebagaimana adanya\" (as is) tanpa waranti tambahan selain yang diwajibkan undang-undang, dan jumlah liabiliti pembangun dihadkan kepada harga lesen yang anda bayar. Kami tidak bertanggungjawab atas kerugian tidak langsung, kehilangan data, atau gangguan pihak ketiga. Tiada apa-apa dalam terma ini yang mengehadkan hak wajib pengguna tempatan anda.",
         ],
       },
       {
@@ -399,7 +423,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Kullanım Koşulları",
     heading: "Kullanım Koşulları — Wizzly & Wizzly Pro",
     updatedLabel: "Son güncelleme",
-    updatedDate: "18 Aralık 2026",
+    updatedDate: "2 Ocak 2027",
     appLabel: "Uygulama",
     appValue: "Wizzly (Windows Masaüstü — Bağımsız .exe & Microsoft Store MSIX)",
     websiteLabel: "Resmi Web Sitesi",
@@ -462,16 +486,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. İade Politikası (Düzenlenen Anahtarlarda İade Yoktur)",
+        title: "4. İade Politikası (7 Günlük Adil İade)",
         bullets: [
           {
-            label: "Tüm Wizzly Pro Satın Alımları (Midtrans ve Ko-fi)",
-            text: "Lisans anahtarı düzenlendikten sonra tüm satın alımlar kesindir:",
+            label: "7 Gün İçinde Tam İade Koşulları",
+            text: "Ödeme onaylandıktan sonraki 7 takvim günü içinde şu durumlarda %100 iade talep edebilirsiniz:",
             subItems: [
-              "Wizzly, satın almadan önce özellikleri, performansı ve uyumluluğu test edebilmeniz için kart gerektirmeyen 7 Günlük Ücretsiz Deneme sunduğundan, lisans anahtarı düzenlendikten/teslim edildikten sonra Midtrans veya Ko-fi üzerinden yapılan tüm satın alımlar kesindir ve iade edilemez (non-refundable).",
-              "Tek istisna, ödeme işleme hatasından kaynaklanan doğrulanmış çift çekim (duplicate charge) durumudur; ödeme kanıtının doğrulanması üzerine mükerrer işlem iade edilir.",
-              "Anahtar teslim edildikten sonra yetkisiz ters ibraz (chargeback) veya PayPal itirazı açılması lisansın kalıcı olarak iptal edilmesine yol açar.",
+              "Wizzly Pro, Windows bilgisayarınızla uyumsuzsa veya düzgün çalışmıyorsa (ve destek ekibimiz sorunu çözemiyorsa);",
+              "Lisans Anahtarı hiçbir bilgisayarda etkinleştirilmemişse; veya",
+              "Doğrulanmış çift çekim (duplicate charge) ya da yerel yasalarca zorunlu kılınan başka bir iade hakkı varsa.",
             ],
+          },
+          {
+            label: "Bu Koşullar Dışında",
+            text: "Wizzly kredi kartı gerektirmeyen 7 Günlük Ücretsiz Deneme sunduğundan, lisans etkinleştirilip normal çalıştıktan sonra fikir değişikliği durumunda, 7 gün geçtikten sonra veya daha önce iade alınmış bir ürünün yeniden satın alımında (alıcı başına en fazla 1 iade) satın alma kesindir.",
+          },
+          {
+            label: "Başvuru ve Lisans İptali",
+            text: "Satın alma e-postanızdan Order ID ve sorun detayıyla support@wizzly.web.id adresine e-posta gönderin. Onaylanan iadeler 3–5 iş günü içinde orijinal ödeme yöntemine (otomatik iadeyi desteklemiyorsa mutabık kalınan alternatif hesaba) yapılır ve Lisans Anahtarı derhal iptal edilir. Önce destekle iletişime geçmeden yetkisiz ters ibraz (chargeback) açılması da lisansın kalıcı iptaline yol açar.",
           },
         ],
       },
@@ -504,7 +536,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Garanti Reddi ve Sorumluluk Sınırı",
         intro: [
-          "Wizzly, herhangi bir garanti olmaksızın \"olduğu gibi\" (as is) sunulur. Geliştirici, yazılımın kullanımından doğabilecek dolaylı zararlardan, veri kaybından veya üçüncü taraf kesintilerinden sorumlu değildir.",
+          "Yürürlükteki yasaların izin verdiği azami ölçüde, Wizzly yasaların zorunlu kıldığı garantiler dışında \"olduğu gibi\" (as is) sunulur ve geliştiricinin toplam sorumluluğu lisans için ödediğiniz tutarla sınırlıdır. Dolaylı zararlardan, veri kaybından veya üçüncü taraf kesintilerinden sorumlu değiliz. Bu koşullar yerel yasal tüketici haklarınızı sınırlandırmaz.",
         ],
       },
       {
@@ -530,7 +562,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "服务条款",
     heading: "条款与条件 — Wizzly 与 Wizzly Pro",
     updatedLabel: "最后更新",
-    updatedDate: "2026年12月18日",
+    updatedDate: "2027年1月2日",
     appLabel: "应用程序",
     appValue: "Wizzly（Windows 桌面端 — 独立版 .exe 与 Microsoft Store MSIX）",
     websiteLabel: "官方网站",
@@ -591,16 +623,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. 退款政策（密钥签发后不予退款）",
+        title: "4. 退款政策（7 天合理退款）",
         bullets: [
           {
-            label: "所有 Wizzly Pro 购买（Midtrans 与 Ko-fi）",
-            text: "许可密钥一经签发即不可退款：",
+            label: "7 天内可申请全额退款的情形",
+            text: "付款确认后的 7 个自然日内，如符合以下任一情况，可申请 100% 全额退款：",
             subItems: [
-              "由于 Wizzly 提供无需信用卡的完整 7 天免费试用，便于您在购买前充分验证所有 Pro 功能、性能与兼容性，因此许可密钥一经签发或送达，通过 Midtrans 或 Ko-fi 完成的所有购买均为最终交易且不予退款（non-refundable）。",
-              "唯一例外是因支付系统故障导致并经核实的重复扣款（duplicate charge）；在核验付款凭证后，我们将退还重复扣除的金额。",
-              "密钥签发后若恶意发起拒付（chargeback）或 PayPal 争议，将导致该许可被永久撤销。",
+              "Wizzly Pro 与您的 Windows 电脑不兼容或无法正常运行（且我们的支持团队无法解决该问题）；",
+              "许可密钥尚未在任何电脑上激活使用；或",
+              "经核实的重复扣款（duplicate charge），或您所在地区法律规定的其他退款权利。",
             ],
+          },
+          {
+            label: "上述情形之外",
+            text: "由于 Wizzly 提供无需信用卡的 7 天免费试用，密钥激活并正常运行后仅因个人改变主意、超过 7 天，或曾获退款后再次购买（每位买家限退款 1 次），均属于最终交易。",
+          },
+          {
+            label: "申请方式与密钥吊销",
+            text: "请使用购买邮箱发送邮件至 support@wizzly.web.id，并附上订单号（Order ID）与问题说明。审核通过后将在 3–5 个工作日内原路退回（若原支付方式不支持自动退款，则退至双方商定的替代账户），同时许可密钥将被立即吊销。未经联系支持团队擅自发起拒付（chargeback）同样会导致许可永久吊销。",
           },
         ],
       },
@@ -633,7 +673,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. 免责声明与责任限制",
         intro: [
-          "Wizzly 按“现状”（as is）提供，不附带任何明示或暗示的担保。开发者不对因使用本软件引发的任何间接损失、数据丢失或第三方故障承担责任。",
+          "在适用法律允许的最大范围内，Wizzly 按“现状”（as is）提供，不附带法定要求之外的额外担保，开发者的全部赔偿责任以您为该许可支付的金额为上限。我们不对间接损失、数据丢失或第三方故障承担责任。本条款不限制您所在地区的法定不可剥夺消费者权利。",
         ],
       },
       {
@@ -657,7 +697,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "服務條款",
     heading: "條款與條件 — Wizzly 與 Wizzly Pro",
     updatedLabel: "最後更新",
-    updatedDate: "2026年12月18日",
+    updatedDate: "2027年1月2日",
     appLabel: "應用程式",
     appValue: "Wizzly（Windows 桌面版 — 獨立安裝版 .exe 與 Microsoft Store MSIX）",
     websiteLabel: "官方網站",
@@ -718,16 +758,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. 退款政策（金鑰核發後恕不退款）",
+        title: "4. 退款政策（7 天合理退款）",
         bullets: [
           {
-            label: "所有 Wizzly Pro 購買（Midtrans 與 Ko-fi）",
-            text: "授權金鑰一經核發即屬最終交易：",
+            label: "7 天內可申請全額退款之情形",
+            text: "付款確認後的 7 個日曆日內，若符合下列任一情況，可申請 100% 全額退款：",
             subItems: [
-              "由於 Wizzly 提供免信用卡的完整 7 天免費試用，讓您在購買前充分驗證 Pro 功能、效能與相容性，因此授權金鑰一經核發或寄送，透過 Midtrans 或 Ko-fi 完成的所有購買均為最終交易且恕不退款（non-refundable）。",
-              "唯一例外為因付款系統異常造成並經核實的重複扣款（duplicate charge）；驗證付款憑證後，將退還重複扣除之款項。",
-              "金鑰核發後若惡意提出拒付（chargeback）或 PayPal 爭議，將導致授權永久撤銷。",
+              "Wizzly Pro 與您的 Windows 電腦不相容或無法正常運作（且我們的支援團隊無法解決該問題）；",
+              "授權金鑰從未在任何電腦上啟用；或",
+              "經核實的重複扣款（duplicate charge），或您所在地區法律規定的其他退款權利。",
             ],
+          },
+          {
+            label: "上述情形之外",
+            text: "由於 Wizzly 提供免信用卡的 7 天免費試用，金鑰啟用並正常運作後僅因個人改變心意、超過 7 天，或曾獲退款後再次購買（每位買家限退款 1 次），皆屬最終交易。",
+          },
+          {
+            label: "申請方式與金鑰撤銷",
+            text: "請使用購買信箱寄信至 support@wizzly.web.id，並附上訂單號（Order ID）與問題說明。審核通過後將於 3–5 個工作天內退回原付款方式（若原付款方式不支援自動退款，則退至雙方約定之替代帳戶），授權金鑰亦會立即撤銷。未先聯繫支援而擅自提出拒付（chargeback）同樣會導致授權永久撤銷。",
           },
         ],
       },
@@ -760,7 +808,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. 免責聲明與責任限制",
         intro: [
-          "Wizzly 係依「現況」（as is）提供，不附帶任何形式之保固。開發者對於使用本軟體所致之任何間接損害、資料遺失或第三方中斷概不負責。",
+          "在適用法律允許的最大範圍內，Wizzly 係依「現況」（as is）提供，不附帶法定要求以外之額外保固，開發者之總賠償責任上限為您為該授權支付之金額。我們不對間接損害、資料遺失或第三方中斷負責。本條款不限制您所在地區之法定不可排除消費者權利。",
         ],
       },
       {
@@ -784,7 +832,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Términos y Condiciones",
     heading: "Términos y Condiciones — Wizzly y Wizzly Pro",
     updatedLabel: "Última actualización",
-    updatedDate: "18 de diciembre de 2026",
+    updatedDate: "2 de enero de 2027",
     appLabel: "Aplicación",
     appValue: "Wizzly (Escritorio Windows — Instalador .exe y Microsoft Store MSIX)",
     websiteLabel: "Sitio Web Oficial",
@@ -847,16 +895,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Política de Reembolsos (Sin Reembolsos Tras la Emisión)",
+        title: "4. Política de Reembolsos (Reembolso Justo de 7 Días)",
         bullets: [
           {
-            label: "Todas las Compras de Wizzly Pro (Midtrans y Ko-fi)",
-            text: "Todas las compras de claves son definitivas una vez emitidas:",
+            label: "Elegible para Reembolso Completo (Dentro de 7 Días)",
+            text: "Puedes solicitar un reembolso del 100% dentro de los 7 días naturales desde el pago si:",
             subItems: [
-              "Dado que Wizzly ofrece una Prueba Gratuita completa de 7 Días sin tarjeta para comprobar funciones, rendimiento y compatibilidad antes de comprar, todas las compras realizadas vía Midtrans o Ko-fi son definitivas y no reembolsables una vez emitida o entregada la clave.",
-              "La única excepción es un cobro duplicado (duplicate charge) verificado por error del procesador de pagos, en cuyo caso se reembolsará el importe duplicado tras verificar el comprobante.",
-              "Abrir un contracargo (chargeback) o disputa en PayPal sin autorización tras recibir la clave conllevará la revocación permanente de la licencia.",
+              "Wizzly Pro es incompatible o no funciona correctamente en tu PC con Windows (y nuestro soporte no puede resolverlo);",
+              "Tu clave de licencia nunca ha sido activada en ningún PC; o",
+              "Existe un cobro duplicado verificado u otro derecho de reembolso exigido por la ley local aplicable.",
             ],
+          },
+          {
+            label: "Fuera de Estas Condiciones",
+            text: "Dado que Wizzly ofrece una Prueba Gratuita de 7 Días sin tarjeta, las compras son definitivas si cambias de opinión tras activar y usar la licencia con normalidad, pasados 7 días o en una nueva compra tras un reembolso previo (máx. 1 reembolso por comprador).",
+          },
+          {
+            label: "Cómo Solicitarlo y Revocación",
+            text: "Envía un correo a support@wizzly.web.id desde tu correo de compra con tu Order ID y los detalles del problema. Los reembolsos aprobados se procesan en 3–5 días hábiles al método de pago original (o a una cuenta/billetera alternativa acordada si el método original no admite reembolso automático), y la clave se revoca de inmediato. Abrir un contracargo (chargeback) sin contactar primero a soporte también conlleva la revocación permanente de la licencia.",
           },
         ],
       },
@@ -889,7 +945,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Exclusión de Garantías y Limitación de Responsabilidad",
         intro: [
-          "Wizzly se proporciona \"tal cual\" (as is) sin garantía de ningún tipo. El desarrollador no será responsable de daños indirectos, incidentales, pérdida de datos o interrupciones de terceros derivados del uso del software.",
+          "En la máxima medida permitida por la ley aplicable, Wizzly se proporciona \"tal cual\" (as is) sin garantías adicionales a las exigidas por la ley, y la responsabilidad total del desarrollador se limita al importe pagado por la licencia. No somos responsables de daños indirectos, pérdida de datos o interrupciones de terceros. Nada en estos Términos limita los derechos legales irrenunciables del consumidor en tu jurisdicción.",
         ],
       },
       {
@@ -915,7 +971,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Termos e Condições",
     heading: "Termos e Condições — Wizzly e Wizzly Pro",
     updatedLabel: "Última atualização",
-    updatedDate: "18 de dezembro de 2026",
+    updatedDate: "2 de janeiro de 2027",
     appLabel: "Aplicativo",
     appValue: "Wizzly (Desktop Windows — Instalador .exe e Microsoft Store MSIX)",
     websiteLabel: "Site Oficial",
@@ -978,16 +1034,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Política de Reembolso (Sem Reembolso Após Emissão)",
+        title: "4. Política de Reembolso (Reembolso Justo em 7 Dias)",
         bullets: [
           {
-            label: "Todas as Compras do Wizzly Pro (Midtrans e Ko-fi)",
-            text: "Todas as compras de chaves são finais após a emissão:",
+            label: "Elegível para Reembolso Integral (em até 7 Dias)",
+            text: "Você pode solicitar reembolso de 100% em até 7 dias corridos após a confirmação do pagamento se:",
             subItems: [
-              "Como o Wizzly oferece um Teste Gratuito completo de 7 Dias sem cartão para verificar recursos, desempenho e compatibilidade antes da compra, todas as compras via Midtrans ou Ko-fi são definitivas e NÃO reembolsáveis após a emissão/entrega da chave.",
-              "A única exceção é uma cobrança duplicada (duplicate charge) comprovada causada por erro no processamento do pagamento, caso em que o valor duplicado será estornado após verificação do comprovante.",
-              "Abrir chargeback ou disputa indevida no PayPal após a emissão da chave resultará na revogação permanente da licença.",
+              "O Wizzly Pro for incompatível ou não funcionar corretamente no seu PC Windows (e nosso suporte não conseguir resolver);",
+              "Sua chave de licença nunca tiver sido ativada em nenhum PC; ou",
+              "Houver cobrança duplicada comprovada ou outro direito de reembolso previsto na legislação local aplicável.",
             ],
+          },
+          {
+            label: "Fora Destas Condições",
+            text: "Como o Wizzly oferece Teste Gratuito de 7 Dias sem cartão, a compra é definitiva em caso de simples arrependimento após ativar e usar a licença normalmente, após 7 dias ou em nova compra depois de um reembolso anterior (máx. 1 reembolso por comprador).",
+          },
+          {
+            label: "Como Solicitar e Revogação",
+            text: "Envie um e-mail para support@wizzly.web.id a partir do e-mail da compra com o Order ID e os detalhes do problema. Reembolsos aprovados são processados em 3–5 dias úteis pelo método de pagamento original (ou conta/carteira alternativa combinada caso o método original não suporte estorno automático), e a chave é revogada imediatamente. Abrir chargeback sem contatar o suporte primeiro também resulta na revogação permanente da licença.",
           },
         ],
       },
@@ -1020,7 +1084,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Isenção de Garantia e Limitação de Responsabilidade",
         intro: [
-          "O Wizzly é fornecido \"como está\" (as is), sem garantias de qualquer tipo. O desenvolvedor não se responsabiliza por danos indiretos, incidentais, perda de dados ou interrupções de terceiros decorrentes do uso do software.",
+          "Na extensão máxima permitida pela lei aplicável, o Wizzly é fornecido \"como está\" (as is), sem garantias adicionais além das exigidas por lei, e a responsabilidade total do desenvolvedor limita-se ao valor pago pela licença. Não nos responsabilizamos por danos indiretos, perda de dados ou interrupções de terceiros. Nada nestes Termos limita direitos legais irrenunciáveis do consumidor em sua jurisdição.",
         ],
       },
       {
@@ -1046,7 +1110,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Умови використання",
     heading: "Умови та положення — Wizzly та Wizzly Pro",
     updatedLabel: "Останнє оновлення",
-    updatedDate: "18 грудня 2026 р.",
+    updatedDate: "2 січня 2027 р.",
     appLabel: "Застосунок",
     appValue: "Wizzly (Windows Desktop — Окремий .exe та Microsoft Store MSIX)",
     websiteLabel: "Офіційний сайт",
@@ -1109,16 +1173,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Політика повернення коштів (Без повернення після видачі)",
+        title: "4. Політика повернення коштів (7-денне справедливе повернення)",
         bullets: [
           {
-            label: "Усі покупки Wizzly Pro (Midtrans і Ko-fi)",
-            text: "Усі покупки ключів є остаточними після видачі:",
+            label: "Повне повернення протягом 7 днів",
+            text: "Ви можете запросити 100% повернення коштів протягом 7 календарних днів після оплати, якщо:",
             subItems: [
-              "Оскільки Wizzly надає повноцінну 7-денну безкоштовну пробну версію без картки для перевірки функцій, продуктивності та сумісності до покупки, усі покупки через Midtrans або Ko-fi є остаточними та НЕ підлягають поверненню після видачі/доставки ключа.",
-              "Єдиним винятком є підтверджене подвійне списання (duplicate charge) через збій платіжної системи — дубльована сума повертається після перевірки квитанції.",
-              "Несанкціонований chargeback або спір у PayPal після видачі ключа призведе до безстрокового відкликання ліцензії.",
+              "Wizzly Pro несумісний або не працює належним чином на вашому ПК Windows (і наша підтримка не може вирішити проблему);",
+              "Ключ ліцензії жодного разу не активувався на жодному ПК; або",
+              "Сталося підтверджене подвійне списання (duplicate charge) чи діє інше обов'язкове право за місцевим законодавством.",
             ],
+          },
+          {
+            label: "Поза цими умовами",
+            text: "Оскільки Wizzly надає 7-денну безкоштовну пробну версію без картки, покупка є остаточною, якщо ви просто передумали після активації та нормальної роботи ліцензії, після спливу 7 днів або при повторній покупці після попереднього повернення (макс. 1 повернення на покупця).",
+          },
+          {
+            label: "Як подати запит і відкликання ключа",
+            text: "Напишіть на support@wizzly.web.id з email покупки, вказавши Order ID і опис проблеми. Схвалені повернення обробляються протягом 3–5 робочих днів на початковий спосіб оплати (або погоджений альтернативний рахунок, якщо початковий не підтримує автоповернення), після чого ключ одразу відкликається. Несанкціонований chargeback без попереднього звернення до підтримки також призводить до постійного відкликання ліцензії.",
           },
         ],
       },
@@ -1151,7 +1223,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Відмова від гарантій та обмеження відповідальності",
         intro: [
-          "Wizzly надається «як є» (as is) без будь-яких гарантій. Розробник не несе відповідальності за непрямі збитки, втрату даних або збої сторонніх сервісів, що виникли внаслідок використання програмного забезпечення.",
+          "У максимальному обсязі, дозволеному законом, Wizzly надається «як є» (as is) без додаткових гарантій понад передбачені законом, а загальна відповідальність розробника обмежується сумою, сплаченою за ліцензію. Ми не несемо відповідальності за непрямі збитки, втрату даних або збої сторонніх сервісів. Ніщо в цих Умовах не обмежує обов'язкові законні права споживача у вашій юрисдикції.",
         ],
       },
       {
@@ -1177,7 +1249,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Regulamin",
     heading: "Regulamin — Wizzly i Wizzly Pro",
     updatedLabel: "Ostatnia aktualizacja",
-    updatedDate: "18 grudnia 2026",
+    updatedDate: "2 stycznia 2027",
     appLabel: "Aplikacja",
     appValue: "Wizzly (Windows Desktop — Wersja .exe i Microsoft Store MSIX)",
     websiteLabel: "Oficjalna strona",
@@ -1240,16 +1312,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Polityka zwrotów (Brak zwrotów po wydaniu klucza)",
+        title: "4. Polityka zwrotów (7-dniowy uczciwy zwrot)",
         bullets: [
           {
-            label: "Wszystkie zakupy Wizzly Pro (Midtrans i Ko-fi)",
-            text: "Wszystkie zakupy kluczy są ostateczne po ich wydaniu:",
+            label: "Pełny zwrot w ciągu 7 dni",
+            text: "Możesz poprosić o 100% zwrotu w ciągu 7 dni kalendarzowych od opłacenia zamówienia, jeśli:",
             subItems: [
-              "Ponieważ Wizzly oferuje pełny 7-dniowy darmowy okres próbny bez karty pozwalający sprawdzić funkcje, wydajność i zgodność przed zakupem, wszystkie zakupy przez Midtrans lub Ko-fi są ostateczne i NIE podlegają zwrotowi po wydaniu/dostarczeniu klucza.",
-              "Jedynym wyjątkiem jest zweryfikowane podwójne obciążenie (duplicate charge) wynikające z błędu operatora płatności — zduplikowana kwota zostanie zwrócona po weryfikacji dowodu wpłaty.",
-              "Nieuprawniony chargeback lub spór PayPal po wydaniu klucza skutkuje trwałym unieważnieniem licencji.",
+              "Wizzly Pro jest niekompatybilny lub nie działa prawidłowo na Twoim komputerze z Windows (a nasze wsparcie nie może rozwiązać problemu);",
+              "Klucz licencyjny nie został nigdy aktywowany na żadnym komputerze; lub",
+              "Wystąpiło zweryfikowane podwójne obciążenie (duplicate charge) albo inne prawo do zwrotu wymagane lokalnym prawem.",
             ],
+          },
+          {
+            label: "Poza tymi warunkami",
+            text: "Ponieważ Wizzly oferuje 7-dniowy darmowy okres próbny bez karty, zakup jest ostateczny przy zwykłej zmianie zdania po aktywacji i prawidłowym działaniu licencji, po upływie 7 dni lub przy ponownym zakupie po wcześniejszym zwrocie (maks. 1 zwrot na kupującego).",
+          },
+          {
+            label: "Jak zgłosić zwrot i unieważnienie klucza",
+            text: "Napisz na support@wizzly.web.id z adresu e-mail użytego przy zakupie, podając Order ID i opis problemu. Zatwierdzone zwroty realizujemy w ciągu 3–5 dni roboczych na pierwotną metodę płatności (lub uzgodnione konto alternatywne, jeśli pierwotna metoda nie obsługuje zwrotów automatycznych), po czym klucz zostaje natychmiast unieważniony. Nieuprawniony chargeback bez wcześniejszego kontaktu ze wsparciem również skutkuje trwałym unieważnieniem licencji.",
           },
         ],
       },
@@ -1282,7 +1362,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Wyłączenie gwarancji i ograniczenie odpowiedzialności",
         intro: [
-          "Wizzly jest dostarczany w stanie „tak jak jest” (as is) bez jakiejkolwiek gwarancji. Twórca nie ponosi odpowiedzialności za szkody pośrednie, utratę danych ani zakłócenia usług trzecich wynikające z korzystania z oprogramowania.",
+          "W najszerszym zakresie dozwolonym przez prawo Wizzly jest dostarczany w stanie „tak jak jest” (as is) bez dodatkowych gwarancji ponad wymagane prawem, a całkowita odpowiedzialność twórcy jest ograniczona do kwoty zapłaconej za licencję. Nie ponosimy odpowiedzialności za szkody pośrednie, utratę danych ani zakłócenia usług trzecich. Żadne postanowienie Regulaminu nie ogranicza ustawowych praw konsumenta w Twojej jurysdykcji.",
         ],
       },
       {
@@ -1308,7 +1388,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
     badge: "Điều khoản & Điều kiện",
     heading: "Điều khoản & Điều kiện — Wizzly & Wizzly Pro",
     updatedLabel: "Cập nhật lần cuối",
-    updatedDate: "18 tháng 12, 2026",
+    updatedDate: "2 tháng 1, 2027",
     appLabel: "Ứng dụng",
     appValue: "Wizzly (Windows Desktop — Bản độc lập .exe & Microsoft Store MSIX)",
     websiteLabel: "Trang web chính thức",
@@ -1371,16 +1451,24 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
         },
       },
       {
-        title: "4. Chính sách hoàn tiền (Không hoàn tiền sau khi cấp mã)",
+        title: "4. Chính sách hoàn tiền (Hoàn tiền công bằng trong 7 ngày)",
         bullets: [
           {
-            label: "Tất cả giao dịch Wizzly Pro (Midtrans & Ko-fi)",
-            text: "Mọi giao dịch mua khóa bản quyền đều là giao dịch cuối cùng sau khi cấp mã:",
+            label: "Đủ điều kiện hoàn tiền 100% trong 7 ngày",
+            text: "Bạn có thể yêu cầu hoàn tiền 100% trong vòng 7 ngày kể từ khi thanh toán thành công nếu:",
             subItems: [
-              "Vì Wizzly cung cấp bản Dùng thử miễn phí đầy đủ 7 ngày không cần thẻ để bạn kiểm tra tính năng, hiệu năng và khả năng tương thích trước khi mua, toàn bộ giao dịch qua Midtrans hoặc Ko-fi đều là cuối cùng và KHÔNG được hoàn tiền (non-refundable) sau khi khóa bản quyền đã được cấp/gửi.",
-              "Trường hợp ngoại lệ duy nhất là lỗi thu phí trùng lặp (duplicate charge) đã được xác minh từ hệ thống thanh toán; giao dịch bị trùng sẽ được hoàn lại sau khi xác minh chứng từ thanh toán.",
-              "Việc mở khiếu nại hoàn tiền (chargeback / tranh chấp PayPal) trái phép sau khi khóa đã được cấp sẽ dẫn đến việc thu hồi bản quyền vĩnh viễn.",
+              "Wizzly Pro không tương thích hoặc không hoạt động bình thường trên máy tính Windows của bạn (và đội ngũ hỗ trợ không thể khắc phục);",
+              "License Key chưa từng được kích hoạt trên bất kỳ máy tính nào; hoặc",
+              "Xảy ra lỗi thu phí trùng lặp đã xác minh (duplicate charge) hoặc quyền hoàn tiền bắt buộc theo luật địa phương.",
             ],
+          },
+          {
+            label: "Ngoài các trường hợp trên",
+            text: "Vì Wizzly có bản Dùng thử miễn phí 7 ngày không cần thẻ, giao dịch là cuối cùng nếu bạn chỉ đổi ý sau khi đã kích hoạt và sử dụng bình thường, quá 7 ngày hoặc mua lại sau khi đã từng được hoàn tiền trước đó (tối đa 1 lần hoàn tiền cho mỗi người mua).",
+          },
+          {
+            label: "Cách yêu cầu & thu hồi bản quyền",
+            text: "Gửi email tới support@wizzly.web.id từ email mua hàng kèm Order ID và chi tiết sự cố. Yêu cầu được duyệt sẽ xử lý trong 3–5 ngày làm việc về phương thức thanh toán ban đầu (hoặc tài khoản/ví điện tử thay thế được thỏa thuận nếu phương thức cũ không hỗ trợ hoàn tự động), và License Key sẽ bị thu hồi ngay lập tức. Khiếu nại chargeback trái phép mà không liên hệ hỗ trợ trước cũng dẫn đến thu hồi bản quyền vĩnh viễn.",
           },
         ],
       },
@@ -1413,7 +1501,7 @@ export const TERMS_CONDITIONS_DOCS: Record<Lang, LegalDocument> = {
       {
         title: "7. Từ chối bảo hành & Giới hạn trách nhiệm",
         intro: [
-          "Wizzly được cung cấp theo nguyên trạng (\"as is\") mà không kèm bất kỳ bảo đảm nào. Nhà phát triển không chịu trách nhiệm đối với mọi thiệt hại gián tiếp, mất dữ liệu hoặc sự cố từ bên thứ ba phát sinh trong quá trình sử dụng ứng dụng.",
+          "Trong phạm vi tối đa pháp luật cho phép, Wizzly được cung cấp theo nguyên trạng (\"as is\") không kèm bảo đảm bổ sung ngoài yêu cầu của pháp luật, và tổng trách nhiệm của nhà phát triển tối đa bằng số tiền bạn đã trả cho bản quyền. Chúng tôi không chịu trách nhiệm đối với thiệt hại gián tiếp, mất dữ liệu hoặc sự cố từ bên thứ ba. Không nội dung nào trong Điều khoản này giới hạn quyền bảo vệ người tiêu dùng bắt buộc tại khu vực của bạn.",
         ],
       },
       {

@@ -22,6 +22,25 @@ import { useSiteLang } from "@/lib/sitePreferences";
 
 const TELEGRAM_GROUP_URL = "https://t.me/wizzlyapp";
 
+function renderWithSupportEmail(text: string): React.ReactNode {
+  const email = WIZZLY_META.donation.contact.email;
+  if (!text.includes(email)) return text;
+  const parts = text.split(email);
+  return parts.map((part, idx) => (
+    <React.Fragment key={idx}>
+      {part}
+      {idx < parts.length - 1 && (
+        <a
+          href={`mailto:${email}`}
+          className="font-semibold text-[#1557E6] underline-offset-4 hover:underline dark:text-[#FFD24A]"
+        >
+          {email}
+        </a>
+      )}
+    </React.Fragment>
+  ));
+}
+
 interface LegalDocumentPageProps {
   variant: "privacy" | "terms";
   docs: Record<Lang, LegalDocument>;
@@ -125,7 +144,7 @@ export function LegalDocumentPage({
                             {item.label}:{" "}
                           </strong>
                         )}
-                        <span>{item.text}</span>
+                        <span>{renderWithSupportEmail(item.text)}</span>
                       </div>
                       {item.subItems && item.subItems.length > 0 && (
                         <ul className="mt-2 space-y-1.5 pl-5">

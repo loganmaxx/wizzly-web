@@ -827,8 +827,8 @@ export async function sendLicenseEmailIfConfigured(
           <li>Tempel kode di atas pada kolom <strong>Redeem License Key</strong> lalu klik <strong>Redeem Key</strong>.</li>
         </ol>`;
   const footerNoteHtml = isInternational
-    ? `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Quota: ${DEFAULT_MAX_DEVICES} Windows PCs (transferable via <em>Deactivate this PC</em>).<br/>Keep this email safe or recover your key anytime at <a href="${escapeHtml(siteUrl)}/pro/" style="color:#38bdf8;">${escapeHtml(siteUrl)}/pro/</a>.`
-    : `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Kuota: ${DEFAULT_MAX_DEVICES} perangkat (bisa dipindah lewat tombol <em>Deactivate this PC</em>).<br/>Simpan email ini sebagai cadangan. Unduh versi terbaru kapan saja di <a href="${escapeHtml(siteUrl)}" style="color:#38bdf8;">${escapeHtml(siteUrl)}</a>.`;
+    ? `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Quota: ${DEFAULT_MAX_DEVICES} Windows PCs (transferable via <em>Deactivate this PC</em>).<br/>Keep this email safe or recover your key anytime at <a href="${escapeHtml(siteUrl)}/pro/" style="color:#38bdf8;">${escapeHtml(siteUrl)}/pro/</a>.<br/><span style="color:#64748b;">Need help? View our <a href="${escapeHtml(siteUrl)}/terms/" style="color:#94a3b8;">Terms &amp; 7-Day Fair Refund Policy</a> and <a href="${escapeHtml(siteUrl)}/privacy/" style="color:#94a3b8;">Privacy Policy</a>.</span>`
+    : `Order ID: <strong style="color:#cbd5e1;">${safeOrderId}</strong> · Kuota: ${DEFAULT_MAX_DEVICES} perangkat (bisa dipindah lewat tombol <em>Deactivate this PC</em>).<br/>Simpan email ini sebagai cadangan. Unduh versi terbaru kapan saja di <a href="${escapeHtml(siteUrl)}" style="color:#38bdf8;">${escapeHtml(siteUrl)}</a>.<br/><span style="color:#64748b;">Butuh bantuan? Lihat <a href="${escapeHtml(siteUrl)}/terms/" style="color:#94a3b8;">Syarat &amp; Kebijakan Refund 7 Hari</a> serta <a href="${escapeHtml(siteUrl)}/privacy/" style="color:#94a3b8;">Kebijakan Privasi</a>.</span>`;
 
   const html = `
 <!doctype html>
@@ -871,6 +871,9 @@ export async function sendLicenseEmailIfConfigured(
     `3. Paste your key into "Redeem License Key" and click Redeem Key.`,
     ``,
     `Recover key anytime: ${siteUrl}/pro/`,
+    ``,
+    `Terms & 7-Day Fair Refund Policy: ${siteUrl}/terms/`,
+    `Privacy Policy: ${siteUrl}/privacy/`,
   ].join("\n");
 
   try {
