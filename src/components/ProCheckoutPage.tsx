@@ -187,15 +187,6 @@ const DEFAULT_KOFI_URL = "https://ko-fi.com/s/06637f73c1";
 const DEFAULT_KOFI_USD = DEFAULT_PRO_PRICE.usd;
 const LAST_ORDER_STORAGE_KEY = "wizzly_pro_last_order_v1";
 
-function isIndonesianBrowserTimezone(): boolean {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-    return tz === "Asia/Jakarta" || tz === "Asia/Makassar" || tz === "Asia/Jayapura" || tz === "Asia/Pontianak";
-  } catch {
-    return false;
-  }
-}
-
 function orderStorageKey(orderId: string): string {
   return `wizzly_pro_order_v1_${orderId}`;
 }
@@ -349,8 +340,12 @@ export function ProCheckoutPage() {
     kofiSavingsUsd: 0,
   });
   const [configLoaded, setConfigLoaded] = useState(false);
-  const [payRegion, setPayRegion] = useState<"midtrans" | "kofi">("midtrans");
-  const regionTouchedRef = useRef(false);
+  const [payRegion, setPayRegion] = useState<"midtrans" | "kofi">(isId ? "midtrans" : "kofi");
+
+  // Sync currency/region automatically with selected site language (id -> IDR, others -> USD)
+  useEffect(() => {
+    setPayRegion(isId ? "midtrans" : "kofi");
+  }, [isId]);
 
   const [email, setEmail] = useState("");
   const [name, setName] = useState("");
@@ -509,13 +504,6 @@ export function ProCheckoutPage() {
                 : 0,
             kofiSavingsUsd: typeof data.kofiSavingsUsd === "number" ? data.kofiSavingsUsd : 0,
           });
-          if (!regionTouchedRef.current) {
-            const preferIndonesia = isId || isIndonesianBrowserTimezone();
-            const kofiReady =
-              KOFI_CHECKOUT_ENABLED &&
-              (typeof data.kofiConfigured === "boolean" ? data.kofiConfigured : true);
-            setPayRegion(preferIndonesia || !kofiReady ? "midtrans" : "kofi");
-          }
           // Preload Midtrans Snap.js early so popup opens instantly when user clicks Pay / Continue
           if (data.clientKey && (data.snapJsUrl || "https://app.sandbox.midtrans.com/snap/snap.js")) {
             void loadSnapScript(
@@ -552,7 +540,7 @@ export function ProCheckoutPage() {
       cancelled = true;
       stopPolling();
     };
-  }, [isId, p, startPollingOrder, stopPolling]);
+  }, [p, startPollingOrder, stopPolling]);
 
   const openSnapOrRedirect = useCallback(
     async (
@@ -885,6 +873,9 @@ export function ProCheckoutPage() {
     },
   ];
 
+  const intlUnderMaintenance = !KOFI_CHECKOUT_ENABLED && payRegion === "kofi";
+  const effectiveCardMode = intlUnderMaintenance ? "recover" : cardMode;
+
   const activePromo = payRegion === "kofi" ? config.kofiPromoActive : config.promoActive;
   const heroPriceText =
     payRegion === "kofi"
@@ -1190,7 +1181,33 @@ export function ProCheckoutPage() {
             {/* Right Checkout / Recover Card */}
             <div className="min-w-0">
               <section className="rounded-[28px] border border-[var(--band-border)] bg-[var(--bg-surface)] p-6 sm:p-7">
-              {(!activeSession || !orderStatus) && (
+              {(!activeSession || !orderStatus) && intlUnderMaintenance && (
+                <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-4 text-[13px] leading-relaxed text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
+                  <Globe className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                  <div className="min-w-0 flex-1">
+                    <div className="font-bold text-amber-900 dark:text-amber-100">
+                      {p.intlMaintenanceTitle}
+                    </div>
+                    <p className="mt-1 text-[12.5px] text-amber-800/90 dark:text-amber-200/85">
+                      {p.intlMaintenanceBody}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPayRegion("midtrans");
+                        setCardMode("buy");
+                        setErrorMsg(null);
+                      }}
+                      className="mt-2.5 inline-flex cursor-pointer items-center gap-1 text-[12.5px] font-bold text-amber-900 underline underline-offset-2 transition hover:opacity-80 dark:text-[#FFD24A]"
+                    >
+                      <span>{p.regionId} ({formatIdr(config.amountIdr)})</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {(!activeSession || !orderStatus) && !intlUnderMaintenance && (
                 <div className="mb-5 grid grid-cols-2 gap-1 rounded-full bg-[var(--tint-soft)] p-1">
                   <button
                     type="button"
@@ -1219,7 +1236,7 @@ export function ProCheckoutPage() {
                 </div>
               )}
 
-              {(!activeSession || !orderStatus) && cardMode === "recover" ? (
+              {(!activeSession || !orderStatus) && effectiveCardMode === "recover" ? (
                 <div>
                   <div className="border-b border-[var(--border-hairline)] pb-4">
                     <h2 className="text-lg font-bold text-[var(--text-primary)]">
@@ -1464,12 +1481,11 @@ export function ProCheckoutPage() {
               ) : !activeSession || !orderStatus ? (
                 <>
                   {/* Payment region selector: Indonesia (Midtrans) vs International (Ko-fi) */}
-                  {KOFI_CHECKOUT_ENABLED ? (
+                  {KOFI_CHECKOUT_ENABLED && (
                     <div className="mb-5 grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => {
-                          regionTouchedRef.current = true;
                           setPayRegion("midtrans");
                           setErrorMsg(null);
                         }}
@@ -1490,7 +1506,6 @@ export function ProCheckoutPage() {
                       <button
                         type="button"
                         onClick={() => {
-                          regionTouchedRef.current = true;
                           setPayRegion("kofi");
                           setErrorMsg(null);
                         }}
@@ -1508,18 +1523,6 @@ export function ProCheckoutPage() {
                           PayPal · Card · ${config.kofiPriceUsd.toFixed(2)} USD
                         </span>
                       </button>
-                    </div>
-                  ) : (
-                    <div className="mb-5 flex items-start gap-2.5 rounded-2xl border border-amber-500/35 bg-amber-500/10 p-3.5 text-[13px] leading-relaxed text-amber-900 dark:border-amber-400/30 dark:text-amber-200">
-                      <Globe className="mt-0.5 h-4 w-4 shrink-0 text-amber-600 dark:text-amber-400" />
-                      <div>
-                        <div className="font-bold text-amber-900 dark:text-amber-100">
-                          {p.intlMaintenanceTitle}
-                        </div>
-                        <p className="mt-0.5 text-[12.5px] text-amber-800/90 dark:text-amber-200/85">
-                          {p.intlMaintenanceBody}
-                        </p>
-                      </div>
                     </div>
                   )}
 
